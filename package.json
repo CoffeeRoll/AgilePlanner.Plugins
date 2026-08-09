@@ -2,13 +2,15 @@
   "name": "agileplanner-plugins",
   "private": true,
   "description": "First-party AgilePlanner plugins. Each directory is one plugin, built against the published SDK exactly as a third-party plugin is.",
-  "workspaces": ["*/web"],
+  "workspaces": [
+    "*/web"
+  ],
   "scripts": {
     "build": "node scripts/build-plugins.mjs",
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
-    "@agileplanner/plugin-sdk": "file:../local-feed/npm/agileplanner-plugin-sdk-1.0.0.tgz"
+    "@agileplanner/plugin-sdk": "^1.0.0"
   },
   "devDependencies": {
     "@emotion/react": "^11.13.3",
