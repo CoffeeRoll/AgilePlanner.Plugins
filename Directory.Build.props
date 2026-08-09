@@ -21,6 +21,21 @@
          the host refuses a plugin built against a version it does not provide. -->
     <AgilePlannerSdkVersion>1.0.0</AgilePlannerSdkVersion>
 
+    <!-- The version every plugin package is published at. One property, read by both MSBuild and
+         scripts/pack-plugins.mjs, because a packed version that disagrees with the built one is a
+         package nobody can find.
+
+         Bump it for any change to a plugin: a registry treats a published version as immutable
+         and answers 409 to a re-push, so "fix and republish 1.0.0" is not a thing that works. -->
+    <PluginVersion>1.0.1</PluginVersion>
+    <Version>$(PluginVersion)</Version>
+
+    <!-- Every plugin package states its licence. The installer shows it before an administrator
+         confirms (Specs/PluginInstallation.md in core), and a field that is sometimes blank
+         trains people to skip reading it — so it lives here rather than per plugin, where one
+         could be forgotten. -->
+    <PluginLicense>Apache-2.0</PluginLicense>
+
     <!-- Pinned to what the host runs. Data-owning plugins compile against EF so `dotnet ef` can
          build their model; at runtime the host's copies win, so a mismatch here is skew that
          compiles cleanly and fails later. -->

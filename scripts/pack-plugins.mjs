@@ -9,7 +9,7 @@
 // before the nuspec is generated, and getting that ordering subtly wrong produces a package that
 // builds happily with nothing in it — which is exactly what happened first.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,7 +28,19 @@ const plugins = {
 /** Contract assemblies the HOST provides. A copy in the package is ignored at best. */
 const hostProvided = /^(AgilePlanner\.PluginSdk.*|AgilePlanner\.Dtos)\.dll$/;
 
-const version = process.env.PLUGIN_VERSION ?? "1.0.0";
+const props = readFileSync(join(repo, "Directory.Build.props"), "utf-8");
+
+/** From Directory.Build.props, so the packed version cannot disagree with the built one. */
+const version = process.env.PLUGIN_VERSION ?? /<PluginVersion>([^<]+)<\/PluginVersion>/.exec(props)?.[1];
+if (!version) throw new Error("No <PluginVersion> in Directory.Build.props.");
+
+/** Read from Directory.Build.props so the licence is stated once for every plugin. */
+const license = /<PluginLicense>([^<]+)<\/PluginLicense>/.exec(props)?.[1];
+if (!license) {
+  // Refused rather than defaulted: a package with no licence produces a blank field in the
+  // install confirmation, which is worse than not shipping.
+  throw new Error("No <PluginLicense> in Directory.Build.props; plugin packages must state one.");
+}
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
 
@@ -60,6 +72,7 @@ for (const [dir, assembly] of Object.entries(plugins)) {
     <id>${assembly}</id>
     <version>${version}</version>
     <authors>AgilePlanner</authors>
+    <license type="expression">${license}</license>
     <description>AgilePlanner plugin: ${assembly}. Install unit, not a library — unpack plugin/ into the host's plugins directory.</description>
     <tags>agileplanner-plugin</tags>
   </metadata>

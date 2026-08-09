@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Not a plugin, so none of the plugin conventions in Directory.Build.props apply. -->
+    <EnableDynamicLoading>false</EnableDynamicLoading>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The SDK reference comes from Directory.Build.props, which every project here inherits.
+       Repeating it produced NU1504; more to the point, this tool reads each plugin's declared
+       capabilities, so it must use the SAME contract version the plugins compiled against or it
+       would misreport the one thing an administrator relies on. Inheriting guarantees that. -->
+
+</Project>

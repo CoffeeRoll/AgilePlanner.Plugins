@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "name": "AgilePlanner first-party plugins",
+  "publisher": {
+    "name": "AgilePlanner",
+    "url": "https://github.com/agileplanner"
+  },
+  "generated": "2026-08-09T16:10:01.9386674Z",
+  "plugins": [
+    {
+      "id": "AgilePlanner.Plugins.Gitea",
+      "backendPlugin": "Gitea",
+      "name": "Gitea",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Gitea. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-09T16:10:01.5515249Z",
+          "feed": "default",
+          "integrity": "sha384-baN\u002BEswaaTRsD7xFpc3Bb5EPIBHj6kUDdK\u002B2zkh9bCqX/4HPABilqvebPyWxE0vn",
+          "capabilities": {
+            "required": [
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Links a branch it created back to the task it was created from."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": false,
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "id": "AgilePlanner.Plugins.Jenkins",
+      "backendPlugin": "Jenkins",
+      "name": "Jenkins",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Jenkins. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-09T16:10:01.6729285Z",
+          "feed": "default",
+          "integrity": "sha384-1j3pdD4LDr6iQpuFUE5v7bRng2tYXnAOvGJ/TDTozX3Tkb6sipF48iG6WHCzD33j",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": true,
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "id": "AgilePlanner.Plugins.Mattermost",
+      "backendPlugin": "Mattermost",
+      "name": "Mattermost",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Mattermost. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-09T16:10:01.7411253Z",
+          "feed": "default",
+          "integrity": "sha384-wIS81177uVwyg25nqmJhROG2KsvR9CH0eBD9aVzgWer8Pp1VnLCqnrRohu1dE5OE",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "id": "AgilePlanner.Plugins.PlanningPoker",
+      "backendPlugin": "Planning poker",
+      "name": "Planning poker",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.PlanningPoker. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-09T16:10:01.8376275Z",
+          "feed": "default",
+          "integrity": "sha384-9QEo//5W8UbS6\u002B5Ku9VhlQeIWArHpFvUDsNzrsXFGL\u002BjU3aQJpN2YwMUHioKZrCa",
+          "capabilities": {
+            "required": [
+              "workitems:read",
+              "workitems:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Shows the task being estimated and writes the agreed story points to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": true,
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "id": "AgilePlanner.Plugins.WikiJs",
+      "backendPlugin": "Wiki.js",
+      "name": "Wiki.js",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.WikiJs. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-09T16:10:01.9369725Z",
+          "feed": "default",
+          "integrity": "sha384-p67own2YJrywXZGir2DPDhb\u002BiJYxK\u002BJGcqw7to0aLNQhAe1hOw/l9gwjQUJ1FXxe",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Checks the requirement exists, then links its wiki page back to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": false,
+          "deprecated": false
+        }
+      ]
+    }
+  ]
+}
