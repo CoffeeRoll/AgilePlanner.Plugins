@@ -1,0 +1,5 @@
+# Build output: the bundle and its manifest are generated, and both are content-hashed, so
+# committing them would mean a new diff on every build. The host consumes them from a release
+# artifact, not from source control.
+dist/
+node_modules/

@@ -1,0 +1,36 @@
+<Project>
+
+  <!--
+    Settings every first-party plugin shares. Here rather than repeated per plugin because these
+    are not choices a plugin makes: the framework version and the SDK version are what the host
+    it loads into provides.
+
+    Deliberately NOT a place for shared code. A helper here would be something a genuine
+    third-party plugin cannot have, and the whole point of this repository is that these five are
+    built the way anyone else's plugin is. Cross-plugin imports are the thing to watch for.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Emits <name>.deps.json next to the dll, which the host's resolver reads to find a
+         plugin's own dependencies. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+
+    <!-- One version for the whole repo: first-party plugins track the contract in lockstep, and
+         the host refuses a plugin built against a version it does not provide. -->
+    <AgilePlannerSdkVersion>1.0.0</AgilePlannerSdkVersion>
+
+    <!-- Pinned to what the host runs. Data-owning plugins compile against EF so `dotnet ef` can
+         build their model; at runtime the host's copies win, so a mismatch here is skew that
+         compiles cleanly and fails later. -->
+    <EfCoreVersion>10.0.9</EfCoreVersion>
+    <NpgsqlEfVersion>10.0.0</NpgsqlEfVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="AgilePlanner.PluginSdk" Version="$(AgilePlannerSdkVersion)" />
+  </ItemGroup>
+
+</Project>

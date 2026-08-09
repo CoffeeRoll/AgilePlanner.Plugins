@@ -1,0 +1,17 @@
+# Mattermost Team Edition with the AgilePlanner bootstrap baked in: login-button branding
+# (no GitLab fox on the Keycloak SSO button), the "AgilePlanner" team every user auto-joins,
+# and the service account the AgilePlanner API uses for member-contact lookups. All the
+# logic lives in bootstrap.sh, which wraps the stock entrypoint.
+FROM mattermost/mattermost-team-edition:release-10.5
+
+# Expose the default Mattermost web port
+EXPOSE 8065
+
+USER root
+COPY bootstrap.sh /bootstrap.sh
+# Strip Windows line endings (the repo checkout may carry CRLF, which breaks the shebang).
+RUN sed -i 's/\r$//' /bootstrap.sh && chmod +x /bootstrap.sh
+USER mattermost
+
+WORKDIR /mattermost
+ENTRYPOINT ["/bootstrap.sh"]
