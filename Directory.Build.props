@@ -1,4 +1,4 @@
-<Project>
+﻿<Project>
 
   <!--
     Settings every first-party plugin shares. Here rather than repeated per plugin because these
@@ -39,8 +39,8 @@
     <!-- Pinned to what the host runs. Data-owning plugins compile against EF so `dotnet ef` can
          build their model; at runtime the host's copies win, so a mismatch here is skew that
          compiles cleanly and fails later. -->
-    <EfCoreVersion>10.0.9</EfCoreVersion>
-    <NpgsqlEfVersion>10.0.0</NpgsqlEfVersion>
+    <EfCoreVersion>10.0.10</EfCoreVersion>
+    <NpgsqlEfVersion>10.0.3</NpgsqlEfVersion>
   </PropertyGroup>
 
   <ItemGroup>
