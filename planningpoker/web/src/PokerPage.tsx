@@ -59,7 +59,7 @@ const noop = () => undefined;
  * it); others join and vote on the task the FACILITATOR selects. Only the facilitator selects
  * the task, reveals votes, applies points, and ends the room. State polls so the room stays
  * live. The room shows the filterable backlog (the agenda) on the left, then the deck/votes
- * beside the full task view — the same panel you get clicking a card on the planning page.
+ * beside the full task view - the same panel you get clicking a card on the planning page.
  */
 export default function PokerPage() {
   const projectId = Number(useParams().projectId);
@@ -99,7 +99,7 @@ function PokerLobby({
   const [createSession, { isLoading: creating }] = useCreatePokerSessionMutation();
   const [error, setError] = useState<string | null>(null);
 
-  // One room per user: creating is idempotent — it opens (or reopens) the caller's own room.
+  // One room per user: creating is idempotent - it opens (or reopens) the caller's own room.
   const start = async () => {
     try {
       const created = await createSession({ projectId }).unwrap();
@@ -196,7 +196,7 @@ function PokerRoom({
     try {
       await endSession(sessionId).unwrap();
     } catch {
-      /* already removed — fall through to leaving */
+      /* already removed - fall through to leaving */
     }
     onLeave();
   };
@@ -283,7 +283,7 @@ function PokerRoom({
   );
 }
 
-// (Task selection lives in the backlog sidebar — see PokerBacklog.)
+// (Task selection lives in the backlog sidebar - see PokerBacklog.)
 
 /** The left column: the deck, the voters, and the facilitator's round controls. */
 function VotingColumn({
@@ -319,7 +319,7 @@ function VotingColumn({
 
   return (
     <Paper variant="outlined" sx={{ p: 2.5 }}>
-      {/* Deck — anyone with edit rights in the project may vote. */}
+      {/* Deck - anyone with edit rights in the project may vote. */}
       {canVote && (
         <>
           <Typography variant="subtitle2" gutterBottom>

@@ -87,7 +87,7 @@ export default function PipelinesPage() {
   const navigate = useNavigate();
   const { data: project } = useGetProjectQuery(projectId);
   // pollMs is raised to a few seconds while any pipeline is building (see anyBuilding below), so the
-  // list re-fetches — and the server re-resolves in-progress jobs — until the build finishes.
+  // list re-fetches - and the server re-resolves in-progress jobs - until the build finishes.
   const [pollMs, setPollMs] = useState(0);
   const {
     data: pipelines = [],
@@ -133,7 +133,7 @@ export default function PipelinesPage() {
   // until the server re-resolves that pipeline's job after the run.
   const [runningSince, setRunningSince] = useState<Record<number, number>>({});
 
-  // Overlay optimistic "Building" on a just-run pipeline until the server reflects the run — i.e.
+  // Overlay optimistic "Building" on a just-run pipeline until the server reflects the run - i.e.
   // it reports the job as building, or it re-resolved the status after we launched it.
   const decorated = useMemo(
     () =>
@@ -331,7 +331,7 @@ export default function PipelinesPage() {
             </ToggleButtonGroup>
           </Stack>
 
-          {/* Health strip — clickable quick-filters. */}
+          {/* Health strip - clickable quick-filters. */}
           <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap mb={2}>
             <Typography variant="body2" color="text.secondary">
               {pipelines.length} pipeline{pipelines.length === 1 ? "" : "s"}

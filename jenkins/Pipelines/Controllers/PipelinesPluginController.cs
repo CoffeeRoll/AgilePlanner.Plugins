@@ -6,7 +6,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
 /// <summary>
 /// Base for this plugin's controllers: audit-user plumbing from the SDK plus the self-migration
-/// readiness gate — endpoints answer 503 while the plugin's schema is still migrating (a brief
+/// readiness gate - endpoints answer 503 while the plugin's schema is still migrating (a brief
 /// startup window) or permanently if its migration failed (the plugin disables itself; the host
 /// and other plugins are unaffected).
 /// </summary>

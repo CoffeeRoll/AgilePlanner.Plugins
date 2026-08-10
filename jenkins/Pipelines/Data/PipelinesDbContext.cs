@@ -7,7 +7,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines.Data;
 /// The Pipelines plugin's EF context. Every table lives in the plugin's auto-derived schema
 /// (see <see cref="PluginSchema"/>), isolated from core's <c>public</c> schema. The entity
 /// configuration mirrors core's exactly (the per-project unique <c>(ProjectId, Number)</c> indexes)
-/// so the cutover "adopt" migration can move the existing tables in unchanged — the only difference
+/// so the cutover "adopt" migration can move the existing tables in unchanged - the only difference
 /// from core is the dropped <c>Project</c> FK (soft reference).
 /// </summary>
 public sealed class PipelinesDbContext(DbContextOptions<PipelinesDbContext> options) : DbContext(options)

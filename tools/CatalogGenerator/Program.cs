@@ -23,7 +23,7 @@ namespace AgilePlanner.Plugins.CatalogGenerator;
 /// The catalog is a BUILD ARTIFACT, never a hand-edited file. A hand-maintained one drifts, and
 /// the way it drifts is the worst possible: it describes a version the feed does not have, so the
 /// install fails after an administrator has already read the permissions and decided to trust it.
-/// Everything here is read out of the .nupkg — nothing is typed twice.
+/// Everything here is read out of the .nupkg - nothing is typed twice.
 /// </para>
 ///
 /// <para>
@@ -137,7 +137,7 @@ public static class Program
         if (string.IsNullOrWhiteSpace(license))
         {
             // Refused rather than emitted as null. The install confirmation states the licence,
-            // and a catalog that sometimes omits it produces a dialog with a blank field —
+            // and a catalog that sometimes omits it produces a dialog with a blank field -
             // which teaches administrators that the field is not worth reading.
             Console.Error.WriteLine($"{id} {version} has no licence in its .nuspec. Plugin packages must state one.");
             return null;
@@ -230,7 +230,7 @@ public static class Program
     ///
     /// Its own load context, isolated like the host's, so several plugins can be described in one
     /// run without their private dependencies colliding. The SDK itself resolves from THIS
-    /// process — the same deferral the host does — so the interfaces unify and the cast works.
+    /// process - the same deferral the host does - so the interfaces unify and the cast works.
     /// </summary>
     private static Declaration? ReadDeclaration(string assemblyPath)
     {
@@ -281,8 +281,8 @@ public static class Program
     /// Loads a plugin for INSPECTION, which is a weaker requirement than the host's.
     ///
     /// The host defers Microsoft.* to itself so DbContext and provider types unify with its own.
-    /// This tool unifies nothing but the contract — it only has to reach
-    /// <see cref="IAgilePlannerPlugin"/> — and deferring the same set here meant a data-owning
+    /// This tool unifies nothing but the contract - it only has to reach
+    /// <see cref="IAgilePlannerPlugin"/> - and deferring the same set here meant a data-owning
     /// plugin failed to load because this process has no EF Core. So only the AgilePlanner
     /// contract assemblies defer; everything else comes from the plugin's own folder, and falls
     /// back to the default context when its deps.json does not name it.

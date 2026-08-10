@@ -36,7 +36,7 @@ public partial class StageTemplateService(
         var templates = await _templates.GetByProjectAsync(projectId);
 
         // "Used by N pipelines": count DISTINCT pipelines whose Jenkinsfile references each stage's
-        // ST-n marker (a definition scan — the link is a marker, not an FK).
+        // ST-n marker (a definition scan - the link is a marker, not an FK).
         var usage = new Dictionary<string, int>();
         foreach (var pipeline in await _pipelines.GetByProjectAsync(projectId))
         {

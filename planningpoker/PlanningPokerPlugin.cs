@@ -10,15 +10,15 @@ namespace AgilePlanner.Plugins.PlanningPoker;
 /// of the planning domain, so it ships as a drop-in plugin owning its own Postgres schema,
 /// repositories, service, DTOs, and controller (api/v1/poker/sessions, discovered via MVC
 /// application parts). Core has no compile-time knowledge of poker; its touch-points on core data go
-/// through <see cref="IPluginData{TPlugin}"/> — authorized per call against the acting user — plus
+/// through <see cref="IPluginData{TPlugin}"/> - authorized per call against the acting user - plus
 /// <see cref="IUserDirectory"/> for names and avatars on votes.
 /// </summary>
 /// <remarks>The plugin <b>Name</b> is the per-project enable/disable key: turning "Planning poker"
-/// off for a project (Project settings → Plugins) hides its nav item and refuses its endpoints.
+/// off for a project (Project settings -> Plugins) hides its nav item and refuses its endpoints.
 /// It replaced the old core <c>Project.EnablePoker</c> column.</remarks>
 public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPluginCapabilityDeclaration
 {
-    /// <summary>Also the per-project gate key — see the frontend plugin's nav item, which hides
+    /// <summary>Also the per-project gate key - see the frontend plugin's nav item, which hides
     /// itself when this name appears in the project's disabled-plugins list.</summary>
     public const string PluginName = "Planning poker";
 
@@ -26,7 +26,7 @@ public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPlugi
 
     /// <summary>
     /// What poker needs of core work items: read the task being pointed, and write the agreed
-    /// estimate back. Nothing else — it never transitions, assigns, or deletes. There is always a
+    /// estimate back. Nothing else - it never transitions, assigns, or deletes. There is always a
     /// facilitator driving the room, so it never needs to act without a user.
     /// </summary>
     public PluginCapabilityManifest Capabilities => new()
@@ -41,7 +41,7 @@ public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPlugi
         // Auto-derived schema + self-migration (advisory lock + readiness + fail-safe).
         context.Services.AddPluginDbContext<PokerDbContext>();
 
-        // Core data access bound to THIS plugin's host-issued identity — the identity is what the
+        // Core data access bound to THIS plugin's host-issued identity - the identity is what the
         // grants above are keyed to, so it can't be borrowed or self-declared.
         context.Services.AddPluginData<PlanningPokerPlugin>(context.Identity);
 

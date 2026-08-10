@@ -5,8 +5,8 @@ import type { PokerSessionDto, PokerSessionSummaryDto } from "@agileplanner/plug
  * Planning-poker endpoints, owned by this plugin and injected into the host's slice. See the
  * note in the Jenkins plugin's endpoints.ts for why injection rather than a slice of its own.
  *
- * Poker is the feature plugin rather than an integration — no external service, just a slice
- * of product that a project can switch off — so this is the closest thing here to what a
+ * Poker is the feature plugin rather than an integration - no external service, just a slice
+ * of product that a project can switch off - so this is the closest thing here to what a
  * third-party plugin will look like: its own pages, its own routes, its own endpoints.
  */
 const pokerApi = api.injectEndpoints({

@@ -15,11 +15,11 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.Jenkins;
 
 /// <summary>
-/// Resolves Jenkins URLs — jobs (including folder-nested "/job/a/job/b" paths) and builds —
+/// Resolves Jenkins URLs - jobs (including folder-nested "/job/a/job/b" paths) and builds -
 /// so work items and pipeline definitions can reference the CI that delivers them. Claims
 /// only URLs on the configured Jenkins host; enrichment (display name, build result) uses the
 /// Jenkins JSON API with optional user+token basic auth. Inert until
-/// ResourceProviders__Jenkins__BaseUrl is configured, and — like every provider — degrades to
+/// ResourceProviders__Jenkins__BaseUrl is configured, and - like every provider - degrades to
 /// URL-parsed refs when Jenkins is unreachable.
 /// </summary>
 public class JenkinsResourceProvider(
@@ -38,7 +38,7 @@ public class JenkinsResourceProvider(
 
     /// <summary>
     /// Configuration as stored settings resolve it, once <see cref="PrepareAsync"/> has run. Null
-    /// until then, with the bound options as the fallback — so a path that reaches a synchronous
+    /// until then, with the bound options as the fallback - so a path that reaches a synchronous
     /// member without preparing behaves as this provider did before settings existed.
     /// </summary>
     private JenkinsOptions? _resolved;
@@ -262,7 +262,7 @@ public class JenkinsResourceProvider(
     private ResourceDescriptor Describe(Parsed parsed, string? title, string? status, bool synced)
     {
         // Store the CANONICAL url ({origin}/job/a/job/b[/{n}]/) rather than whatever was
-        // pasted — refs often carry suffixes like "/lastBuild" that make Jenkins redirect,
+        // pasted - refs often carry suffixes like "/lastBuild" that make Jenkins redirect,
         // which breaks authenticated API calls made against the stored url later.
         var jobWebPath = string.Join("/", parsed.JobPath.Split('/').Select(n => $"job/{Uri.EscapeDataString(n)}"));
         var origin = Uri.TryCreate(parsed.Url, UriKind.Absolute, out var uri)

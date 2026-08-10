@@ -34,7 +34,7 @@ const usedBy = (n: number) => (n > 0 ? `${n} pipeline${n === 1 ? "" : "s"}` : "u
  * The project's reusable pipeline-stage library: browse, create, edit, duplicate, and delete the
  * shared stages (ST-n) that pipelines reference via the "// shared: ST-n" Jenkinsfile marker.
  * The link is a copy-with-back-link (not live), so "Used by" is informational and deletion is
- * safe — linked pipelines keep their steps and just show the stage as changed.
+ * safe - linked pipelines keep their steps and just show the stage as changed.
  */
 export default function StageLibrary({ projectId, canEdit }: { projectId: number; canEdit: boolean }) {
   const { data: stages = [], isLoading } = useGetStageTemplatesQuery(projectId);
@@ -232,7 +232,7 @@ function StageRow({
   );
 }
 
-/** Create or edit a reusable stage — its name and steps. Editing a stage that pipelines
+/** Create or edit a reusable stage - its name and steps. Editing a stage that pipelines
  * reference doesn't rewrite their Jenkinsfiles (the link is a copy), so they show it as changed
  * until pulled. */
 function StageEditorDialog({

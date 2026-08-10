@@ -82,7 +82,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineSlotContext) {
  * "Run" action that triggers a pipeline's linked Jenkins job. */
 /**
  * The Jenkins plugin owns CI: the "Run" action on a pipeline, and the pipelines feature
- * itself — its nav entry, its two pages, and the Jenkinsfile model behind the visual editor.
+ * itself - its nav entry, its two pages, and the Jenkinsfile model behind the visual editor.
  *
  * Pipelines live here rather than in core because a pipeline without a CI system to run it is
  * an editor for a file nobody executes. The backend made the same call when the Pipelines
@@ -99,7 +99,7 @@ const jenkinsPlugin: FrontendPluginFactory = () => ({
       label: "Pipelines",
       icon: <RocketLaunchIcon fontSize="small" />,
       path: "/pipelines",
-      // Between Test plans (90) and Archive (110) — where Pipelines sits in the menu order.
+      // Between Test plans (90) and Archive (110) - where Pipelines sits in the menu order.
       order: 100,
     },
   ],

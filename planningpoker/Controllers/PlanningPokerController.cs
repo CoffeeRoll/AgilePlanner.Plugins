@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.PlanningPoker.Controllers;
 
 /// <summary>
-/// Planning-poker rooms — served FROM the plugin assembly (discovered via MVC application parts)
+/// Planning-poker rooms - served FROM the plugin assembly (discovered via MVC application parts)
 /// at the same routes core used to own, so the frontend is unchanged. Any project editor can start
 /// a session or vote in one; only the session's FACILITATOR (the initiator) can select the task,
 /// reveal votes, apply points, and end the session. Reading a room needs project access only.
 /// Endpoints answer 503 while the plugin's schema is still migrating (a brief startup window) or
-/// permanently if its migration failed — the plugin disables itself, the host is unaffected.
+/// permanently if its migration failed - the plugin disables itself, the host is unaffected.
 /// </summary>
 [ApiController]
 [Authorize]

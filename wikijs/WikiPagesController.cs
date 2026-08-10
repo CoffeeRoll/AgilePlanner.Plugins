@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.WikiJs;
 
 /// <summary>A wiki page's canonical + edit URLs, as returned by page provisioning.
-/// (Plugin-internal — this used to be the SDK's IWikiPageProvisioner vocabulary.)</summary>
+/// (Plugin-internal - this used to be the SDK's IWikiPageProvisioner vocabulary.)</summary>
 public sealed record WikiPageLink(string Url, string EditUrl);
 
 /// <summary>Wire shape of a provisioned page's links (same JSON the core endpoint served).</summary>
@@ -26,7 +26,7 @@ public sealed class PublishRequirementPageDto
 {
     public long ProjectId { get; set; }
 
-    /// <summary>The requirement's display ref, e.g. "REQ-7" — validated and resolved server-side.</summary>
+    /// <summary>The requirement's display ref, e.g. "REQ-7" - validated and resolved server-side.</summary>
     public required string RequirementRef { get; set; }
 
     /// <summary>The project's key for the wiki path root; falls back to "project-{id}".</summary>
@@ -65,7 +65,7 @@ public sealed partial class WikiPagesController(
         {
             return BadRequest("The Wiki.js plugin is disabled for this project.");
         }
-        // The ref becomes part of the wiki path — validate its shape, then resolve it through the
+        // The ref becomes part of the wiki path - validate its shape, then resolve it through the
         // graph so a typo can't mint a page for a requirement that doesn't exist.
         if (!RequirementRefPattern().IsMatch(dto.RequirementRef))
         {

@@ -123,7 +123,7 @@ public class GiteaRepositoryProvider(
     }
 
     /// <summary>Token wins; else basic auth from Username/Password (the companion stack wires
-    /// the Gitea admin's) — Gitea's API accepts either, and writes always need one.</summary>
+    /// the Gitea admin's) - Gitea's API accepts either, and writes always need one.</summary>
     private void Authorize(HttpRequestMessage request)
     {
         if (!string.IsNullOrWhiteSpace(Config.Token))

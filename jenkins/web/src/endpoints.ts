@@ -14,7 +14,7 @@ import type {
  *
  * These lived in core's `store/api.ts` until phase 2 of Specs/FrontendPlugins.md. Nothing about
  * the requests changed; what changed is who owns them. `injectEndpoints` adds them to the one
- * slice the app already has, so the cache, the base query and the auth header stay shared — a
+ * slice the app already has, so the cache, the base query and the auth header stay shared - a
  * plugin with its own `createApi` would have its own cache and its own idea of who is signed in.
  *
  * One coupling worth naming: the tags below ("Pipelines", "StageTemplates") are still declared
@@ -47,7 +47,7 @@ const jenkinsApi = api.injectEndpoints({
     runPipeline: build.mutation<PipelineRunResultDto, number>({
       query: (id) => ({ url: `pipelines/${id}/run`, method: "POST" }),
       // A run provisions the pipeline's own job, records its url, and attaches it as a
-      // reference — so the browse row (status, "Open in CI") and its references both change.
+      // reference - so the browse row (status, "Open in CI") and its references both change.
       invalidatesTags: ["Resources", "Pipelines"],
     }),
 

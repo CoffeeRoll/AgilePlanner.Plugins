@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
 /// <summary>
-/// The pipeline subject routes of the reference-graph API (list/attach a pipeline's references) —
+/// The pipeline subject routes of the reference-graph API (list/attach a pipeline's references) -
 /// owned by the Pipelines plugin at the exact paths core's ResourcesController used to serve, so
 /// the frontend's generic ReferencesPanel keeps working unchanged.
 /// </summary>

@@ -48,7 +48,7 @@ import {
 
 /**
  * The pipeline editor: CI/CD pipeline definitions (Jenkinsfiles) as first-class project
- * artifacts. Each pipeline is a reference-graph node — link it to the Jenkins job that runs
+ * artifacts. Each pipeline is a reference-graph node - link it to the Jenkins job that runs
  * it, the Gitea repository it builds, and the requirements / work items it delivers; work
  * items can reference a pipeline back by typing "PL-3".
  */
@@ -74,7 +74,7 @@ export default function PipelineEditor({
   const [updateTemplate] = useUpdateStageTemplateMutation();
 
   // Visual editing works on a structured model parsed from the Jenkinsfile; files with
-  // constructs beyond the model (script blocks, parallel, …) get code-only editing.
+  // constructs beyond the model (script blocks, parallel, ...) get code-only editing.
   const [model, setModel] = useState<PipelineModel | null>(() => parseJenkinsfile(pipeline.definition));
   const [view, setView] = useState<"visual" | "code">(model ? "visual" : "code");
   const [viewError, setViewError] = useState<string | null>(null);
@@ -256,7 +256,7 @@ function moved<T>(items: T[], from: number, to: number): T[] {
 
 /**
  * Structured Jenkinsfile editing: the agent, then each stage as a card whose steps are
- * individual rows (type + argument) with add/remove/reorder — no Groovy required. The
+ * individual rows (type + argument) with add/remove/reorder - no Groovy required. The
  * canonical Jenkinsfile is generated from this model on save/view-switch.
  */
 function VisualPipelineEditor({

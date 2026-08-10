@@ -146,7 +146,7 @@ export function parseJenkinsfile(text: string): PipelineModel | null {
     if (stage) {
       i++;
       if (lines[i] !== "steps {") {
-        return null; // stage options/when/etc. — beyond the visual model
+        return null; // stage options/when/etc. - beyond the visual model
       }
       i++;
       const steps: PipelineStep[] = [];
@@ -163,7 +163,7 @@ export function parseJenkinsfile(text: string): PipelineModel | null {
           continue;
         }
         if (lines[i].includes("{")) {
-          return null; // nested block (script/dir/withEnv) — beyond the visual model
+          return null; // nested block (script/dir/withEnv) - beyond the visual model
         }
         steps.push(classifyStep(lines[i]));
         i++;
@@ -177,7 +177,7 @@ export function parseJenkinsfile(text: string): PipelineModel | null {
       continue;
     }
 
-    return null; // unknown construct (environment/options/post/parallel/…)
+    return null; // unknown construct (environment/options/post/parallel/...)
   }
 
   return { agent, stages };

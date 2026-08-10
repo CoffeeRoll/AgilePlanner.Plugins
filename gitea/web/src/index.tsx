@@ -231,7 +231,7 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
 
 /**
  * "Clone from Gitea" in the visual pipeline editor: picks a repository + branch and inserts
- * a `git url: …, branch: …` step so pipelines can check out project sources without anyone
+ * a `git url: ..., branch: ...` step so pipelines can check out project sources without anyone
  * hand-writing the clone line.
  */
 function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {

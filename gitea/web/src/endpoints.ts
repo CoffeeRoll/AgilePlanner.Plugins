@@ -6,8 +6,8 @@ import type { CreatedBranchDto, RepositoryDto } from "@agileplanner/plugin-sdk";
  * See the note in the Jenkins plugin's endpoints.ts for why injection rather than a slice of
  * its own, and for the one coupling that remains (tag types).
  *
- * These are provider-agnostic paths — `repos` fans out across whatever repository providers
- * are configured — but Gitea is the only one, and the branch-creation UI is this plugin's.
+ * These are provider-agnostic paths - `repos` fans out across whatever repository providers
+ * are configured - but Gitea is the only one, and the branch-creation UI is this plugin's.
  * If a second source-control plugin ever appears, this is the first thing to reconsider:
  * two plugins injecting the same endpoint name would collide.
  */

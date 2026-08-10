@@ -37,7 +37,7 @@ public class GiteaResourceProvider(
     /// <summary>
     /// Configuration as stored settings resolve it, once <see cref="PrepareAsync"/> has run.
     ///
-    /// Null until then, and the bound options are the fallback — so a code path that reaches a
+    /// Null until then, and the bound options are the fallback - so a code path that reaches a
     /// synchronous member without preparing behaves exactly as this provider did before settings
     /// existed, rather than behaving as if nothing is configured.
     /// </summary>
@@ -48,7 +48,7 @@ public class GiteaResourceProvider(
     /// <summary>
     /// Reads this plugin's settings for the request. The schema (GiteaPlugin.Settings) declares a
     /// ConfigurationKey for each field, so resolution already falls back to
-    /// <c>ResourceProviders__Gitea__*</c> — an install that has never opened the settings page sees
+    /// <c>ResourceProviders__Gitea__*</c> - an install that has never opened the settings page sees
     /// no change at all.
     /// </summary>
     public async Task PrepareAsync(CancellationToken ct)
@@ -195,7 +195,7 @@ public class GiteaResourceProvider(
             return true;
         }
 
-        // Branch pages: {owner}/{repo}/src/branch/{name…} (names may contain slashes).
+        // Branch pages: {owner}/{repo}/src/branch/{name...} (names may contain slashes).
         if (segments.Length > 4 &&
             segments[2].Equals("src", StringComparison.OrdinalIgnoreCase) &&
             segments[3].Equals("branch", StringComparison.OrdinalIgnoreCase))

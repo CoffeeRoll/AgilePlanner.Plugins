@@ -7,19 +7,19 @@ namespace AgilePlanner.Plugins.Jenkins.Migrations
     /// <summary>
     /// Baseline: ADOPT-OR-CREATE, with two adoption sources (checked in order):
     ///  1. <b>The short-lived standalone Pipelines plugin's schema</b>
-    ///     (<c>agileplanner_plugins_pipelines_b73395a8</c>) — databases that ran the interim
+    ///     (<c>agileplanner_plugins_pipelines_b73395a8</c>) - databases that ran the interim
     ///     AgilePlanner.Plugins.Pipelines build before it merged into this plugin. Its tables move
     ///     here wholesale and the abandoned schema (incl. its orphan migrations-history) is dropped.
-    ///  2. <b>Core's <c>public</c> tables</b> — databases from before pipelines were a plugin at
+    ///  2. <b>Core's <c>public</c> tables</b> - databases from before pipelines were a plugin at
     ///     all. Their FKs to core are dropped (the plugin soft-references projects) and the tables
     ///     move here.
     /// On fresh databases neither exists and the tables are created directly. Hand-written raw SQL
     /// because the branches must be conditional; the shape matches the model snapshot exactly.
-    /// <c>SET SCHEMA</c> moves rows, identity sequences, and indexes — instant and transactional.
+    /// <c>SET SCHEMA</c> moves rows, identity sequences, and indexes - instant and transactional.
     /// </summary>
     public partial class InitialPipelines : Migration
     {
-        /// <summary>Must equal <c>PluginSchema.For(typeof(PipelinesDbContext))</c> — kept as a
+        /// <summary>Must equal <c>PluginSchema.For(typeof(PipelinesDbContext))</c> - kept as a
         /// literal so this applied migration stays immutable.</summary>
         private const string Schema = "agileplanner_plugins_jenkins_12512409";
 

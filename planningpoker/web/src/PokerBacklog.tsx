@@ -31,7 +31,7 @@ import {
   projectFeatures,
 } from "@agileplanner/plugin-sdk";
 
-/** Only work items get pointed — epics/program epics are containers and milestones are markers. */
+/** Only work items get pointed - epics/program epics are containers and milestones are markers. */
 const isEstimable = (c: CardDto) =>
   c.type !== CardType.Epic && c.type !== CardType.ProgramEpic && c.type !== CardType.Milestone;
 
@@ -62,7 +62,7 @@ export default function PokerBacklog({
   const [unestimatedOnly, setUnestimatedOnly] = useState(false);
 
   const epics = useMemo(() => cards.filter((c) => c.type === CardType.Epic), [cards]);
-  // Completed sprints are history — they'd only clutter the picker.
+  // Completed sprints are history - they'd only clutter the picker.
   const openSprints = useMemo(() => sprints.filter((s) => s.status !== SprintStatus.Completed), [sprints]);
 
   const shown = useMemo(() => {
@@ -82,7 +82,7 @@ export default function PokerBacklog({
           c.title.toLowerCase().includes(term) ||
           cardRef(c).toLowerCase().includes(term),
       )
-      // Unestimated first — that's what the room is here for.
+      // Unestimated first - that's what the room is here for.
       .sort((a, b) => Number(a.storyPoints != null) - Number(b.storyPoints != null) || a.id - b.id);
   }, [cards, search, sprintFilter, epicFilter, unestimatedOnly]);
 

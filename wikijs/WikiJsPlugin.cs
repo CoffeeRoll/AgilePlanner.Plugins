@@ -11,7 +11,7 @@ public sealed class WikiJsOptions : ProviderEndpointOptions
     public const string SectionName = "ResourceProviders:WikiJs";
 }
 
-/// <summary>Plugin entry point: ONE plugin owns everything Wiki.js-shaped — the resource provider
+/// <summary>Plugin entry point: ONE plugin owns everything Wiki.js-shaped - the resource provider
 /// (page refs + live content) AND the "Edit on Wiki.js" page-provisioning flow, served by this
 /// plugin's own controller (api/v1/wikijs, discovered via application parts). Core knows none of
 /// it; the plugin consumes only SDK contracts (IPluginData, IProjectAccess, IPluginGate).</summary>

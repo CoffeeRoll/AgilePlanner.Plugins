@@ -1,13 +1,13 @@
 // Packs each plugin as a NuGet package that a running AgilePlanner can INSTALL.
 //
-// A plugin package is not a library — nothing compiles against it. It carries the plugin's whole
+// A plugin package is not a library - nothing compiles against it. It carries the plugin's whole
 // publish output plus its web bundle under `plugin/`, so unpacking that one folder into the host's
 // plugins directory is the entire install. `dotnet pack` on its own produces lib/net10.0, which is
 // the shape for something you reference, not something you deploy.
 //
 // Driven by an explicit .nuspec rather than MSBuild pack items. Pack items have to be contributed
 // before the nuspec is generated, and getting that ordering subtly wrong produces a package that
-// builds happily with nothing in it — which is exactly what happened first.
+// builds happily with nothing in it - which is exactly what happened first.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

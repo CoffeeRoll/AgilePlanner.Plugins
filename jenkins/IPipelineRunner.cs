@@ -4,8 +4,8 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.Jenkins;
 
 /// <summary>Who is triggering a run. All services share the same SSO (Keycloak), so the
-/// runner can forward the caller's bearer token and Jenkins — configured against the same
-/// realm — records the run as that user rather than a service account.</summary>
+/// runner can forward the caller's bearer token and Jenkins - configured against the same
+/// realm - records the run as that user rather than a service account.</summary>
 public sealed class PipelineRunContext
 {
     /// <summary>The triggering user's name (for attribution in messages/causes).</summary>
@@ -19,10 +19,10 @@ public sealed class PipelineRunContext
     /// before triggering, so the stages the user edited are what actually executes.</summary>
     public string? Definition { get; init; }
 
-    /// <summary>The owning project's id — used to derive a stable per-project CI folder/path.</summary>
+    /// <summary>The owning project's id - used to derive a stable per-project CI folder/path.</summary>
     public long ProjectId { get; init; }
 
-    /// <summary>The pipeline's per-project number (its "PL-{n}" ref) — used to derive a stable
+    /// <summary>The pipeline's per-project number (its "PL-{n}" ref) - used to derive a stable
     /// per-pipeline job name that survives renames.</summary>
     public int PipelineNumber { get; init; }
 }
@@ -32,7 +32,7 @@ public sealed class PipelineRunResult
 {
     public bool Started { get; init; }
 
-    /// <summary>Human-readable outcome ("Build queued", "Jenkins rejected the request…").</summary>
+    /// <summary>Human-readable outcome ("Build queued", "Jenkins rejected the request...").</summary>
     public string? Message { get; init; }
 
     /// <summary>Browser URL to watch the run/queue item, when known.</summary>
@@ -40,7 +40,7 @@ public sealed class PipelineRunResult
 }
 
 /// <summary>
-/// Triggering CI runs — INTERNAL to this plugin (the pipelines feature and its Jenkins runner
+/// Triggering CI runs - INTERNAL to this plugin (the pipelines feature and its Jenkins runner
 /// live in the same assembly, so no SDK contract is needed; kept as an interface for testability).
 /// Cross-plugin CI capability sharing is deferred until a proper design session.
 /// </summary>
@@ -56,7 +56,7 @@ public interface IPipelineRunner
 
     /// <summary>Starts a run of the job, preferring the triggering user's identity from
     /// <paramref name="context"/> when the service accepts it. Always returns a result
-    /// (Started=false with a message on failure) — never throw.</summary>
+    /// (Started=false with a message on failure) - never throw.</summary>
     Task<PipelineRunResult> TriggerAsync(string jobUrl, PipelineRunContext context, CancellationToken ct);
 
     /// <summary>Ensures the pipeline has its OWN CI job (derived from the identity in
@@ -64,6 +64,6 @@ public interface IPipelineRunner
     /// then triggering it. Gives every pipeline an independent run history in the CI service.
     /// Returns the job's browser URL in <see cref="PipelineRunResult.Url"/> so the host can
     /// remember it and read that job's status per-pipeline. Always returns a result
-    /// (Started=false with a message on failure) — never throw.</summary>
+    /// (Started=false with a message on failure) - never throw.</summary>
     Task<PipelineRunResult> ProvisionAndRunAsync(PipelineRunContext context, CancellationToken ct);
 }

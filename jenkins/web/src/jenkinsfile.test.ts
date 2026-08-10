@@ -9,7 +9,7 @@ import {
 
 /**
  * The visual pipeline editor's core invariant: everything it generates must parse back to
- * the same model (otherwise switching Visual ↔ Code corrupts pipelines), and anything it
+ * the same model (otherwise switching Visual <-> Code corrupts pipelines), and anything it
  * can't represent must return null (code-only editing) rather than a lossy model.
  */
 describe("jenkinsfile round-trip", () => {

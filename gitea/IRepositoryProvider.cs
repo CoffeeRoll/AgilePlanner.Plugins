@@ -29,7 +29,7 @@ public sealed class CreatedBranch
 }
 
 /// <summary>Outcome of a branch-creation attempt: the branch, or a human-readable reason it
-/// failed (conflict, auth, unreachable) — so callers never have to guess at a generic error.</summary>
+/// failed (conflict, auth, unreachable) - so callers never have to guess at a generic error.</summary>
 public sealed class BranchCreationResult
 {
     public CreatedBranch? Branch { get; init; }
@@ -43,7 +43,7 @@ public sealed class BranchCreationResult
 }
 
 /// <summary>
-/// Source-control hosting — INTERNAL to this plugin (the repos/branches endpoints and the Gitea
+/// Source-control hosting - INTERNAL to this plugin (the repos/branches endpoints and the Gitea
 /// implementation live in the same assembly, so no SDK contract is needed; kept as an interface
 /// for testability). Cross-plugin capability sharing is deferred to a proper design session.
 /// </summary>
@@ -55,13 +55,13 @@ public interface IRepositoryProvider
     string DisplayName { get; }
 
     /// <summary>Repositories visible to the plugin's configured credentials. Empty when the
-    /// backing service is unreachable or unconfigured — never throw.</summary>
+    /// backing service is unreachable or unconfigured - never throw.</summary>
     Task<IReadOnlyList<RepositoryInfo>> ListRepositoriesAsync(CancellationToken ct);
 
     /// <summary>Branch names of one repository; empty on failure.</summary>
     Task<IReadOnlyList<string>> ListBranchesAsync(string repoFullName, CancellationToken ct);
 
-    /// <summary>Creates a branch from an existing one. Never throws — failures come back as
+    /// <summary>Creates a branch from an existing one. Never throws - failures come back as
     /// <see cref="BranchCreationResult.Error"/> with a user-presentable reason.</summary>
     Task<BranchCreationResult> CreateBranchAsync(string repoFullName, string newBranch, string fromBranch, CancellationToken ct);
 }

@@ -13,7 +13,7 @@ public sealed class MattermostOptions
     /// <summary>Base URL the API SERVICE calls Mattermost on. Empty disables the plugin.</summary>
     public string? BaseUrl { get; set; }
 
-    /// <summary>Browser-facing base URL, when it differs from <see cref="BaseUrl"/> — the two
+    /// <summary>Browser-facing base URL, when it differs from <see cref="BaseUrl"/> - the two
     /// are the same in development, where the API runs on the host and reaches Mattermost at
     /// the address a browser would, but not in a container deployment, where the API takes an
     /// in-network address and only the DM deep links need the public one. Matches the split

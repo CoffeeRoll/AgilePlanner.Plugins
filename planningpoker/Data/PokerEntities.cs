@@ -4,7 +4,7 @@ namespace AgilePlanner.Plugins.PlanningPoker.Data;
 
 /// <summary>
 /// Plugin-local copy of the host's audit columns, so this plugin's tables match the shape of the
-/// core <c>public."PokerSessions"</c> table exactly — which is what lets the cutover "adopt"
+/// core <c>public."PokerSessions"</c> table exactly - which is what lets the cutover "adopt"
 /// migration move it into the plugin's schema unchanged.
 /// </summary>
 public abstract class AuditableEntity
@@ -26,7 +26,7 @@ public abstract class AuditableEntity
 /// <remarks><see cref="ProjectId"/>, <see cref="CurrentCardId"/> and
 /// <see cref="FacilitatorUserId"/> are <b>soft references</b> (bare ids, no navigations and no
 /// cross-schema FKs): the plugin's schema stays independent of core's. Rooms are ephemeral, so a
-/// row left pointing at a deleted card or project is harmless — reads resolve it through
+/// row left pointing at a deleted card or project is harmless - reads resolve it through
 /// <c>IWorkItemAccess</c>, which returns null and the room simply shows no task.</remarks>
 public class PokerSession : AuditableEntity
 {

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace AgilePlanner.Plugins.Mattermost;
 
-/// <summary>A project member's handle on the communication service, resolved live — never
+/// <summary>A project member's handle on the communication service, resolved live - never
 /// persisted, so renames on the service show up on the next fetch. (Wire shape unchanged from
 /// when core served this data.)</summary>
 public sealed class MemberContactDto
@@ -41,7 +41,7 @@ public sealed class MemberContactsRequestDto
 /// <summary>
 /// The Team page's contact chips, owned by this plugin (this data was served from core's
 /// projects/{id}/members/contacts route before the plugin-architecture cutover). Member-gated;
-/// lookups are live and bounded. A disabled plugin answers an empty list — chips just don't show.
+/// lookups are live and bounded. A disabled plugin answers an empty list - chips just don't show.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -51,7 +51,7 @@ public sealed class ContactsController(
     IProjectAccess _access,
     IPluginGate _gate) : PluginControllerBase
 {
-    /// <summary>Upper bound on a single lookup — the Team page sends one email per member.</summary>
+    /// <summary>Upper bound on a single lookup - the Team page sends one email per member.</summary>
     private const int MaxEmails = 200;
 
     [HttpPost("contacts")]

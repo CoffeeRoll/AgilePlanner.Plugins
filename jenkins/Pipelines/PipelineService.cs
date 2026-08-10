@@ -35,7 +35,7 @@ public interface IPipelineService
 }
 
 /// <summary>
-/// Pipeline definitions (Jenkinsfiles) as first-class project artifacts — owned entirely by this
+/// Pipeline definitions (Jenkinsfiles) as first-class project artifacts - owned entirely by this
 /// plugin (own schema, own controllers). Pipelines join the shared reference graph through
 /// <see cref="IPluginData{TPlugin}"/> (subject uri "agileplanner://pipeline/{id}"), which is also
 /// how the browse list reads each pipeline's own CI-job status.
@@ -98,7 +98,7 @@ public class PipelineService(
             return [];
         }
 
-        // Each pipeline's OWN provisioned job, matched by its stored job url — every pipeline runs
+        // Each pipeline's OWN provisioned job, matched by its stored job url - every pipeline runs
         // an independent job, so its status is its own. Pipelines never run through provisioning
         // show "not run yet" until their first Run creates and links their job.
         var ownUrls = pipelines.Where(p => p.JobUrl != null).Select(p => p.JobUrl!).ToList();
@@ -117,7 +117,7 @@ public class PipelineService(
             }
             else if (p.JobUrl is not null)
             {
-                // Job provisioned but its ref hasn't synced yet — still enable "Open in CI".
+                // Job provisioned but its ref hasn't synced yet - still enable "Open in CI".
                 dto.LastRunUrl = p.JobUrl;
             }
             return dto;
@@ -126,11 +126,11 @@ public class PipelineService(
 
     /// <summary>Batched job-ref lookup plus the freshness pass: refs that are in-progress or older
     /// than <see cref="StatusTtl"/> are re-resolved through their provider so the list (and the
-    /// client's poll while a build runs) reflect the latest build. Resilient — a CI hiccup on one
+    /// client's poll while a build runs) reflect the latest build. Resilient - a CI hiccup on one
     /// job leaves its last-known status rather than failing the whole list.</summary>
     /// <remarks>
-    /// Status is DECORATION; the list of pipelines is the function. So a denied <c>graph:read</c> —
-    /// the plugin's capabilities not approved yet, or withheld for this project — degrades to "no
+    /// Status is DECORATION; the list of pipelines is the function. So a denied <c>graph:read</c> -
+    /// the plugin's capabilities not approved yet, or withheld for this project - degrades to "no
     /// status shown" rather than taking the whole page down with it. Refusing a read the caller
     /// never explicitly asked for is not a reason to show them nothing.
     /// </remarks>

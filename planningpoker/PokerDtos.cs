@@ -33,7 +33,7 @@ namespace AgilePlanner.Plugins.PlanningPoker
         /// <summary>The caller's own vote in the current round, if any.</summary>
         public string? MyVote { get; set; }
 
-        /// <summary>The task being pointed — full details so every participant sees what
+        /// <summary>The task being pointed - full details so every participant sees what
         /// they're estimating. Read through the SDK's work-item seam; null when nothing is
         /// selected (or the card has since been deleted).</summary>
         public CardDto? CurrentCard { get; set; }

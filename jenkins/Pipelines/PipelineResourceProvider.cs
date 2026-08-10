@@ -11,7 +11,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// <summary>
 /// Resolves pipeline definitions by their "PL-3" ref (same project), making pipelines
 /// first-class graph nodes: work items reference the pipeline that delivers them, and the
-/// pipeline references the Jenkins job that runs it. Lives in the Pipelines plugin — the host
+/// pipeline references the Jenkins job that runs it. Lives in the Pipelines plugin - the host
 /// discovers it through the normal IResourceProvider registration, no core code involved.
 /// </summary>
 public partial class PipelineResourceProvider(IPipelineRepository _pipelines) : IResourceProvider

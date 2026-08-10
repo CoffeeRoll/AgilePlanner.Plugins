@@ -31,8 +31,8 @@ function useWikiRef(requirementId: number) {
 }
 
 /**
- * "Edit on Wiki.js": the server ensures the page exists — created under the project's root
- * node and seeded with the requirement's markdown — links it, and returns the edit URL.
+ * "Edit on Wiki.js": the server ensures the page exists - created under the project's root
+ * node and seeded with the requirement's markdown - links it, and returns the edit URL.
  * Hidden entirely when no wiki provider advertises a public base URL.
  */
 function EditOnWikiAction({ requirement }: RequirementSlotContext) {
@@ -94,7 +94,7 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
 /**
  * The linked wiki page, either as our re-rendered markdown ("Rendered") or the actual Wiki.js
  * page in an iframe ("Page"). Rendered mode re-renders the markdown with our own renderer, which
- * supports fewer features than Wiki.js — so its content can be very wide (big tables, diagrams);
+ * supports fewer features than Wiki.js - so its content can be very wide (big tables, diagrams);
  * it's kept inside a horizontal-scroll box so it never pushes past the window. Page mode embeds
  * the real page, so nothing is re-rendered.
  */

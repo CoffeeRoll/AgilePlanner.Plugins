@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.WikiJs;
 
 /// <summary>
-/// Resolves Wiki.js page URLs from the companion wiki — the substrate for requirements
+/// Resolves Wiki.js page URLs from the companion wiki - the substrate for requirements
 /// documents linked to work items. Claims URLs on the configured Wiki.js host. Beyond
 /// resolution it offers deeper integration: page search, live page content (rendered inside
 /// the requirements editor), and page provisioning ("Edit on Wiki.js"). Authenticated calls
@@ -43,7 +43,7 @@ public class WikiJsResourceProvider(
 
     /// <summary>
     /// Configuration as stored settings resolve it, once <see cref="PrepareAsync"/> has run. Null
-    /// until then, with the bound options as the fallback — so a path that reaches a synchronous
+    /// until then, with the bound options as the fallback - so a path that reaches a synchronous
     /// member without preparing behaves as this provider did before settings existed.
     /// </summary>
     private WikiJsOptions? _resolved;
@@ -176,7 +176,7 @@ public class WikiJsResourceProvider(
 
     /// <summary>
     /// Ensures a wiki page exists at <paramref name="path"/> (locale "en"), seeding it with
-    /// the given markdown when newly created — existing pages are never overwritten. Returns
+    /// the given markdown when newly created - existing pages are never overwritten. Returns
     /// the page's view/edit URLs, or null when the wiki integration is not configured or the
     /// wiki is unreachable.
     /// </summary>
@@ -214,7 +214,7 @@ public class WikiJsResourceProvider(
             return link;
         }
 
-        // A duplicate-create race still means the page exists — re-check before failing.
+        // A duplicate-create race still means the page exists - re-check before failing.
         if (await PageExistsAsync(path, jwt, ct))
         {
             return link;
@@ -373,7 +373,7 @@ public class WikiJsResourceProvider(
         return false;
     }
 
-    /// <summary>"en/guides/x" → ("en", "guides/x"); "guides/x" → ("en", "guides/x").</summary>
+    /// <summary>"en/guides/x" -> ("en", "guides/x"); "guides/x" -> ("en", "guides/x").</summary>
     private static (string Locale, string Path) SplitLocale(string path)
     {
         var first = path.Split('/')[0];
@@ -396,7 +396,7 @@ public class WikiJsResourceProvider(
         Synced = synced,
     };
 
-    /// <summary>"guides/board-setup" → "Board setup".</summary>
+    /// <summary>"guides/board-setup" -> "Board setup".</summary>
     private static string TitleFromPath(string path)
     {
         var last = path.Split('/').Last().Replace('-', ' ').Replace('_', ' ');

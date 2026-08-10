@@ -11,7 +11,7 @@ import {
 } from "@agileplanner/plugin-sdk";
 import PipelineEditor from "./PipelineEditor";
 
-/** One pipeline on its own route — the editor (read-only for observers). Reached from the Browse
+/** One pipeline on its own route - the editor (read-only for observers). Reached from the Browse
  * page (a card / Edit) and after creating a pipeline. */
 export default function PipelineEditorPage() {
   const projectId = Number(useParams().projectId);

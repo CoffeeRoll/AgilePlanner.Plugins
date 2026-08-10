@@ -14,10 +14,10 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.Mattermost;
 
 /// <summary>
-/// Resolves project members to their Mattermost accounts by email, live via the REST API —
+/// Resolves project members to their Mattermost accounts by email, live via the REST API -
 /// nothing is persisted, so a username change in Mattermost shows on the next Team-page load.
 /// Authenticates with the local service account the companion container's bootstrap script
-/// creates, caching the session token. Every failure degrades to "no contact" — the Team page
+/// creates, caching the session token. Every failure degrades to "no contact" - the Team page
 /// must render fine with Mattermost down.
 /// </summary>
 public sealed class MattermostContactProvider(
@@ -67,7 +67,7 @@ public sealed class MattermostContactProvider(
             {
                 var user = await LookupByEmailAsync(email, token, ct);
 
-                // A stale/invalidated session comes back 401 — re-login once for the batch.
+                // A stale/invalidated session comes back 401 - re-login once for the batch.
                 if (user is null && _cachedToken is null && !retriedAuth)
                 {
                     retriedAuth = true;
@@ -118,7 +118,7 @@ public sealed class MattermostContactProvider(
         }
         if (!response.IsSuccessStatusCode)
         {
-            return null; // 404 = no Mattermost account for this email — simply no contact
+            return null; // 404 = no Mattermost account for this email - simply no contact
         }
         return await response.Content.ReadFromJsonAsync<JsonObject>(cancellationToken: ct);
     }
@@ -129,8 +129,8 @@ public sealed class MattermostContactProvider(
     /// <para>
     /// Both arrive as <see cref="OperationCanceledException"/>, which is why a plain
     /// <c>ex is not OperationCanceledException</c> filter is not enough: a Mattermost that
-    /// accepts connections but never answers — or an address that blackholes, which is what a
-    /// misconfigured deployment looks like — hits the 4-second client timeout and would escape
+    /// accepts connections but never answers - or an address that blackholes, which is what a
+    /// misconfigured deployment looks like - hits the 4-second client timeout and would escape
     /// as a 500 on the Team page instead of the empty result these lookups are meant to
     /// degrade to.
     /// </para>

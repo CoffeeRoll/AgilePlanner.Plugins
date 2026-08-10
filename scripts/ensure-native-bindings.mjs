@@ -1,5 +1,5 @@
-// Works around npm/cli#4828: npm intermittently skips optional dependencies, and rolldown —
-// which vitest and vite build on — ships its native binary as one. When it is missing, every
+// Works around npm/cli#4828: npm intermittently skips optional dependencies, and rolldown -
+// which vitest and vite build on - ships its native binary as one. When it is missing, every
 // build and every test run dies with "Cannot find native binding" and a suggestion to delete
 // node_modules and try again, which does not help because the next install skips it too.
 //
@@ -26,7 +26,7 @@ if (!pkg) process.exit(0);
 const require = createRequire(import.meta.url);
 try {
   require.resolve(`${pkg}/package.json`);
-  process.exit(0); // already there — the normal case, and every case once npm is fixed
+  process.exit(0); // already there - the normal case, and every case once npm is fixed
 } catch {
   // not installed; fall through
 }

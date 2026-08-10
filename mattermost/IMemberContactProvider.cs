@@ -19,9 +19,9 @@ public sealed class MemberContact
 }
 
 /// <summary>
-/// Member-contact lookup — INTERNAL to this plugin (the contacts endpoint and the Mattermost
+/// Member-contact lookup - INTERNAL to this plugin (the contacts endpoint and the Mattermost
 /// implementation live in the same assembly, so no SDK contract is needed; kept as an interface
-/// for testability). Lookups are LIVE and never persisted — a rename on the service shows on the
+/// for testability). Lookups are LIVE and never persisted - a rename on the service shows on the
 /// next fetch. Cross-plugin capability sharing is deferred to a proper design session.
 /// </summary>
 public interface IMemberContactProvider
@@ -33,7 +33,7 @@ public interface IMemberContactProvider
     string DisplayName { get; }
 
     /// <summary>Resolves emails to current handles. Emails with no account on the service are
-    /// simply absent from the result; empty when the service is unreachable or unconfigured —
+    /// simply absent from the result; empty when the service is unreachable or unconfigured -
     /// never throw.</summary>
     Task<IReadOnlyList<MemberContact>> GetContactsAsync(IReadOnlyList<string> emails, CancellationToken ct);
 }

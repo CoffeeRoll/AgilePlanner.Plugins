@@ -27,17 +27,17 @@ public interface IPlanningPokerService
 }
 
 /// <summary>
-/// Planning-poker rooms: a member starts a session (one per user per project — creating again
+/// Planning-poker rooms: a member starts a session (one per user per project - creating again
 /// rejoins the same room), others join it, and everyone votes with hidden values on the task
 /// the FACILITATOR selects. Only the facilitator reveals, applies points, and ends the room;
-/// ending hard-deletes it and its votes. The deck is Fibonacci 0–21 plus "coffee" (needs more
-/// discussion) and "?" (not enough information) — non-numeric votes are excluded from the
+/// ending hard-deletes it and its votes. The deck is Fibonacci 0-21 plus "coffee" (needs more
+/// discussion) and "?" (not enough information) - non-numeric votes are excluded from the
 /// suggested average.
 /// </summary>
 /// <remarks>
 /// Owned entirely by this plugin. Its touch-points on core data go through
 /// <see cref="IPluginData{TPlugin}"/> as the ACTING USER, so nothing poker does can exceed what the
-/// person clicking could have done in the UI — plus <see cref="IUserDirectory"/> for names and
+/// person clicking could have done in the UI - plus <see cref="IUserDirectory"/> for names and
 /// avatars on votes. Every method that reaches core data therefore takes the caller's principal:
 /// there is no ambient user, because an implicit one is how permission checks get skipped.
 /// </remarks>
@@ -80,7 +80,7 @@ public class PlanningPokerService(
         return summaries;
     }
 
-    /// <summary>Creates the caller's room, or returns their existing one — one per user per
+    /// <summary>Creates the caller's room, or returns their existing one - one per user per
     /// project, so "create room" is idempotent.</summary>
     public async Task<PokerSessionDto> CreateAsync(
         long projectId, Guid facilitatorId, string facilitatorName, ClaimsPrincipal user, CancellationToken ct)
@@ -146,7 +146,7 @@ public class PlanningPokerService(
 
     /// <summary>Facilitator picks the task: resets the round (votes cleared, face-down).</summary>
     /// <remarks>The card must live in the ROOM's project. The data API authorizes against the card's
-    /// OWN project, which is a different question — without this check a facilitator could point a
+    /// OWN project, which is a different question - without this check a facilitator could point a
     /// task from any other project they happen to belong to.</remarks>
     public async Task<bool> SelectCardAsync(long sessionId, long cardId, ClaimsPrincipal user, CancellationToken ct)
     {
@@ -205,7 +205,7 @@ public class PlanningPokerService(
     }
 
     /// <summary>Writes the agreed points to the current task. An estimate-only update, so nothing
-    /// else on the card is touched — and made as the facilitator, so it is refused if they could not
+    /// else on the card is touched - and made as the facilitator, so it is refused if they could not
     /// have edited the card themselves.</summary>
     public async Task<bool> ApplyPointsAsync(long sessionId, int points, ClaimsPrincipal user, CancellationToken ct)
     {
@@ -224,7 +224,7 @@ public class PlanningPokerService(
     }
 
     /// <summary>Ends the room: hard-deletes it and every vote, so nothing lingers in the DB.
-    /// Idempotent — a second call finds nothing and reports not-found.</summary>
+    /// Idempotent - a second call finds nothing and reports not-found.</summary>
     public async Task<bool> EndAsync(long sessionId)
     {
         var session = await _sessions.GetByIdAsync(sessionId);
@@ -239,7 +239,7 @@ public class PlanningPokerService(
     }
 
     /// <summary>
-    /// The room's selected task, or null when there isn't one — or when the task has since moved out
+    /// The room's selected task, or null when there isn't one - or when the task has since moved out
     /// of this project. A room that outlives its task shows an empty task rather than failing to load.
     /// </summary>
     private static async Task<CardDto?> ReadSelectedCardAsync(

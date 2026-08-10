@@ -82,7 +82,7 @@ public class PokerVoteRepository(PokerDbContext context) : IPokerVoteRepository
     public async Task<IReadOnlyList<PokerVote>> GetForSessionAsync(long sessionId)
         => await _dbSet.Where(v => v.PokerSessionId == sessionId).OrderBy(v => v.UpdatedAt).ToListAsync();
 
-    /// <summary>One vote per user per session — re-voting overwrites in place.</summary>
+    /// <summary>One vote per user per session - re-voting overwrites in place.</summary>
     public async Task UpsertAsync(long sessionId, Guid userId, string value)
     {
         var existing = await _dbSet.FirstOrDefaultAsync(v => v.PokerSessionId == sessionId && v.UserId == userId);

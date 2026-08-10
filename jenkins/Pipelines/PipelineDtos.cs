@@ -3,7 +3,7 @@ using System;
 namespace AgilePlanner.Plugins.Jenkins.Pipelines
 {
     /// <summary>A CI/CD pipeline definition (Jenkinsfile), linked via the reference graph to
-    /// the Jenkins job that runs it and the repo/work it builds. Owned by the Pipelines plugin —
+    /// the Jenkins job that runs it and the repo/work it builds. Owned by the Pipelines plugin -
     /// the JSON shape is the frontend contract, unchanged from when core served it.</summary>
     public class PipelineDto
     {
@@ -24,7 +24,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
         // Pipelines run externally, so this is the last-synced status of the pipeline's provisioned
         // job. Null when the pipeline has never been run / never synced.
 
-        /// <summary>The job's last status ("success", "failure", "building", …).</summary>
+        /// <summary>The job's last status ("success", "failure", "building", ...).</summary>
         public string? LastRunStatus { get; set; }
 
         /// <summary>The job's browser URL, for "Open in CI".</summary>
@@ -62,16 +62,16 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
         public long ProjectId { get; set; }
         public int Number { get; set; }
 
-        /// <summary>Display ref, e.g. "ST-2" — also the link marker used in Jenkinsfiles.</summary>
+        /// <summary>Display ref, e.g. "ST-2" - also the link marker used in Jenkinsfiles.</summary>
         public string RefCode { get; set; } = string.Empty;
 
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Steps as JSON ([{"type":"sh","text":"…"}, …]); opaque to the server.</summary>
+        /// <summary>Steps as JSON ([{"type":"sh","text":"..."}, ...]); opaque to the server.</summary>
         public string StepsJson { get; set; } = "[]";
 
         /// <summary>Number of pipelines whose Jenkinsfile references this stage (its "// shared:
-        /// ST-n" marker). Informational — the link is a copy-with-back-link, not a hard dependency.
+        /// ST-n" marker). Informational - the link is a copy-with-back-link, not a hard dependency.
         /// Enriched on LIST responses.</summary>
         public int UsedByPipelineCount { get; set; }
 

@@ -4,7 +4,7 @@
 // This is the only check that sees both halves. A plugin build knows its imports but not whether
 // the host provides them; the host build knows its exports but not what anyone wants. The gap
 // between them is invisible until a browser refuses the module, which is why two separate bugs
-// lived there — the host shipped React exporting five minified internals, and shipped shared
+// lived there - the host shipped React exporting five minified internals, and shipped shared
 // entries with no exports at all. Both built cleanly. Both would have failed every plugin.
 //
 // Run after `npm run build && npm run build:plugins`.
@@ -41,11 +41,11 @@ const hostExports = new Map(
 );
 
 /**
- * Bare imports of a built plugin, as specifier → names actually imported.
+ * Bare imports of a built plugin, as specifier -> names actually imported.
  *
  * Statements are located with the lexer rather than matched as text. MUI ships an error message
  * containing the literal string `import { green } from "@mui/material/colors";`, and a regex over
- * the bundle reports it as a deep import that the host does not provide — a convincing false
+ * the bundle reports it as a deep import that the host does not provide - a convincing false
  * positive that cost two rounds of investigation before.
  */
 function importsOf(dist) {

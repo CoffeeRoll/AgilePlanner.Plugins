@@ -8,7 +8,7 @@ using System.Security.Claims;
 namespace AgilePlanner.Tests;
 
 /// <summary>
-/// URL recognition in the Gitea/Jenkins plugins — the rules that decide which pasted links
+/// URL recognition in the Gitea/Jenkins plugins - the rules that decide which pasted links
 /// become references and which jobs the runner may trigger. These bit us live (lastBuild
 /// suffixes, branch paths), so they stay pinned by tests.
 /// </summary>
@@ -61,7 +61,7 @@ public class ProviderUrlParsingTests
     private static GiteaResourceProvider Gitea() =>
         new(Options.Create(new GiteaOptions { BaseUrl = "http://localhost:3000" }),
             // Settings resolve to the same base URL, so these tests hold whether or not the
-            // provider has been prepared — which is the point: URL parsing must not depend on
+            // provider has been prepared - which is the point: URL parsing must not depend on
             // where the configuration came from.
             new FixedSettings<GiteaPlugin>(new() { ["baseUrl"] = "http://localhost:3000" }),
             new NoHttp(),

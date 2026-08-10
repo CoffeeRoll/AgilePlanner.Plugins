@@ -14,7 +14,7 @@ public sealed class JenkinsOptions : ProviderEndpointOptions
 }
 
 /// <summary>
-/// Plugin entry point: ONE plugin owns everything Jenkins-shaped — the resource provider (job/build
+/// Plugin entry point: ONE plugin owns everything Jenkins-shaped - the resource provider (job/build
 /// refs), the build runner, and the whole Pipelines FEATURE (its own Postgres schema, repositories,
 /// services, "PL-n" resource provider, and controllers at api/v1/pipelines, api/v1/stagetemplates,
 /// api/v1/resources/pipelines, discovered via application parts). Core knows none of it; the plugin
@@ -74,7 +74,7 @@ public sealed class JenkinsPlugin
         services.AddPluginSettings<JenkinsPlugin>(context.Identity);
         // CI capability: triggering builds of linked Jenkins jobs. The trigger client is
         // COOKIE-LESS on purpose (Jenkins session cookies are carried per attempt by the
-        // runner itself — crumbs are session-bound — and a shared cookie container would
+        // runner itself - crumbs are session-bound - and a shared cookie container would
         // bleed one user's session into another's request) and does NOT follow redirects:
         // HttpClient strips the Authorization header when following one, so a redirect from
         // Jenkins or the SSO gateway would silently turn an authenticated call anonymous.

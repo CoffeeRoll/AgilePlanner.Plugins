@@ -31,7 +31,7 @@ public sealed class CreateBranchDto
     public string FromBranch { get; set; } = string.Empty;
 
     /// <summary>When set (a work-item ref like "AGP-42"), the new branch is attached to that
-    /// card as a reference — resolved through the graph, so this plugin never touches core
+    /// card as a reference - resolved through the graph, so this plugin never touches core
     /// card data. (Replaces the CardId the core-owned route used to take.)</summary>
     public string? CardRef { get; set; }
 }
@@ -45,7 +45,7 @@ public sealed class CreatedBranchDto
 /// <summary>
 /// Source-control operations, owned by this plugin (these routes lived in core's ReposController
 /// before the plugin-architecture cutover): list repositories/branches and create a branch for a
-/// task — the Jira-style "create branch" flow. Repository visibility is that of the plugin's
+/// task - the Jira-style "create branch" flow. Repository visibility is that of the plugin's
 /// configured credentials.
 /// </summary>
 [ApiController]
@@ -121,7 +121,7 @@ public sealed class ReposController(
         }
 
         // Link the branch to the task so it shows up in the card's references. The card ref
-        // resolves through the graph's provider registry (core's card provider) — best-effort,
+        // resolves through the graph's provider registry (core's card provider) - best-effort,
         // like before: a failed link never fails the created branch.
         if (!string.IsNullOrWhiteSpace(dto.CardRef) && result.Branch.Url is not null)
         {

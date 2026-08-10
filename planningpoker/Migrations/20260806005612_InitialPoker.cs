@@ -5,19 +5,19 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AgilePlanner.Plugins.PlanningPoker.Migrations
 {
     /// <summary>
-    /// Baseline: ADOPT-OR-CREATE. Planning poker predates this plugin — on databases where core
+    /// Baseline: ADOPT-OR-CREATE. Planning poker predates this plugin - on databases where core
     /// created <c>public."PokerSessions"</c> / <c>public."PokerVotes"</c>, this migration moves those
-    /// tables (rows, identity sequences, indexes — instant and transactional) into the plugin's
-    /// schema and drops only the FKs pointing OUT of the plugin's own tables (the session→project
+    /// tables (rows, identity sequences, indexes - instant and transactional) into the plugin's
+    /// schema and drops only the FKs pointing OUT of the plugin's own tables (the session->project
     /// link; the plugin soft-references projects/cards/users). The intra-plugin
-    /// <c>PokerVotes → PokerSessions</c> cascade is deliberately KEPT: both tables move together, so
+    /// <c>PokerVotes -> PokerSessions</c> cascade is deliberately KEPT: both tables move together, so
     /// it stays valid and votes still die with their room. On fresh databases the tables are created
     /// directly. Hand-written raw SQL because the branches must be conditional; the shape matches the
     /// model snapshot exactly.
     /// </summary>
     public partial class InitialPoker : Migration
     {
-        /// <summary>Must equal <c>PluginSchema.For(typeof(PokerDbContext))</c> — kept as a literal
+        /// <summary>Must equal <c>PluginSchema.For(typeof(PokerDbContext))</c> - kept as a literal
         /// so this applied migration stays immutable.</summary>
         private const string Schema = "agileplanner_plugins_planningpoker_19e43239";
 

@@ -12,7 +12,7 @@ public sealed class GiteaOptions : ProviderEndpointOptions
 
     /// <summary>Base URL CI agents use to clone (e.g. the container-network address
     /// "http://gitea.dev.internal:3000"). Gitea advertises clone URLs on its browser-facing
-    /// ROOT_URL, which a CI container can't reach — when set, advertised clone URLs are
+    /// ROOT_URL, which a CI container can't reach - when set, advertised clone URLs are
     /// rebased onto this. Null keeps them as advertised.</summary>
     public string? CloneUrlBase { get; set; }
 }
@@ -61,7 +61,7 @@ public sealed class GiteaPlugin
 
     /// <summary>
     /// Creating a branch from a task links the branch back to the card, so the card shows it in its
-    /// references. That link is the only core data Gitea touches — it never reads or writes the card
+    /// references. That link is the only core data Gitea touches - it never reads or writes the card
     /// itself, and a person is always clicking "create branch".
     /// </summary>
     public PluginCapabilityManifest Capabilities => new()
@@ -81,7 +81,7 @@ public sealed class GiteaPlugin
         context.Services.AddScoped<IRepositoryProvider, GiteaRepositoryProvider>();
         context.Services.AddPluginData<GiteaPlugin>(context.Identity);
         // Reads the schema above, resolved per request. IOptions<GiteaOptions> stays registered
-        // above and stays the fallback — this is what makes a value editable at all, since
+        // above and stays the fallback - this is what makes a value editable at all, since
         // IOptions binds once at startup and cannot see a change made in the UI.
         context.Services.AddPluginSettings<GiteaPlugin>(context.Identity);
     }

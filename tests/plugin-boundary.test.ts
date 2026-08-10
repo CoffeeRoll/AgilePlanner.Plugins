@@ -8,12 +8,12 @@ import { fileURLToPath } from "node:url";
  *
  * This is the acceptance criterion from Specs/FrontendPlugins.md, kept honest by a test rather
  * than a convention. Plugins are moving into their own repository, where a relative path into
- * core simply will not resolve — and the failure would arrive in the middle of the move,
+ * core simply will not resolve - and the failure would arrive in the middle of the move,
  * attributed to the move. Better to fail here, on the commit that adds the import.
  *
  * It is a test rather than a lint rule because it is a PATH question: whether an import
  * resolves outside the plugin's own directory. `../x` means "still inside me" from a nested
- * file and "core" from a top-level one — the same string, two answers — so matching specifier
+ * file and "core" from a top-level one - the same string, two answers - so matching specifier
  * text (which is all `no-restricted-imports` can do) cannot express it. The rule that could,
  * `import/no-restricted-paths`, needs eslint-plugin-import, which supports ESLint 9 at most.
  */
@@ -34,7 +34,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** Every module specifier in `from "…"` and `import("…")`. */
+/** Every module specifier in `from "..."` and `import("...")`. */
 function importedModules(source: string): string[] {
   return [...source.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map((m) => m[1]);
 }

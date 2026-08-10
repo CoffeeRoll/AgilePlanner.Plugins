@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
 /// <summary>
-/// The pipeline CRUD + run API — served FROM the Pipelines plugin assembly (discovered via MVC
+/// The pipeline CRUD + run API - served FROM the Pipelines plugin assembly (discovered via MVC
 /// application parts) at the same routes core used to own, so the frontend is unchanged.
 /// Authorization goes through the SDK's <see cref="IProjectAccess"/> membership gates.
 /// </summary>
@@ -126,7 +126,7 @@ public class PipelinesController(
 
         // All services share the Keycloak SSO, so the caller's own bearer token rides along:
         // a CI service configured against the same realm records the run as that user. The
-        // definition and identity ride along too — the runner ensures the pipeline's job exists,
+        // definition and identity ride along too - the runner ensures the pipeline's job exists,
         // syncs the stages edited here onto it, then triggers it.
         var authorization = Request.Headers.Authorization.ToString();
         var context = new PipelineRunContext

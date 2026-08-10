@@ -17,9 +17,9 @@ namespace AgilePlanner.Plugins.Jenkins;
 /// <summary>
 /// Triggers builds of Jenkins jobs (the "run pipeline" button), as the user who clicked run
 /// whenever possible. Before triggering, the pipeline's Jenkinsfile is synced onto the job's
-/// inline script via config.xml — the job runs its OWN configured script, so without the
+/// inline script via config.xml - the job runs its OWN configured script, so without the
 /// sync the stages edited in AgilePlanner would never execute. Identity: everything shares
-/// the Keycloak SSO, so the first attempt forwards the caller's bearer token — the companion
+/// the Keycloak SSO, so the first attempt forwards the caller's bearer token - the companion
 /// stack fronts Jenkins with an oauth2-proxy gateway that validates realm tokens and passes
 /// the identity through, so the build is recorded as that user. When the token is rejected,
 /// it falls back to the configured service account (user + API token), then to an anonymous
@@ -43,7 +43,7 @@ public class JenkinsPipelineRunner(
 
     public bool CanRun(string jobUrl) => TryCanonicalJobUrl(jobUrl, out _);
 
-    /// <summary>Rebuilds the clean job URL ({origin}/job/a/job/b) from whatever was pasted —
+    /// <summary>Rebuilds the clean job URL ({origin}/job/a/job/b) from whatever was pasted -
     /// refs often carry suffixes like "/lastBuild" or a build number, and hitting those makes
     /// Jenkins redirect, which HttpClient would follow WITHOUT the Authorization header.</summary>
     private bool TryCanonicalJobUrl(string url, out string canonical)
@@ -85,13 +85,13 @@ public class JenkinsPipelineRunner(
         Synced,          // job script replaced with the pipeline definition
         AlreadyCurrent,  // job script already matches
         NotSyncable,     // job's definition isn't an inline pipeline script (e.g. from SCM)
-        AuthRejected,    // this identity may not read/write the job config — try the next one
+        AuthRejected,    // this identity may not read/write the job config - try the next one
         Failed,          // Jenkins refused the update for a non-auth reason
     }
 
     private sealed record SyncResult(SyncOutcome Outcome, HttpStatusCode? Status = null);
 
-    /// <summary>Statuses that mean "this identity was not accepted" — including redirects,
+    /// <summary>Statuses that mean "this identity was not accepted" - including redirects,
     /// which the SSO gateway issues (towards the login page) instead of a bare 401.</summary>
     private static bool IsAuthProblem(HttpStatusCode? status) =>
         status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound ||
@@ -118,7 +118,7 @@ public class JenkinsPipelineRunner(
             {
                 var crumb = await GetCrumbAsync(client, origin, attempt, ct);
 
-                // Push the pipeline's stages onto the job first — the job runs ITS configured
+                // Push the pipeline's stages onto the job first - the job runs ITS configured
                 // script, so without this the AgilePlanner definition would never execute.
                 var synced = false;
                 string? syncNote = null;
@@ -291,7 +291,7 @@ public class JenkinsPipelineRunner(
     private sealed record ProvisionResult(ProvisionOutcome Outcome, HttpStatusCode? Status = null);
 
     /// <summary>Ensures a Jenkins item (folder or job) exists at <paramref name="itemUrl"/>,
-    /// creating it under <paramref name="parentUrl"/> via createItem when missing. Idempotent —
+    /// creating it under <paramref name="parentUrl"/> via createItem when missing. Idempotent -
     /// a concurrent run that created it first is treated as success.</summary>
     private async Task<ProvisionResult> EnsureItemAsync(
         HttpClient client, string parentUrl, string name, string itemUrl, string configXml,
@@ -330,7 +330,7 @@ public class JenkinsPipelineRunner(
         {
             return new ProvisionResult(ProvisionOutcome.AuthRejected, postResponse.StatusCode);
         }
-        // Jenkins answers 400 when the item already exists — a race with a concurrent run.
+        // Jenkins answers 400 when the item already exists - a race with a concurrent run.
         if (postResponse.StatusCode == HttpStatusCode.BadRequest)
         {
             using var recheck = new HttpRequestMessage(HttpMethod.Get, $"{itemUrl}/api/json");
@@ -346,7 +346,7 @@ public class JenkinsPipelineRunner(
 
     /// <summary>config.xml for the per-project CloudBees folder that holds pipeline jobs.
     /// The AllView's <c>owner</c> reference must climb FOUR levels to the Folder element
-    /// (owner → AllView → views → folderViews → Folder). A shorter path leaves the view's owner
+    /// (owner -> AllView -> views -> folderViews -> Folder). A shorter path leaves the view's owner
     /// null and Jenkins throws (<c>View.getOwner()</c> NPE) when rendering the folder, so the
     /// folder page shows "An error occurred when retrieving jobs for this view." Empty
     /// <c>&lt;views/&gt;</c> does NOT get auto-populated on load, hence the explicit AllView.
@@ -409,7 +409,7 @@ public class JenkinsPipelineRunner(
     }
 
     /// <summary>Makes the job's inline pipeline script match the AgilePlanner definition,
-    /// via config.xml (read → swap the CpsFlowDefinition &lt;script&gt; → write back). Jobs
+    /// via config.xml (read -> swap the CpsFlowDefinition &lt;script&gt; -> write back). Jobs
     /// whose definition comes from SCM (or non-pipeline jobs) are left alone.</summary>
     private async Task<SyncResult> EnsureDefinitionAsync(
         HttpClient client, string baseUrl, AuthAttempt attempt, Crumb? crumb, string definition, CancellationToken ct)
@@ -510,7 +510,7 @@ public class JenkinsPipelineRunner(
 
     /// <summary>Fetches a CSRF crumb AS the attempt's identity, keeping the session cookies
     /// Jenkins binds the crumb to. Null when the issuer is off or this identity can't reach
-    /// it — the POST then goes out without a crumb and the status speaks for itself.</summary>
+    /// it - the POST then goes out without a crumb and the status speaks for itself.</summary>
     private async Task<Crumb?> GetCrumbAsync(HttpClient client, string origin, AuthAttempt attempt, CancellationToken ct)
     {
         try
