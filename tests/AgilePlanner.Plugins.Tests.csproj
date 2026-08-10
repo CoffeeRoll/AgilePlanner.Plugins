@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for the plugins in this repository.
+
+    It exists because two test files were moved here during the split and then ran nowhere: this
+    repo had no test project, so the plugin BOUNDARY check - the guard that fails on the commit
+    which adds an import past the SDK - was silently unenforced. Core's suite had stopped counting
+    them and nothing here picked them up.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- Not a plugin: none of the plugin packaging conventions apply. -->
+    <EnableDynamicLoading>false</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Matches the core test project, where Xunit is a global using. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.0-pre.128" />
+    <PackageReference Include="xunit.v3.runner.inproc.console" Version="4.0.0-pre.128" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The subjects. Referenced as projects rather than packages so a change to a plugin is
+         tested before it is ever packed. -->
+    <ProjectReference Include="..\gitea\AgilePlanner.Plugins.Gitea.csproj" />
+    <ProjectReference Include="..\jenkins\AgilePlanner.Plugins.Jenkins.csproj" />
+  </ItemGroup>
+
+</Project>

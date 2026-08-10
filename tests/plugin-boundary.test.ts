@@ -17,15 +17,13 @@ import { fileURLToPath } from "node:url";
  * text (which is all `no-restricted-imports` can do) cannot express it. The rule that could,
  * `import/no-restricted-paths`, needs eslint-plugin-import, which supports ESLint 9 at most.
  */
-const WEB_SRC = fileURLToPath(new URL("..", import.meta.url));
-const REPO = resolve(WEB_SRC, "../..");
+const REPO = fileURLToPath(new URL("..", import.meta.url));
 
 /** Every plugin's root directory: the web half of each plugin project. */
 function pluginRoots(): { name: string; root: string }[] {
   return readdirSync(REPO).flatMap((entry) => {
-    const beside = /^AgilePlanner\.Plugins\.(.+)$/.exec(entry);
     const root = join(REPO, entry, "web", "src");
-    return beside && existsSync(root) ? [{ name: beside[1].toLowerCase(), root }] : [];
+    return existsSync(root) ? [{ name: entry.toLowerCase(), root }] : [];
   });
 }
 

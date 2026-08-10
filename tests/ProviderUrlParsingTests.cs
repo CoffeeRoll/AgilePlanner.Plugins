@@ -95,17 +95,4 @@ public class ProviderUrlParsingTests
     public void Gitea_provider_ignores_foreign_or_bare_urls(string url)
         => Assert.False(Gitea().CanResolve(url));
 
-    [Theory]
-    [InlineData("""{"roles":["admin","user"]}""", true)]
-    [InlineData("""{"roles":["user"]}""", false)]
-    [InlineData("not json", false)]
-    public void SystemAdmin_parses_the_realm_access_claim(string realmAccess, bool expected)
-    {
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim("realm_access", realmAccess)]));
-        Assert.Equal(expected, AgilePlanner.ApiService.Services.SystemAdmin.IsSystemAdmin(principal));
-    }
-
-    [Fact]
-    public void SystemAdmin_denies_when_claim_is_missing()
-        => Assert.False(AgilePlanner.ApiService.Services.SystemAdmin.IsSystemAdmin(new ClaimsPrincipal()));
 }
