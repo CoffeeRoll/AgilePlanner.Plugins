@@ -2,13 +2,11 @@
   "name": "agileplanner-plugins",
   "private": true,
   "description": "First-party AgilePlanner plugins. Each directory is one plugin, built against the published SDK exactly as a third-party plugin is.",
-  "engines": {
-    "node": "^20.19.0 || >=22.12.0"
-  },
   "workspaces": [
     "*/web"
   ],
   "scripts": {
+    "postinstall": "node scripts/ensure-native-bindings.mjs",
     "build": "node scripts/build-plugins.mjs",
     "typecheck": "tsc -b --noEmit",
     "pack": "node scripts/pack-plugins.mjs",
