@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
     Tests for the plugins in this repository.
@@ -38,6 +38,7 @@
          tested before it is ever packed. -->
     <ProjectReference Include="..\gitea\AgilePlanner.Plugins.Gitea.csproj" />
     <ProjectReference Include="..\jenkins\AgilePlanner.Plugins.Jenkins.csproj" />
+    <ProjectReference Include="..\triage\AgilePlanner.Plugins.Triage.csproj" />
   </ItemGroup>
 
 </Project>
