@@ -22,6 +22,7 @@ const plugins = {
   jenkins: "AgilePlanner.Plugins.Jenkins",
   mattermost: "AgilePlanner.Plugins.Mattermost",
   planningpoker: "AgilePlanner.Plugins.PlanningPoker",
+  triage: "AgilePlanner.Plugins.Triage",
   wikijs: "AgilePlanner.Plugins.WikiJs",
 };
 

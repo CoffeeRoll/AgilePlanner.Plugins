@@ -2,7 +2,7 @@ import { Button, IconButton, MenuItem, Stack, TextField, Typography } from "@mui
 import AddIcon from "@mui/icons-material/Add";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import {
   pipelineStepPickers,
 } from "@agileplanner/plugin-sdk";

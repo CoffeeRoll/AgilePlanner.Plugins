@@ -23,7 +23,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import BookmarkAddIcon from "@mui/icons-material/BookmarkAdd";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import LinkOffIcon from "@mui/icons-material/LinkOff";
 import SyncIcon from "@mui/icons-material/Sync";
 import UploadIcon from "@mui/icons-material/Upload";

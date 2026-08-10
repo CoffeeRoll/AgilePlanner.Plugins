@@ -5,7 +5,7 @@
     "name": "AgilePlanner",
     "url": "https://github.com/agileplanner"
   },
-  "generated": "2026-08-09T16:10:01.9386674Z",
+  "generated": "2026-08-10T22:48:52.4681263Z",
   "plugins": [
     {
       "id": "AgilePlanner.Plugins.Gitea",
@@ -15,12 +15,34 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:51.6730975Z",
+          "feed": "default",
+          "integrity": "sha384-GGjM1N6WejDo\u002BCuy8QFZu601Bn31s/XVhYwRlLGAfGTjxaMl87keYoRGt\u002BwkHZDE",
+          "capabilities": {
+            "required": [
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Links a branch it created back to the task it was created from."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "1.0.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-09T16:10:01.5515249Z",
+          "published": "2026-08-10T22:48:51.5670579Z",
           "feed": "default",
           "integrity": "sha384-baN\u002BEswaaTRsD7xFpc3Bb5EPIBHj6kUDdK\u002B2zkh9bCqX/4HPABilqvebPyWxE0vn",
           "capabilities": {
@@ -46,12 +68,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:51.9662423Z",
+          "feed": "default",
+          "integrity": "sha384-fmrY6cofrPZeHgvlwzlClWwx0I3wUfeKDycAAK3E6V8AHAWMYcO6rrBVyJWFgz3F",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
           "version": "1.0.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-09T16:10:01.6729285Z",
+          "published": "2026-08-10T22:48:51.8256510Z",
           "feed": "default",
           "integrity": "sha384-1j3pdD4LDr6iQpuFUE5v7bRng2tYXnAOvGJ/TDTozX3Tkb6sipF48iG6WHCzD33j",
           "capabilities": {
@@ -78,12 +123,32 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:52.0612661Z",
+          "feed": "default",
+          "integrity": "sha384-Nw1mouroO1m1gxpRIqIPXoBkH7Dqs\u002BaBvaQD0mJUS5fDeuNDs/AhDLXVbQsofU2D",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "1.0.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-09T16:10:01.7411253Z",
+          "published": "2026-08-10T22:48:52.0254590Z",
           "feed": "default",
           "integrity": "sha384-wIS81177uVwyg25nqmJhROG2KsvR9CH0eBD9aVzgWer8Pp1VnLCqnrRohu1dE5OE",
           "capabilities": {
@@ -107,12 +172,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:52.2883661Z",
+          "feed": "default",
+          "integrity": "sha384-Vskbmbd2NxrNszv/Ddob3mXaIsrMQJ/vwrqqCfvW2s5zVcxpUbsnqRfmJJgpmtxo",
+          "capabilities": {
+            "required": [
+              "workitems:read",
+              "workitems:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Shows the task being estimated and writes the agreed story points to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
           "version": "1.0.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-09T16:10:01.8376275Z",
+          "published": "2026-08-10T22:48:52.1767787Z",
           "feed": "default",
           "integrity": "sha384-9QEo//5W8UbS6\u002B5Ku9VhlQeIWArHpFvUDsNzrsXFGL\u002BjU3aQJpN2YwMUHioKZrCa",
           "capabilities": {
@@ -132,6 +220,35 @@
       ]
     },
     {
+      "id": "AgilePlanner.Plugins.Triage",
+      "backendPlugin": "Triage",
+      "name": "Triage",
+      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Triage. Install unit, not a library \u2014 unpack plugin/ into the host\u0027s plugins directory.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:52.3316097Z",
+          "feed": "default",
+          "integrity": "sha384-Wp\u002BbC3TR0jP7Qj4fqtpcPVx4dtrQW8UO9i3K0xKP4\u002BzU7SvisWpEqKZgMKjQ9Huc",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Adds fields to work items and stamps a triage deadline; reads no data."
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        }
+      ]
+    },
+    {
       "id": "AgilePlanner.Plugins.WikiJs",
       "backendPlugin": "Wiki.js",
       "name": "Wiki.js",
@@ -139,12 +256,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-08-10T22:48:52.4663049Z",
+          "feed": "default",
+          "integrity": "sha384-AJPlWsi4kHHI7qkbtrltH5NLWBk85oVl5oITQdRmA4uL74kSm\u002BpV02LWjtmDhe\u002BR",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Checks the requirement exists, then links its wiki page back to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^1",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "1.0.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-09T16:10:01.9369725Z",
+          "published": "2026-08-10T22:48:52.4088798Z",
           "feed": "default",
           "integrity": "sha384-p67own2YJrywXZGir2DPDhb\u002BiJYxK\u002BJGcqw7to0aLNQhAe1hOw/l9gwjQUJ1FXxe",
           "capabilities": {
