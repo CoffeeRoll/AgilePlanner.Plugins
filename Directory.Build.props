@@ -49,4 +49,36 @@
   </ItemGroup>
 
 
+
+  <!--
+    Drops the built plugin into the host's plugins directory for the dev inner loop. One copy
+    here rather than six identical ones in the plugin projects.
+
+    This used to be ContinueOnError=WarnAndContinue, on the reasoning that a running ApiService
+    locks the DLLs it has loaded and a locked copy is harmless because the running process could
+    not use the new bits anyway. That reasoning was wrong in a way that cost real debugging time:
+    MSBuild copies file by file, so a partial failure leaves a plugin folder holding whatever
+    happened to be unlocked. A folder with a bare .dll and no .deps.json is not a skipped copy,
+    it is a plugin that LOOKS installed, loads without its dependencies, and silently does
+    nothing.
+
+    So it fails the build instead. Stopping the app before rebuilding a plugin is a small
+    inconvenience; a half-written plugin directory is a bug hunt.
+  -->
+  <Target Name="CopyToHostPlugins" AfterTargets="Build" Condition="'$(IsPluginProject)' != 'false'">
+    <PropertyGroup>
+      <_HostPluginDir>$(MSBuildThisFileDirectory)..\AgilePlanner\AgilePlanner.ApiService\plugins\$(MSBuildProjectName)</_HostPluginDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- Exclude any nested plugins folder: `dotnet build -o` propagates the output dir to
+           referenced projects, which would otherwise make TargetDir the HOST output and copy
+           the whole plugins tree back into this plugin, recursively. -->
+      <_PluginOutput Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)plugins\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginOutput)"
+          DestinationFiles="@(_PluginOutput->'$(_HostPluginDir)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Retries="0" />
+  </Target>
+
 </Project>

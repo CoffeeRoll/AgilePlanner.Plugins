@@ -21,19 +21,5 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- Drop the built plugin into the host's plugins directory (dev inner loop). -->
-  <Target Name="CopyToHostPlugins" AfterTargets="Build">
-    <ItemGroup>
-      <!-- Exclude any nested plugins folder: `dotnet build -o` propagates the output dir to
-           referenced projects, which would otherwise make TargetDir the HOST output and copy
-           the whole plugins tree back into this plugin, recursively. -->
-      <_PluginOutput Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)plugins\**\*.*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_PluginOutput)"
-          DestinationFiles="@(_PluginOutput->'$(MSBuildProjectDirectory)\..\..\AgilePlanner\AgilePlanner.ApiService\plugins\$(MSBuildProjectName)\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true"
-          Retries="0"
-          ContinueOnError="WarnAndContinue" />
-  </Target>
 
 </Project>
