@@ -129,7 +129,13 @@ export default function PipelineEditor({
   return (
     <Paper variant="outlined" sx={{ p: 2.5 }}>
       <Stack spacing={2}>
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            alignItems: "center",
+            flexWrap: "wrap"
+          }}>
           <Chip variant="outlined" label={pipeline.refCode} />
           <TextField
             fullWidth
@@ -188,7 +194,9 @@ export default function PipelineEditor({
         )}
 
         {canEdit && (
-          <Stack direction="row" spacing={1} justifyContent="space-between">
+          <Stack direction="row" spacing={1} sx={{
+            justifyContent: "space-between"
+          }}>
             <Button color="error" size="small" startIcon={<DeleteOutlineIcon />} onClick={() => setConfirmingDelete(true)}>
               Delete
             </Button>
@@ -204,7 +212,12 @@ export default function PipelineEditor({
 
         <Divider />
         <Typography variant="subtitle1">References</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ mt: -1.5 }}>
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            mt: -1.5
+          }}>
           Link the Jenkins job that runs this pipeline, the repository it builds, and the work it delivers.
         </Typography>
         <ReferencesPanel
@@ -214,7 +227,9 @@ export default function PipelineEditor({
           readOnly={!canEdit}
         />
 
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{
+          color: "text.secondary"
+        }}>
           Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} · Work items can
           reference this as {pipeline.refCode}.
         </Typography>
@@ -295,7 +310,9 @@ function VisualPipelineEditor({
   return (
     <Stack spacing={1.5}>
       {/* Agent */}
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1} sx={{
+        alignItems: "center"
+      }}>
         <TextField
           select
           size="small"
@@ -327,182 +344,190 @@ function VisualPipelineEditor({
       {model.stages.map((stage, si) => {
         const library = libraryState(stage);
         return (
-        <Paper key={si} variant="outlined" sx={{ p: 1.5, bgcolor: "board.bucket" }}>
-          <Stack spacing={1}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Chip size="small" label={`Stage ${si + 1}`} />
-              <TextField
-                size="small"
-                fullWidth
-                placeholder="Stage name"
-                value={stage.name}
-                onChange={(e) => setStage(si, { ...stage, name: e.target.value })}
-                disabled={!canEdit}
-              />
-              {library && (
-                <Tooltip
-                  title={
-                    !library.template
-                      ? `Linked to ${stage.templateRef}, which no longer exists in the library`
-                      : library.differs
-                        ? `Linked to ${library.template.name} (${stage.templateRef}) — local steps differ`
-                        : `Linked to ${library.template.name} (${stage.templateRef})`
-                  }
-                >
-                  <Chip
-                    size="small"
-                    variant="outlined"
-                    color={!library.template ? "default" : library.differs ? "warning" : "secondary"}
-                    label={stage.templateRef}
-                  />
-                </Tooltip>
-              )}
-              {canEdit && library?.template && library.differs && (
-                <>
-                  <Tooltip title="Pull the library version's steps into this stage">
-                    <IconButton size="small"
-                      onClick={() => setStage(si, { ...stage, steps: parseStepsJson(library.template!.stepsJson) })}>
-                      <SyncIcon fontSize="inherit" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={`Push these steps to the library — updates ${stage.templateRef} everywhere it's used`}>
-                    <IconButton size="small"
-                      onClick={() => onUpdateTemplate(library.template!.id, library.template!.name, stage.steps)}>
-                      <UploadIcon fontSize="inherit" />
-                    </IconButton>
-                  </Tooltip>
-                </>
-              )}
-              {canEdit && library && (
-                <Tooltip title="Detach from the library (keeps the steps, drops the link)">
-                  <IconButton size="small"
-                    onClick={() => setStage(si, { name: stage.name, steps: stage.steps })}>
-                    <LinkOffIcon fontSize="inherit" />
-                  </IconButton>
-                </Tooltip>
-              )}
-              {canEdit && !library && (
-                <Tooltip title="Save this stage to the project's library for reuse in other pipelines">
-                  <IconButton size="small"
-                    onClick={() => {
-                      void onCreateTemplate(stage.name, stage.steps).then((t) =>
-                        setStage(si, { ...stage, templateRef: t.refCode }));
-                    }}>
-                    <BookmarkAddIcon fontSize="inherit" />
-                  </IconButton>
-                </Tooltip>
-              )}
-              {canEdit && (
-                <>
-                  <IconButton size="small" title="Move stage up" disabled={si === 0}
-                    onClick={() => onChange((m) => ({ ...m, stages: moved(m.stages, si, si - 1) }))}>
-                    <ArrowUpwardIcon fontSize="inherit" />
-                  </IconButton>
-                  <IconButton size="small" title="Move stage down" disabled={si === model.stages.length - 1}
-                    onClick={() => onChange((m) => ({ ...m, stages: moved(m.stages, si, si + 1) }))}>
-                    <ArrowDownwardIcon fontSize="inherit" />
-                  </IconButton>
-                  <IconButton size="small" title="Delete stage"
-                    onClick={() => onChange((m) => ({ ...m, stages: m.stages.filter((_, i) => i !== si) }))}>
-                    <DeleteOutlineIcon fontSize="inherit" />
-                  </IconButton>
-                </>
-              )}
-            </Stack>
-
-            {/* Steps */}
-            <Stack spacing={0.75}>
-              {stage.steps.map((step, pi) => {
-                const meta = STEP_TYPES.find((t) => t.value === step.type);
-                return (
-                  <Stack key={pi} direction="row" spacing={1} alignItems="center">
-                    <TextField
-                      select
-                      size="small"
-                      value={step.type}
-                      onChange={(e) => {
-                        const type = e.target.value as StepType;
-                        setStage(si, {
-                          ...stage,
-                          steps: stage.steps.map((s, i) =>
-                            i === pi ? { type, text: type === "checkout" ? "" : s.text } : s),
-                        });
-                      }}
-                      disabled={!canEdit}
-                      sx={{ minWidth: 140 }}
-                    >
-                      {STEP_TYPES.map((t) => (
-                        <MenuItem key={t.value} value={t.value}>
-                          {t.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    <TextField
-                      size="small"
-                      fullWidth
-                      placeholder={meta?.placeholder}
-                      value={step.type === "checkout" ? "checkout scm" : step.text}
-                      onChange={(e) =>
-                        setStage(si, {
-                          ...stage,
-                          steps: stage.steps.map((s, i) => (i === pi ? { ...s, text: e.target.value } : s)),
-                        })
-                      }
-                      disabled={!canEdit || step.type === "checkout"}
-                      slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: "0.85rem" } } }}
-                    />
-                    {canEdit && (
-                      <>
-                        <IconButton size="small" title="Move step up" disabled={pi === 0}
-                          onClick={() => setStage(si, { ...stage, steps: moved(stage.steps, pi, pi - 1) })}>
-                          <ArrowUpwardIcon fontSize="inherit" />
-                        </IconButton>
-                        <IconButton size="small" title="Move step down" disabled={pi === stage.steps.length - 1}
-                          onClick={() => setStage(si, { ...stage, steps: moved(stage.steps, pi, pi + 1) })}>
-                          <ArrowDownwardIcon fontSize="inherit" />
-                        </IconButton>
-                        <IconButton size="small" title="Delete step"
-                          onClick={() => setStage(si, { ...stage, steps: stage.steps.filter((_, i) => i !== pi) })}>
-                          <DeleteOutlineIcon fontSize="inherit" />
-                        </IconButton>
-                      </>
-                    )}
-                  </Stack>
-                );
-              })}
-              {stage.steps.length === 0 && (
-                <Typography variant="caption" color="text.secondary">
-                  No steps — add one below.
-                </Typography>
-              )}
-            </Stack>
-
-            {canEdit && (
-              <Stack direction="row" spacing={1} sx={{ alignSelf: "flex-start" }}>
-                <Button
+          <Paper key={si} variant="outlined" sx={{ p: 1.5, bgcolor: "board.bucket" }}>
+            <Stack spacing={1}>
+              <Stack direction="row" spacing={1} sx={{
+                alignItems: "center"
+              }}>
+                <Chip size="small" label={`Stage ${si + 1}`} />
+                <TextField
                   size="small"
-                  startIcon={<AddIcon />}
-                  onClick={() => setStage(si, { ...stage, steps: [...stage.steps, { type: "sh", text: "" }] })}
-                >
-                  Add step
-                </Button>
-                {/* Plugin-contributed step pickers (e.g. gitea's "Clone from Gitea"). */}
-                {pipelineStepPickers.map(({ key, Picker }) => (
-                  <Picker
-                    key={key}
-                    projectId={projectId}
-                    onInsert={(steps) => setStage(si, { ...stage, steps: [...stage.steps, ...steps] })}
-                  />
-                ))}
+                  fullWidth
+                  placeholder="Stage name"
+                  value={stage.name}
+                  onChange={(e) => setStage(si, { ...stage, name: e.target.value })}
+                  disabled={!canEdit}
+                />
+                {library && (
+                  <Tooltip
+                    title={
+                      !library.template
+                        ? `Linked to ${stage.templateRef}, which no longer exists in the library`
+                        : library.differs
+                          ? `Linked to ${library.template.name} (${stage.templateRef}) — local steps differ`
+                          : `Linked to ${library.template.name} (${stage.templateRef})`
+                    }
+                  >
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      color={!library.template ? "default" : library.differs ? "warning" : "secondary"}
+                      label={stage.templateRef}
+                    />
+                  </Tooltip>
+                )}
+                {canEdit && library?.template && library.differs && (
+                  <>
+                    <Tooltip title="Pull the library version's steps into this stage">
+                      <IconButton size="small"
+                        onClick={() => setStage(si, { ...stage, steps: parseStepsJson(library.template!.stepsJson) })}>
+                        <SyncIcon fontSize="inherit" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title={`Push these steps to the library — updates ${stage.templateRef} everywhere it's used`}>
+                      <IconButton size="small"
+                        onClick={() => onUpdateTemplate(library.template!.id, library.template!.name, stage.steps)}>
+                        <UploadIcon fontSize="inherit" />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                )}
+                {canEdit && library && (
+                  <Tooltip title="Detach from the library (keeps the steps, drops the link)">
+                    <IconButton size="small"
+                      onClick={() => setStage(si, { name: stage.name, steps: stage.steps })}>
+                      <LinkOffIcon fontSize="inherit" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                {canEdit && !library && (
+                  <Tooltip title="Save this stage to the project's library for reuse in other pipelines">
+                    <IconButton size="small"
+                      onClick={() => {
+                        void onCreateTemplate(stage.name, stage.steps).then((t) =>
+                          setStage(si, { ...stage, templateRef: t.refCode }));
+                      }}>
+                      <BookmarkAddIcon fontSize="inherit" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                {canEdit && (
+                  <>
+                    <IconButton size="small" title="Move stage up" disabled={si === 0}
+                      onClick={() => onChange((m) => ({ ...m, stages: moved(m.stages, si, si - 1) }))}>
+                      <ArrowUpwardIcon fontSize="inherit" />
+                    </IconButton>
+                    <IconButton size="small" title="Move stage down" disabled={si === model.stages.length - 1}
+                      onClick={() => onChange((m) => ({ ...m, stages: moved(m.stages, si, si + 1) }))}>
+                      <ArrowDownwardIcon fontSize="inherit" />
+                    </IconButton>
+                    <IconButton size="small" title="Delete stage"
+                      onClick={() => onChange((m) => ({ ...m, stages: m.stages.filter((_, i) => i !== si) }))}>
+                      <DeleteOutlineIcon fontSize="inherit" />
+                    </IconButton>
+                  </>
+                )}
               </Stack>
-            )}
-          </Stack>
-        </Paper>
+
+              {/* Steps */}
+              <Stack spacing={0.75}>
+                {stage.steps.map((step, pi) => {
+                  const meta = STEP_TYPES.find((t) => t.value === step.type);
+                  return (
+                    <Stack key={pi} direction="row" spacing={1} sx={{
+                      alignItems: "center"
+                    }}>
+                      <TextField
+                        select
+                        size="small"
+                        value={step.type}
+                        onChange={(e) => {
+                          const type = e.target.value as StepType;
+                          setStage(si, {
+                            ...stage,
+                            steps: stage.steps.map((s, i) =>
+                              i === pi ? { type, text: type === "checkout" ? "" : s.text } : s),
+                          });
+                        }}
+                        disabled={!canEdit}
+                        sx={{ minWidth: 140 }}
+                      >
+                        {STEP_TYPES.map((t) => (
+                          <MenuItem key={t.value} value={t.value}>
+                            {t.label}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                      <TextField
+                        size="small"
+                        fullWidth
+                        placeholder={meta?.placeholder}
+                        value={step.type === "checkout" ? "checkout scm" : step.text}
+                        onChange={(e) =>
+                          setStage(si, {
+                            ...stage,
+                            steps: stage.steps.map((s, i) => (i === pi ? { ...s, text: e.target.value } : s)),
+                          })
+                        }
+                        disabled={!canEdit || step.type === "checkout"}
+                        slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: "0.85rem" } } }}
+                      />
+                      {canEdit && (
+                        <>
+                          <IconButton size="small" title="Move step up" disabled={pi === 0}
+                            onClick={() => setStage(si, { ...stage, steps: moved(stage.steps, pi, pi - 1) })}>
+                            <ArrowUpwardIcon fontSize="inherit" />
+                          </IconButton>
+                          <IconButton size="small" title="Move step down" disabled={pi === stage.steps.length - 1}
+                            onClick={() => setStage(si, { ...stage, steps: moved(stage.steps, pi, pi + 1) })}>
+                            <ArrowDownwardIcon fontSize="inherit" />
+                          </IconButton>
+                          <IconButton size="small" title="Delete step"
+                            onClick={() => setStage(si, { ...stage, steps: stage.steps.filter((_, i) => i !== pi) })}>
+                            <DeleteOutlineIcon fontSize="inherit" />
+                          </IconButton>
+                        </>
+                      )}
+                    </Stack>
+                  );
+                })}
+                {stage.steps.length === 0 && (
+                  <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>
+                    No steps — add one below.
+                  </Typography>
+                )}
+              </Stack>
+
+              {canEdit && (
+                <Stack direction="row" spacing={1} sx={{ alignSelf: "flex-start" }}>
+                  <Button
+                    size="small"
+                    startIcon={<AddIcon />}
+                    onClick={() => setStage(si, { ...stage, steps: [...stage.steps, { type: "sh", text: "" }] })}
+                  >
+                    Add step
+                  </Button>
+                  {/* Plugin-contributed step pickers (e.g. gitea's "Clone from Gitea"). */}
+                  {pipelineStepPickers.map(({ key, Picker }) => (
+                    <Picker
+                      key={key}
+                      projectId={projectId}
+                      onInsert={(steps) => setStage(si, { ...stage, steps: [...stage.steps, ...steps] })}
+                    />
+                  ))}
+                </Stack>
+              )}
+            </Stack>
+          </Paper>
         );
       })}
 
       {model.stages.length === 0 && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>
           No stages yet.
         </Typography>
       )}
@@ -550,10 +575,14 @@ function VisualPipelineEditor({
                   }));
                 }}
               >
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                  alignItems: "center"
+                }}>
                   <Chip size="small" variant="outlined" color="secondary" label={t.refCode} />
                   <Typography variant="body2">{t.name}</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>
                     {parseStepsJson(t.stepsJson).length} step{parseStepsJson(t.stepsJson).length === 1 ? "" : "s"}
                   </Typography>
                 </Stack>

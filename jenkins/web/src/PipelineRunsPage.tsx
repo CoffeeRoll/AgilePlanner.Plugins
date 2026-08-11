@@ -37,7 +37,9 @@ export default function PipelineRunsPage() {
             {pipeline.name}
           </Link>
         )}
-        <Typography color="text.primary">Runs</Typography>
+        <Typography sx={{
+          color: "text.primary"
+        }}>Runs</Typography>
       </Breadcrumbs>
 
       <Stack direction="row" spacing={1} sx={{ alignItems: "baseline", mb: 1 }}>

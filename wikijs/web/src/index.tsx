@@ -70,7 +70,9 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
   };
 
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="row" spacing={1} sx={{
+      alignItems: "center"
+    }}>
       {error && (
         <Typography variant="caption" color="error">
           {error}
@@ -110,12 +112,24 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
 
   return (
     <Paper variant="outlined" sx={{ p: 2, minHeight: 160, bgcolor: "action.hover", maxWidth: "100%", overflow: "hidden" }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1} flexWrap="wrap" gap={1}>
-        <Typography variant="caption" color="text.secondary">
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 1,
+          flexWrap: "wrap",
+          gap: 1
+        }}>
+        <Typography variant="caption" sx={{
+          color: "text.secondary"
+        }}>
           Live from Wiki.js
           {view === "rendered" && content?.updatedAt ? ` · updated ${new Date(content.updatedAt).toLocaleString()}` : ""}
         </Typography>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{
+          alignItems: "center"
+        }}>
           <ToggleButtonGroup
             size="small"
             exclusive
@@ -156,12 +170,16 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
             sx={{ width: "100%", height: "70vh", minHeight: 360, border: 0, borderRadius: 1, bgcolor: "background.paper" }}
           />
         ) : (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>
             This page has no wiki URL to embed.
           </Typography>
         )
       ) : isFetching ? (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>
           Loading wiki page…
         </Typography>
       ) : content ? (
@@ -170,7 +188,9 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
           <MarkdownView>{content.body}</MarkdownView>
         </Box>
       ) : (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>
           The wiki page couldn't be loaded — is the wiki running?
         </Typography>
       )}

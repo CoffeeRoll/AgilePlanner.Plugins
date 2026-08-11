@@ -30,7 +30,11 @@ export default function PipelineEditorPage() {
   const canEdit = canEditProject(project);
   const back = () => navigate(`/projects/${projectId}/pipelines`);
 
-  if (!project) return <Typography color="text.secondary">Loading…</Typography>;
+  if (!project) return (
+    <Typography sx={{
+      color: "text.secondary"
+    }}>Loading…</Typography>
+  );
 
   return (
     <Box>
@@ -45,7 +49,9 @@ export default function PipelineEditorPage() {
       )}
 
       {isLoading || !pipeline ? (
-        <Typography color="text.secondary">{isLoading ? "Loading…" : "Pipeline not found."}</Typography>
+        <Typography sx={{
+          color: "text.secondary"
+        }}>{isLoading ? "Loading…" : "Pipeline not found."}</Typography>
       ) : (
         <PipelineEditor
           pipeline={pipeline}

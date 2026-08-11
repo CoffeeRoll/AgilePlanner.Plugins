@@ -72,7 +72,12 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
   return (
     <Box>
       {canEdit && (
-        <Stack direction="row" justifyContent="flex-end" mb={1.5}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: "flex-end",
+            mb: 1.5
+          }}>
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing({})}>
             New stage
           </Button>
@@ -86,10 +91,14 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
       )}
 
       {isLoading ? (
-        <Typography color="text.secondary">Loading…</Typography>
+        <Typography sx={{
+          color: "text.secondary"
+        }}>Loading…</Typography>
       ) : stages.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
-          <Typography color="text.secondary">
+          <Typography sx={{
+            color: "text.secondary"
+          }}>
             No reusable stages yet.{canEdit ? " Create one, or save a stage from a pipeline's visual editor." : ""}
           </Typography>
         </Paper>
@@ -275,7 +284,9 @@ function StageEditorDialog({
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{stage ? `Edit ${stage.refCode}` : "New stage"}</DialogTitle>
       <DialogContent>
-        <Stack spacing={2} mt={0.5}>
+        <Stack spacing={2} sx={{
+          mt: 0.5
+        }}>
           {stage && stage.usedByPipelineCount > 0 && (
             <Alert severity="info">
               {usedBy(stage.usedByPipelineCount)} reference this stage — they'll show it as changed until pulled.

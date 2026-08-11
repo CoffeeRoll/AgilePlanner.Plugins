@@ -67,7 +67,11 @@ export default function PokerPage() {
   const sessionId = params.get("session") ? Number(params.get("session")) : null;
 
   const { data: project } = useGetProjectQuery(projectId);
-  if (!project) return <Typography color="text.secondary">Loading…</Typography>;
+  if (!project) return (
+    <Typography sx={{
+      color: "text.secondary"
+    }}>Loading…</Typography>
+  );
 
   return sessionId != null ? (
     <PokerRoom
@@ -111,10 +115,17 @@ function PokerLobby({
 
   return (
     <Box>
-      <Typography variant="h4" mb={0.5}>
+      <Typography variant="h4" sx={{
+        mb: 0.5
+      }}>
         Planning poker
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={2}>
+      <Typography
+        variant="body2"
+        sx={{
+          color: "text.secondary",
+          mb: 2
+        }}>
         Join an open room, or open your own — as facilitator you pick the task, reveal the votes, and apply the estimate.
       </Typography>
 
@@ -130,11 +141,15 @@ function PokerLobby({
         </Button>
       )}
 
-      <Typography variant="subtitle1" mb={1}>
+      <Typography variant="subtitle1" sx={{
+        mb: 1
+      }}>
         Open rooms
       </Typography>
       {sessions.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>
           No open rooms.{canEdit ? " Create one above." : " A project member can start one."}
         </Typography>
       ) : (
@@ -144,8 +159,16 @@ function PokerLobby({
               <ListItemButton key={s.id} onClick={() => onJoin(s.id)} sx={{ py: 1.25 }}>
                 <ListItemText
                   primary={
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                      <Typography fontWeight={600}>{s.facilitatorName}'s room</Typography>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                      }}>
+                      <Typography sx={{
+                        fontWeight: 600
+                      }}>{s.facilitatorName}'s room</Typography>
                       <Chip size="small" variant="outlined" label={`${s.voterCount} voted`} />
                       {s.currentCardRef && (
                         <Chip size="small" color="primary" variant="outlined" label={`Pointing ${s.currentCardRef}`} />
@@ -213,14 +236,25 @@ function PokerRoom({
       </Box>
     );
   }
-  if (!session) return <Typography color="text.secondary">Loading…</Typography>;
+  if (!session) return (
+    <Typography sx={{
+      color: "text.secondary"
+    }}>Loading…</Typography>
+  );
 
   const isFacilitator = session.isFacilitator;
   const card = session.currentCard ?? null;
 
   return (
     <Box>
-      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" mb={0.5}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{
+          alignItems: "center",
+          flexWrap: "wrap",
+          mb: 0.5
+        }}>
         <Button size="small" startIcon={<ArrowBackIcon />} onClick={onLeave}>
           Rooms
         </Button>
@@ -236,7 +270,12 @@ function PokerRoom({
           </Button>
         )}
       </Stack>
-      <Typography variant="body2" color="text.secondary" mb={2}>
+      <Typography
+        variant="body2"
+        sx={{
+          color: "text.secondary",
+          mb: 2
+        }}>
         Facilitator: {session.facilitatorName}
       </Typography>
 
@@ -257,7 +296,9 @@ function PokerRoom({
 
         {!card ? (
           <Paper variant="outlined" sx={{ p: 3 }}>
-            <Typography color="text.secondary">
+            <Typography sx={{
+              color: "text.secondary"
+            }}>
               {isFacilitator
                 ? "Pick a task from the backlog to start estimating."
                 : "Waiting for the facilitator to pick a task…"}
@@ -325,7 +366,14 @@ function VotingColumn({
           <Typography variant="subtitle2" gutterBottom>
             Your vote
           </Typography>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={2}>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{
+              flexWrap: "wrap",
+              mb: 2
+            }}>
             {DECK.map((d) => (
               <Button
                 key={d.value}
@@ -346,13 +394,31 @@ function VotingColumn({
         Votes ({votes.length})
       </Typography>
       {votes.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" mb={2}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            mb: 2
+          }}>
           No votes yet.
         </Typography>
       ) : (
-        <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap mb={2}>
+        <Stack
+          direction="row"
+          spacing={2}
+          useFlexGap
+          sx={{
+            flexWrap: "wrap",
+            mb: 2
+          }}>
           {votes.map((v) => (
-            <Stack key={v.userId} alignItems="center" spacing={0.5} sx={{ width: 64 }}>
+            <Stack
+              key={v.userId}
+              spacing={0.5}
+              sx={{
+                alignItems: "center",
+                width: 64
+              }}>
               <UserAvatar name={v.displayName} imageUrl={v.profileImageUrl} size={36} />
               {v.value != null ? (
                 v.value === "coffee" ? (
@@ -372,7 +438,12 @@ function VotingColumn({
       )}
 
       {revealed && (average != null || specials > 0) && (
-        <Typography variant="body2" color="text.secondary" mb={2}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            mb: 2
+          }}>
           {average != null ? `Average ${average}` : "No numeric votes"}
           {specials > 0 ? ` · ${specials} flagged for discussion / more info` : ""}
         </Typography>
@@ -382,7 +453,9 @@ function VotingColumn({
       {isFacilitator && (
         <>
           <Divider sx={{ mb: 2 }} />
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} useFlexGap sx={{
+            flexWrap: "wrap"
+          }}>
             {!revealed && votes.length > 0 && (
               <Button variant="contained" startIcon={<VisibilityIcon />} onClick={() => run(() => reveal(session.id).unwrap())}>
                 Reveal votes

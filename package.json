@@ -10,10 +10,10 @@
   },
   "scripts": {
     "build": "node scripts/build-plugins.mjs",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc --noEmit",
     "pack": "node scripts/pack-plugins.mjs",
     "catalog": "dotnet run --project tools/CatalogGenerator/CatalogGenerator.csproj -v q -- .",
-    "release": "npm run build && npm run pack && npm run catalog",
+    "release": "npm run typecheck && npm run build && npm run pack && npm run catalog",
     "test": "vitest run"
   },
   "dependencies": {
@@ -24,6 +24,8 @@
     "@emotion/styled": "^11.13.0",
     "@mui/icons-material": "^9",
     "@mui/material": "^9",
+    "@reduxjs/toolkit": "^2.12.0",
+    "@types/node": "^22.20.1",
     "@types/react": "^19",
     "@vitejs/plugin-react": "^6",
     "react": "^19",

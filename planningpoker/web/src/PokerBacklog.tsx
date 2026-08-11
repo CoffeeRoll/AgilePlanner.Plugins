@@ -131,13 +131,24 @@ export default function PokerBacklog({
         />
       </Stack>
 
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, flexShrink: 0 }}>
+      <Typography
+        variant="caption"
+        sx={{
+          color: "text.secondary",
+          mt: 0.5,
+          flexShrink: 0
+        }}>
         {shown.length} item{shown.length === 1 ? "" : "s"}
       </Typography>
 
       <Box sx={{ overflowY: "auto", minHeight: 0, mt: 0.5 }}>
         {shown.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ p: 1 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              p: 1
+            }}>
             Nothing matches these filters.
           </Typography>
         ) : (
@@ -153,9 +164,18 @@ export default function PokerBacklog({
               >
                 <ListItemText
                   primary={
-                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                      direction="row"
+                      spacing={0.75}
+                      useFlexGap
+                      sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                      }}>
                       <CardTypeChip card={c} />
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                      }}>
                         {cardRef(c)}
                       </Typography>
                       {c.storyPoints != null && <Chip size="small" variant="outlined" label={`${c.storyPoints} pt`} />}

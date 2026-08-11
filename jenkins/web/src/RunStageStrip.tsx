@@ -31,10 +31,14 @@ export function RunStageStrip({ pipelineId }: { pipelineId: number }) {
   const latest = data?.runs?.[0];
 
   if (isLoading) {
-    return <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 1 }}>
-      <CircularProgress size={16} />
-      <Typography variant="body2" color="text.secondary">Checking CI...</Typography>
-    </Stack>;
+    return (
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 1 }}>
+        <CircularProgress size={16} />
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>Checking CI...</Typography>
+      </Stack>
+    );
   }
 
   // Each of these is a normal state with a different cause, so each says which one it is rather
@@ -64,7 +68,9 @@ export function RunStageStrip({ pipelineId }: { pipelineId: number }) {
         <Typography variant="subtitle2">Run #{latest.number}</Typography>
         <StatusChip status={latest.status} />
         {latest.durationMs > 0 && (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             {formatDuration(latest.durationMs)}
           </Typography>
         )}
@@ -122,7 +128,9 @@ function StageTile({ stage, onOpen }: { stage: PipelineRunStage; onOpen: () => v
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 0.5 }}>
         <StatusChip status={stage.status} />
         {stage.durationMs > 0 && (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             {formatDuration(stage.durationMs)}
           </Typography>
         )}
@@ -194,7 +202,14 @@ const LABELS: Record<string, string> = {
 };
 
 function Quiet({ children }: { children: React.ReactNode }) {
-  return <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>{children}</Typography>;
+  return (
+    <Typography
+      variant="body2"
+      sx={{
+        color: "text.secondary",
+        py: 1
+      }}>{children}</Typography>
+  );
 }
 
 /** Compact and human: "8s", "2m 14s", "1h 3m". */

@@ -168,7 +168,9 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Create branch for {cardRef(card)}</DialogTitle>
         <DialogContent>
-          <Stack spacing={2} mt={0.5}>
+          <Stack spacing={2} sx={{
+            mt: 0.5
+          }}>
             {error && (
               <Typography variant="body2" color="error">
                 {error}
@@ -269,8 +271,12 @@ function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Clone a Gitea repository</DialogTitle>
         <DialogContent>
-          <Stack spacing={2} mt={0.5}>
-            <Typography variant="body2" color="text.secondary">
+          <Stack spacing={2} sx={{
+            mt: 0.5
+          }}>
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               Adds a step that checks the repository out on the build agent.
             </Typography>
             <RepoBranchFields

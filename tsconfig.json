@@ -1,0 +1,24 @@
+{
+  // Type-checks every plugin frontend against the SDK's published declarations.
+  //
+  // Vite externalises @agileplanner/plugin-sdk and never resolves its exports, so a plugin can
+  // import a name the SDK does not have and still produce a green build - the failure waits until
+  // the browser. This is the check that closes that gap, and it deliberately resolves the SDK
+  // from node_modules, meaning it checks against the PUBLISHED package rather than core's source.
+  "compilerOptions": {
+    "target": "ES2021",
+    "lib": ["ES2021", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "types": ["node"]
+  },
+  "include": ["*/web/src/**/*.ts", "*/web/src/**/*.tsx", "tests/**/*.ts"]
+}

@@ -232,14 +232,20 @@ export default function PipelinesPage() {
       .catch(fail);
   };
 
-  if (!project) return <Typography color="text.secondary">Loading…</Typography>;
+  if (!project) return (
+    <Typography sx={{
+      color: "text.secondary"
+    }}>Loading…</Typography>
+  );
 
   const filtered = pipelines.length > 0 && shown.length === 0;
 
   return (
     <Box>
       <Typography variant="h4">Pipelines</Typography>
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{
+        color: "text.secondary"
+      }}>
         CI/CD definitions — linked to the Jenkins jobs that run them and the work they deliver.
       </Typography>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: "divider", mt: 1, mb: 2 }}>
@@ -251,9 +257,21 @@ export default function PipelinesPage() {
         <StageLibrary projectId={projectId} canEdit={canEdit} />
       ) : (
         <>
-          <Stack direction="row" justifyContent="flex-end" alignItems="center" spacing={1} mb={1.5}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              justifyContent: "flex-end",
+              alignItems: "center",
+              mb: 1.5
+            }}>
             {anyBuilding && (
-              <Typography variant="caption" color="text.secondary" sx={{ mr: "auto" }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  mr: "auto"
+                }}>
                 A build is running — refreshing automatically…
               </Typography>
             )}
@@ -278,17 +296,29 @@ export default function PipelinesPage() {
           )}
 
           {isLoading ? (
-        <Typography color="text.secondary">Loading…</Typography>
+        <Typography sx={{
+          color: "text.secondary"
+        }}>Loading…</Typography>
       ) : pipelines.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
-          <Typography color="text.secondary">
+          <Typography sx={{
+            color: "text.secondary"
+          }}>
             No pipelines yet.{canEdit ? " Create the first one to start defining your CI/CD." : ""}
           </Typography>
         </Paper>
       ) : (
         <>
           {/* Filter / sort bar */}
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center" mb={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            useFlexGap
+            sx={{
+              flexWrap: "wrap",
+              alignItems: "center",
+              mb: 1.5
+            }}>
             <TextField
               size="small"
               placeholder="Search pipelines…"
@@ -332,8 +362,17 @@ export default function PipelinesPage() {
           </Stack>
 
           {/* Health strip - clickable quick-filters. */}
-          <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap mb={2}>
-            <Typography variant="body2" color="text.secondary">
+          <Stack
+            direction="row"
+            spacing={2}
+            useFlexGap
+            sx={{
+              flexWrap: "wrap",
+              mb: 2
+            }}>
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               {pipelines.length} pipeline{pipelines.length === 1 ? "" : "s"}
             </Typography>
             <Typography
@@ -346,17 +385,20 @@ export default function PipelinesPage() {
             </Typography>
             <Typography
               variant="body2"
-              color="text.secondary"
-              sx={{ cursor: "pointer" }}
               onClick={() => setLastRunFilter(lastRunFilter === "unlinked" ? "all" : "unlinked")}
-            >
+              sx={{
+                color: "text.secondary",
+                cursor: "pointer"
+              }}>
               {unlinkedCount} never run
             </Typography>
           </Stack>
 
           {filtered ? (
             <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
-              <Typography color="text.secondary" gutterBottom>
+              <Typography gutterBottom sx={{
+                color: "text.secondary"
+              }}>
                 No pipelines match these filters.
               </Typography>
               <Button
@@ -482,26 +524,51 @@ function PipelineCard({
   return (
     <Card variant="outlined" sx={{ display: "flex", flexDirection: "column" }}>
       <CardContent sx={{ flexGrow: 1, cursor: "pointer" }} onClick={onOpen}>
-        <Stack direction="row" spacing={1} alignItems="center" mb={1}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            alignItems: "center",
+            mb: 1
+          }}>
           <Chip size="small" variant="outlined" label={pipeline.refCode} />
-          <Typography fontWeight={600} noWrap>
+          <Typography noWrap sx={{
+            fontWeight: 600
+          }}>
             {pipeline.name}
           </Typography>
         </Stack>
-        <Typography variant="caption" color="text.secondary" display="block" mb={0.75}>
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            display: "block",
+            mb: 0.75
+          }}>
           {stages} stage{stages === 1 ? "" : "s"}
         </Typography>
         {pipeline.lastRunStatus ? (
-          <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Stack
+            direction="row"
+            spacing={0.75}
+            useFlexGap
+            sx={{
+              alignItems: "center",
+              flexWrap: "wrap"
+            }}>
             <Chip size="small" color={ciStatusInfo(pipeline.lastRunStatus).color} label={ciStatusInfo(pipeline.lastRunStatus).label} />
             {pipeline.lastRunSyncedAt && (
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 synced {timeAgo(pipeline.lastRunSyncedAt)}
               </Typography>
             )}
           </Stack>
         ) : (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             {linked ? "Not built yet" : "Not run yet"}
           </Typography>
         )}
@@ -590,22 +657,30 @@ function PipelineTableRow({
       <TableCell align="right">{stages}</TableCell>
       <TableCell sx={{ whiteSpace: "nowrap" }}>
         {pipeline.lastRunStatus ? (
-          <Stack direction="row" spacing={0.75} alignItems="center">
+          <Stack direction="row" spacing={0.75} sx={{
+            alignItems: "center"
+          }}>
             <Chip size="small" color={ciStatusInfo(pipeline.lastRunStatus).color} label={ciStatusInfo(pipeline.lastRunStatus).label} />
             {pipeline.lastRunSyncedAt && (
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 {timeAgo(pipeline.lastRunSyncedAt)}
               </Typography>
             )}
           </Stack>
         ) : (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             {linked ? "Not built yet" : "Not run yet"}
           </Typography>
         )}
       </TableCell>
       <TableCell sx={{ whiteSpace: "nowrap" }}>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{
+          color: "text.secondary"
+        }}>
           {timeAgo(pipeline.updatedAt)}
         </Typography>
       </TableCell>

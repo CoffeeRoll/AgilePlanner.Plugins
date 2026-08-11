@@ -41,7 +41,9 @@ export default function PipelineStepsEditor({
       {steps.map((step, pi) => {
         const meta = STEP_TYPES.find((t) => t.value === step.type);
         return (
-          <Stack key={pi} direction="row" spacing={1} alignItems="center">
+          <Stack key={pi} direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <TextField
               select
               size="small"
@@ -85,7 +87,9 @@ export default function PipelineStepsEditor({
         );
       })}
       {steps.length === 0 && (
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{
+          color: "text.secondary"
+        }}>
           No steps — add one below.
         </Typography>
       )}
