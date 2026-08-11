@@ -1,4 +1,4 @@
-using AgilePlanner.Dtos.Planner;
+﻿using AgilePlanner.Dtos.Planner;
 using AgilePlanner.Plugins.Jenkins.Pipelines.Data;
 using AgilePlanner.PluginSdk;
 using Microsoft.Extensions.Logging;
@@ -241,6 +241,7 @@ public class PipelineService(
 
     internal static PipelineDto ToDto(Pipeline p) => new()
     {
+        JobUrl = p.JobUrl,
         Id = p.Id,
         ProjectId = p.ProjectId,
         Number = p.Number,

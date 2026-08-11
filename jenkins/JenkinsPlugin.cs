@@ -86,6 +86,10 @@ public sealed class JenkinsPlugin
             });
         services.AddScoped<IPipelineRunner, JenkinsPipelineRunner>();
 
+        // Reads the Workflow API for the live stage view. Separate from the runner:
+        // triggering is a write with the user's identity, reading is a poll.
+        services.AddScoped<Pipelines.WorkflowApiClient>();
+
         // ---- the Pipelines feature (owned data + API) ----
         // Auto-derived schema + self-migration (advisory lock + readiness + fail-safe).
         services.AddPluginDbContext<PipelinesDbContext>();

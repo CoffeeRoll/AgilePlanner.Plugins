@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines
 {
@@ -29,6 +29,10 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
 
         /// <summary>The job's browser URL, for "Open in CI".</summary>
         public string? LastRunUrl { get; set; }
+
+        /// <summary>The pipeline's own CI job, as opposed to a particular build of it. The run
+        /// endpoints read the Workflow API relative to this.</summary>
+        public string? JobUrl { get; set; }
 
         /// <summary>When that CI status was last synced from the provider.</summary>
         public DateTime? LastRunSyncedAt { get; set; }
