@@ -38,14 +38,20 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineSlotContext) {
 
   return (
     <>
-      <Tooltip title={job ? `Trigger ${job.resource.title} on Jenkins` : "Link a Jenkins job in References first"}>
+      {/* Not gated on a linked job. ProvisionAndRunAsync creates the pipeline's own Jenkins job
+          if it is missing, syncs the definition onto it, then triggers it - so "no job yet" is
+          the first-run case, not an error. This button disagreed with the one on the pipeline
+          list, which has allowed it all along; the list was right. */}
+      <Tooltip title={job
+        ? `Trigger ${job.resource.title} on Jenkins`
+        : "Runs on its own Jenkins job - created on first run"}>
         <span>
           <Button
             size="small"
             variant="outlined"
             color="success"
             startIcon={<PlayArrowIcon />}
-            disabled={!job || running}
+            disabled={running}
             onClick={run}
           >
             {running ? "Starting…" : "Run"}
@@ -108,6 +114,7 @@ const jenkinsPlugin: FrontendPluginFactory = () => ({
   routes: [
     { path: "/pipelines", Component: lazy(() => import("./PipelinesPage")) },
     { path: "/pipelines/:pipelineId", Component: lazy(() => import("./PipelineEditorPage")) },
+    { path: "/pipelines/:pipelineId/runs", Component: lazy(() => import("./PipelineRunsPage")) },
   ],
 });
 

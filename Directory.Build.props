@@ -90,6 +90,10 @@
     <ItemGroup>
       <_PluginWeb Include="$(MSBuildProjectDirectory)\web\dist\**\*.*" />
     </ItemGroup>
+    <!-- Cleared first. Vite content-hashes chunk filenames, so copying over the top accumulates
+         every past build's chunks forever, and leaves plugin.json pointing into a folder full of
+         near-identical dead files. -->
+    <RemoveDir Directories="$(_HostPluginDir)\web" Condition="'@(_PluginWeb)' != ''" />
     <Copy SourceFiles="@(_PluginWeb)"
           DestinationFiles="@(_PluginWeb->'$(_HostPluginDir)\web\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
