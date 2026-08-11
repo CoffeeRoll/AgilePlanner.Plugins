@@ -79,6 +79,26 @@
           DestinationFiles="@(_PluginOutput->'$(_HostPluginDir)\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
           Retries="0" />
+
+    <!--
+      The frontend bundle too. Vite builds it, MSBuild does not, so it is not in TargetDir and
+      was silently absent from every dev build after the plugins moved to their own repository:
+      the backend loaded, contributed no pages or menu items, and looked like a broken plugin
+      rather than a missing bundle. pack-plugins.mjs has always staged this for the package,
+      which is why an INSTALLED plugin had a frontend and a locally built one did not.
+    -->
+    <ItemGroup>
+      <_PluginWeb Include="$(MSBuildProjectDirectory)\web\dist\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginWeb)"
+          DestinationFiles="@(_PluginWeb->'$(_HostPluginDir)\web\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Retries="0"
+          Condition="'@(_PluginWeb)' != ''" />
+
+    <!-- Said out loud rather than left to be discovered in the browser. -->
+    <Warning Condition="Exists('$(MSBuildProjectDirectory)\web') And '@(_PluginWeb)' == ''"
+             Text="$(MSBuildProjectName) has a web/ folder but no web/dist: its frontend will not load. Run `npm run build` in the plugins repository." />
   </Target>
 
 </Project>
