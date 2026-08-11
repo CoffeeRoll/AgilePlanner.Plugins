@@ -11,6 +11,19 @@ SDK packages** — exactly as a third-party plugin is.
 | `planningpoker/` | Planning poker | yes | yes |
 | `mattermost/` | Mattermost | no | no |
 
+## The plugins
+
+Each has a README of its own describing what it provides and what it needs.
+
+| Plugin | What it is | External service | Own schema | Frontend |
+|---|---|---|---|---|
+| [Gitea](gitea/README.md) | Repositories and branches as work-item references, plus branch creation from a task | Gitea | no | yes |
+| [Jenkins](jenkins/README.md) | The whole Pipelines feature: editor, stage library, running, live run view | Jenkins | yes | yes |
+| [Wiki.js](wikijs/README.md) | Wiki pages as references, rendered inline, with page provisioning | Wiki.js | no | yes |
+| [Mattermost](mattermost/README.md) | Reaching project members in team chat | Mattermost | no | no |
+| [Planning Poker](planningpoker/README.md) | Team estimation sessions writing story points back | none | yes | yes |
+| [Triage](triage/README.md) | Triage fields and a deadline on new bugs; the reference example for extending a work item | none | no | no |
+
 ## Why these are not in core
 
 Because a plugin built inside the core repository proves nothing. Every contract gap is invisible
