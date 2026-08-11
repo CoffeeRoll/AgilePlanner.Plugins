@@ -10,6 +10,7 @@ import {
   canEditProject,
 } from "@agileplanner/plugin-sdk";
 import PipelineEditor from "./PipelineEditor";
+import { RunStageStrip } from "./RunStageStrip";
 
 /** One pipeline on its own route - the editor (read-only for observers). Reached from the Browse
  * page (a card / Edit) and after creating a pipeline. */
@@ -62,6 +63,10 @@ export default function PipelineEditorPage() {
           }}
         />
       )}
+      {/* Beneath the editor, so the stages you are watching sit under the stages you edited.
+          Additive: it renders nothing intrusive when there is no CI, and never blocks the
+          editor above when CI is slow or down. */}
+      {pipeline && <RunStageStrip pipelineId={pipeline.id} />}
     </Box>
   );
 }

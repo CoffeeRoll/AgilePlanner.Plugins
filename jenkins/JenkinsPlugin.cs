@@ -88,6 +88,8 @@ public sealed class JenkinsPlugin
 
         // Reads the Workflow API for the live stage view. Separate from the runner:
         // triggering is a write with the user's identity, reading is a poll.
+        services.AddHttpClient(Pipelines.WorkflowApiClient.HttpClientName,
+            client => client.Timeout = TimeSpan.FromSeconds(8));
         services.AddScoped<Pipelines.WorkflowApiClient>();
 
         // ---- the Pipelines feature (owned data + API) ----

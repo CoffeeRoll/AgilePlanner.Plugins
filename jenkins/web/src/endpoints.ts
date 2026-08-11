@@ -23,8 +23,62 @@ import type {
  * vocabulary. That is open question 3 in Specs/FrontendPlugins.md, and it is the thing to solve
  * before a plugin from outside this repo can invalidate its own caches.
  */
+
+/** One stage of a run, as the pipeline page renders it. */
+export interface PipelineRunStage {
+  id: string;
+  name: string;
+  status: RunStatus;
+  durationMs: number;
+  hasLog: boolean;
+}
+
+/** Our vocabulary, not Jenkins'. Mapped server-side so the UI never sees a CI server's names. */
+export type RunStatus =
+  | "Pending" | "Running" | "Succeeded" | "Failed"
+  | "Unstable" | "Aborted" | "Skipped" | "AwaitingInput" | "Unknown";
+
+export interface PipelineRun {
+  number: number;
+  status: RunStatus;
+  startedAt?: string | null;
+  durationMs: number;
+  /** Still changing, so keep polling. Derived server-side. */
+  isLive: boolean;
+  url?: string | null;
+  stages: PipelineRunStage[];
+}
+
+/**
+ * Runs, or the reason there are none. The three "no data" cases are values rather than errors
+ * because the pipeline page must render when CI is down (Specs/PipelineEditor.md).
+ */
+export interface PipelineRuns {
+  runs: PipelineRun[];
+  /** No CI job linked at all - normal, and different from CI being broken. */
+  notLinked?: boolean;
+  /** Linked, but could not be read. Names what failed. */
+  unavailable?: string | null;
+  /** Jenkins answered but has no Workflow API, so only build-level status exists. */
+  stageDetailUnavailable?: boolean;
+}
+
 const jenkinsApi = api.injectEndpoints({
   endpoints: (build) => ({
+    // ---- Runs (read-only; see Specs/PipelineEditor.md "Live run visibility") ----
+    getPipelineRuns: build.query<PipelineRuns, number>({
+      query: (pipelineId) => `pipelines/${pipelineId}/runs`,
+    }),
+    getPipelineRun: build.query<PipelineRuns, { pipelineId: number; number: number }>({
+      query: ({ pipelineId, number }) => `pipelines/${pipelineId}/runs/${number}`,
+    }),
+    getPipelineStageLog: build.query<
+      { text: string; unavailable?: string | null },
+      { pipelineId: number; number: number; stageId: string }
+    >({
+      query: ({ pipelineId, number, stageId }) =>
+        `pipelines/${pipelineId}/runs/${number}/stages/${stageId}/log`,
+    }),
     // ---- Pipelines ----
     getPipelines: build.query<PipelineDto[], number>({
       query: (projectId) => `pipelines?projectId=${projectId}`,
@@ -76,6 +130,9 @@ export const {
   useCreateStageTemplateMutation,
   useDeletePipelineMutation,
   useDeleteStageTemplateMutation,
+  useGetPipelineRunQuery,
+  useGetPipelineRunsQuery,
+  useGetPipelineStageLogQuery,
   useGetPipelinesQuery,
   useGetStageTemplatesQuery,
   useRunPipelineMutation,

@@ -22,9 +22,10 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// </remarks>
 public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<WorkflowApiClient> _logger)
 {
-    /// <summary>Short on purpose: this sits behind a poll, so a slow CI must degrade rather than
-    /// pile up requests.</summary>
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
+    /// <summary>Its own client rather than the resource provider's. That one is tuned for
+    /// interactive reference resolution at 4 seconds; this one sits behind a poll and wants
+    /// longer, and quietly overriding a shared client's timeout surprises whoever owns it.</summary>
+    public const string HttpClientName = "jenkins-workflow";
 
     /// <summary>What a fetch produced: the body, or why there isn't one.</summary>
     public sealed record Fetch(string? Body, string? Unavailable, bool NotSupported)
@@ -55,8 +56,7 @@ public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<Workf
     {
         try
         {
-            var client = _factory.CreateClient("resource-provider");
-            client.Timeout = Timeout;
+            var client = _factory.CreateClient(HttpClientName);
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             if (!string.IsNullOrWhiteSpace(bearerToken))
