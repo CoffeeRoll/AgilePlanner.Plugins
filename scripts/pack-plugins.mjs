@@ -29,6 +29,35 @@ const plugins = {
 /** Contract assemblies the HOST provides. A copy in the package is ignored at best. */
 const hostProvided = /^(AgilePlanner\.PluginSdk.*|AgilePlanner\.Dtos)\.dll$/;
 
+/**
+ * The plugin's one-line description, taken from the first paragraph of its README.
+ *
+ * This text is not packaging trivia: the plugin browser shows it to an administrator deciding
+ * what to install. It used to be a fixed sentence about unpacking `plugin/` into the host's
+ * directory, which describes the package to whoever opens the .nupkg and tells the person
+ * actually reading it nothing about what the plugin does.
+ *
+ * Sourced from the README so there is one description per plugin rather than two that drift.
+ */
+function summaryFor(dir, assembly) {
+  const readme = join(repo, dir, "README.md");
+  if (existsSync(readme)) {
+    const body = readFileSync(readme, "utf-8")
+      .replace(/<!--[\s\S]*?-->/g, "")   // the provenance comment at the top
+      .replace(/^#.*$/m, "");            // the title
+    const paragraph = body.split(/\n\s*\n/).map((p) => p.trim()).find((p) => p.length > 0);
+    if (paragraph) {
+      return paragraph
+        .replace(/\s+/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")   // links keep their text
+        .replace(/\*\*([^*]+)\*\*/g, "$1")         // and emphasis is markdown, not description
+        .replace(/`([^`]+)`/g, "$1");
+    }
+  }
+  console.warn(`  ${assembly}: no README paragraph found; falling back to a generic description.`);
+  return `The ${assembly} plugin for AgilePlanner.`;
+}
+
 const props = readFileSync(join(repo, "Directory.Build.props"), "utf-8");
 
 /** From Directory.Build.props, so the packed version cannot disagree with the built one. */
@@ -74,7 +103,7 @@ for (const [dir, assembly] of Object.entries(plugins)) {
     <version>${version}</version>
     <authors>AgilePlanner</authors>
     <license type="expression">${license}</license>
-    <description>AgilePlanner plugin: ${assembly}. Install unit, not a library — unpack plugin/ into the host's plugins directory.</description>
+    <description>${summaryFor(dir, assembly)}</description>
     <tags>agileplanner-plugin</tags>
   </metadata>
   <files>
