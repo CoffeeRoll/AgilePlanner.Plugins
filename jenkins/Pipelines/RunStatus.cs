@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 
 /// <summary>
@@ -7,7 +9,17 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// Deliberately ours rather than Jenkins'. Jenkins' own status names leak a CI server's model into
 /// the UI, and a second provider would arrive with a different set. Mapping once, here, keeps that
 /// contained to <see cref="RunStatusMap"/>.
+///
+/// SERIALIZED AS ITS NAME, and the attribute is load-bearing rather than stylistic. The frontend
+/// declares this as a string union and every rendering decision is an equality test against one of
+/// those words - the glyph, the chip colour, the failed border, the running spinner. Without the
+/// converter System.Text.Json sends the underlying number (nothing in the host registers one
+/// globally; there is no AddJsonOptions call in the API at all), every comparison silently fails,
+/// and each stage renders as an anonymous grey circle regardless of what it did. TypeScript cannot
+/// catch that: it describes the payload, it does not validate it. Pinned by
+/// RunStatusWireFormatTests.
 /// </remarks>
+[JsonConverter(typeof(JsonStringEnumConverter<RunStatus>))]
 public enum RunStatus
 {
     /// <summary>Declared but not started. A stage the run has not reached yet.</summary>

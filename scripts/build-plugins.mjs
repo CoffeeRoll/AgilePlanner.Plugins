@@ -1,4 +1,4 @@
-// Builds every plugin's frontend, discovering them by scanning for */web rather than consulting
+﻿// Builds every plugin's frontend, discovering them by scanning for */web rather than consulting
 // a list. A list would be a second place to remember; the directory layout is the record.
 //
 // --out stages each build as <dir>/<AssemblyName>/web/, the shape the host expects under
@@ -22,7 +22,6 @@ const outDir = outIndex > -1 ? process.argv[outIndex + 1] : null;
 const assemblyNames = {
   gitea: "AgilePlanner.Plugins.Gitea",
   jenkins: "AgilePlanner.Plugins.Jenkins",
-  mattermost: "AgilePlanner.Plugins.Mattermost",
   planningpoker: "AgilePlanner.Plugins.PlanningPoker",
   wikijs: "AgilePlanner.Plugins.WikiJs",
 };
@@ -31,7 +30,7 @@ const plugins = readdirSync(repo, { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name in assemblyNames)
   .map((e) => ({ project: assemblyNames[e.name], web: join(repo, e.name, "web") }))
   .filter(({ web }) => existsSync(join(web, "package.json")))
-  // A plugin with no build script has no frontend half - Mattermost, today.
+  // A plugin with no build script has no frontend half - Triage, today.
   .filter(({ web }) => JSON.parse(readFileSync(join(web, "package.json"), "utf-8")).scripts?.build);
 
 if (plugins.length === 0) {

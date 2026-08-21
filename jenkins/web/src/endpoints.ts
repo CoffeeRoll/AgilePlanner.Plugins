@@ -68,6 +68,16 @@ const jenkinsApi = api.injectEndpoints({
     // ---- Runs (read-only; see Specs/PipelineEditor.md "Live run visibility") ----
     getPipelineRuns: build.query<PipelineRuns, number>({
       query: (pipelineId) => `pipelines/${pipelineId}/runs`,
+      // Tagged so that triggering a run refetches this immediately. Without it, pressing Run on
+      // the pipelines page changed nothing here: the run view had stopped polling when the
+      // PREVIOUS run finished, and nothing told it a new build existed - so the page sat on a
+      // stale run until somebody pressed Refresh.
+      //
+      // "Pipelines" rather than a tag of its own because a plugin cannot yet add to the base
+      // slice's tagTypes (open question 3 in Specs/FrontendPlugins.md, noted above). The cost is
+      // that editing a definition also refetches runs, which is cheap and arguably right - the
+      // graph's skeleton is parsed from that definition.
+      providesTags: ["Pipelines"],
     }),
     getPipelineRun: build.query<PipelineRuns, { pipelineId: number; number: number }>({
       query: ({ pipelineId, number }) => `pipelines/${pipelineId}/runs/${number}`,

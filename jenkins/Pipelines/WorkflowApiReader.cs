@@ -58,21 +58,32 @@ public static class WorkflowApiReader
         }
 
         var status = RunStatusMap.FromWorkflowApi(ReadString(element, "status"));
-        var stages = ReadStages(element);
+        var startedAt = ReadStartTime(element);
+        var durationMs = ReadLong(element, "durationMillis");
+
+        // Jenkins' OWN clock at the moment it answered: when the run started, plus how long it says
+        // it has been going. Used instead of this server's clock so that a difference between the
+        // two - which there always is - cannot turn into a wrong elapsed time on a running stage.
+        var now = startedAt is { } start ? start.ToUnixTimeMilliseconds() + durationMs : (long?)null;
 
         return new PipelineRunDto
         {
             Number = number,
             Status = status,
-            StartedAt = ReadStartTime(element),
-            DurationMs = ReadLong(element, "durationMillis"),
+            StartedAt = startedAt,
+            DurationMs = durationMs,
             IsLive = status.IsLive(),
             Url = jobUrl is null ? null : $"{jobUrl.TrimEnd('/')}/{number}/",
-            Stages = stages,
+            Stages = ReadStages(element, status.IsLive(), now),
         };
     }
 
-    private static IReadOnlyList<PipelineRunStageDto> ReadStages(JsonElement run)
+    /// <param name="runIsLive">Whether the run can still change, which decides how an unfinished
+    /// stage is reported.</param>
+    /// <param name="now">Jenkins' clock when it answered, in epoch milliseconds; null when the run
+    /// carried no start time.</param>
+    private static IReadOnlyList<PipelineRunStageDto> ReadStages(
+        JsonElement run, bool runIsLive, long? now)
     {
         if (!run.TryGetProperty("stages", out var stages) || stages.ValueKind != JsonValueKind.Array)
         {
@@ -97,18 +108,62 @@ public static class WorkflowApiReader
             }
 
             var status = RunStatusMap.FromWorkflowApi(ReadString(stage, "status"));
+            var duration = ReadLong(stage, "durationMillis");
+
+            // A stage that has NOT FINISHED is reported by wfapi with a negative duration - and,
+            // far more misleadingly, with status SUCCESS. Captured from a real in-flight build:
+            //
+            //   {"name":"Test","status":"SUCCESS","durationMillis":-28,"pauseDurationMillis":-28}
+            //
+            // while the run itself was still IN_PROGRESS. Taken at face value, every branch of a
+            // parallel group turned green the moment the FIRST one finished and only corrected
+            // itself when the branch genuinely ended - which is exactly how it was reported.
+            //
+            // The negative duration is the reliable signal, not the status: a finished stage never
+            // has one, so this cannot misfire on a stage that really did succeed. The status is
+            // only overridden while the run can still change; on a finished run a negative duration
+            // is nonsense from a clock, and the reported status is still the best answer available.
+            if (duration < 0)
+            {
+                // Elapsed time is only derivable while the run is live, where "now" is a real
+                // moment. On a finished run, measuring to the run's END would claim the stage ran
+                // until then, which it may not have - so the number is dropped rather than invented.
+                duration = runIsLive ? ElapsedSince(stage, now) : 0;
+                if (runIsLive)
+                {
+                    status = RunStatus.Running;
+                }
+            }
+
             result.Add(new PipelineRunStageDto
             {
                 Id = id!,
                 Name = name!,
                 Status = status,
-                DurationMs = ReadLong(stage, "durationMillis"),
+                DurationMs = duration,
                 // A stage that never executed has nothing to show, so the UI should not offer
                 // a click that comes back empty.
                 HasLog = status is not (RunStatus.Skipped or RunStatus.Pending),
             });
         }
         return result;
+    }
+
+    /// <summary>
+    /// How long a still-running stage has been going, from Jenkins' clock rather than ours.
+    /// </summary>
+    /// <remarks>
+    /// Zero when it cannot be worked out, which is the honest answer: the UI hides a zero duration
+    /// rather than showing a number it made up. Never negative.
+    /// </remarks>
+    private static long ElapsedSince(JsonElement stage, long? now)
+    {
+        if (now is not { } clock)
+        {
+            return 0;
+        }
+        var started = ReadLong(stage, "startTimeMillis");
+        return started > 0 && clock > started ? clock - started : 0;
     }
 
     /// <summary>Jenkins sends epoch milliseconds as <c>startTimeMillis</c>.</summary>

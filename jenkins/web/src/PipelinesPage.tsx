@@ -53,7 +53,7 @@ import {
   isCiBuilding,
   isCiFail,
 } from "@agileplanner/plugin-sdk";
-import { parseJenkinsfile } from "./jenkinsfile";
+import { leafStages, parseJenkinsfile } from "./jenkinsfile";
 import {
   defaultDescending,
   filterSortPipelines,
@@ -69,12 +69,25 @@ import {
 type SortKey = PipelineSortKey;
 type ViewMode = "cards" | "table";
 
-/** Stage count from a Jenkinsfile: the parsed model, or a marker count for definitions the visual
- * editor can't represent. */
+/**
+ * How many stages a pipeline actually RUNS.
+ *
+ * Branches count; the stage wrapping them does not, because a container runs nothing and no run
+ * ever reports it (Specs/PipelineEditor.md). Both paths honour the same rule so that one file does
+ * not report two different numbers depending on whether the visual editor happens to understand it -
+ * which is exactly what would have happened once groups became parseable, since the fallback counts
+ * every `stage(` including containers.
+ */
 function stageCount(definition: string): number {
   const model = parseJenkinsfile(definition);
-  if (model) return model.stages.length;
-  return definition.match(/stage\s*\(/g)?.length ?? 0;
+  if (model) return leafStages(model).length;
+
+  // Code-only definitions. Each parallel block is wrapped in exactly one container stage, so
+  // subtracting the blocks removes the containers - exact for the canonical shape, and right for
+  // ordinary hand-written declarative.
+  const stages = definition.match(/stage\s*\(/g)?.length ?? 0;
+  const containers = definition.match(/parallel\s*\{/g)?.length ?? 0;
+  return Math.max(stages - containers, 0);
 }
 
 /**
@@ -200,6 +213,7 @@ export default function PipelinesPage() {
   };
 
   const openEditor = (id: number) => navigate(`/projects/${projectId}/pipelines/${id}`);
+  const openRuns = (id: number) => navigate(`/projects/${projectId}/pipelines/${id}/runs`);
 
   const create = (name: string) => {
     createPipeline({ projectId, name: name.trim() })
@@ -420,6 +434,7 @@ export default function PipelinesPage() {
                   stages={stagesOf(pipeline)}
                   canEdit={canEdit}
                   onOpen={() => openEditor(pipeline.id)}
+                  onViewRuns={() => openRuns(pipeline.id)}
                   onRun={() => run(pipeline)}
                   onDelete={() => setConfirmDelete(pipeline)}
                 />
@@ -446,6 +461,7 @@ export default function PipelinesPage() {
                       stages={stagesOf(pipeline)}
                       canEdit={canEdit}
                       onOpen={() => openEditor(pipeline.id)}
+                      onViewRuns={() => openRuns(pipeline.id)}
                       onRun={() => run(pipeline)}
                       onDelete={() => setConfirmDelete(pipeline)}
                     />
@@ -507,6 +523,7 @@ function PipelineCard({
   stages,
   canEdit,
   onOpen,
+  onViewRuns,
   onRun,
   onDelete,
 }: {
@@ -514,6 +531,7 @@ function PipelineCard({
   stages: number;
   canEdit: boolean;
   onOpen: () => void;
+  onViewRuns: () => void;
   onRun: () => void;
   onDelete: () => void;
 }) {
@@ -601,6 +619,15 @@ function PipelineCard({
               >
                 Edit
               </MenuItem>
+              {/* Straight to the run graph, without going through the editor first. */}
+              <MenuItem
+                onClick={() => {
+                  closeMenu();
+                  onViewRuns();
+                }}
+              >
+                View runs
+              </MenuItem>
               {pipeline.lastRunUrl && (
                 <MenuItem
                   component="a"
@@ -634,6 +661,7 @@ function PipelineTableRow({
   stages,
   canEdit,
   onOpen,
+  onViewRuns,
   onRun,
   onDelete,
 }: {
@@ -641,6 +669,7 @@ function PipelineTableRow({
   stages: number;
   canEdit: boolean;
   onOpen: () => void;
+  onViewRuns: () => void;
   onRun: () => void;
   onDelete: () => void;
 }) {
@@ -704,6 +733,14 @@ function PipelineTableRow({
               }}
             >
               Edit
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                closeMenu();
+                onViewRuns();
+              }}
+            >
+              View runs
             </MenuItem>
             {pipeline.lastRunUrl && (
               <MenuItem component="a" href={pipeline.lastRunUrl} target="_blank" rel="noopener" onClick={closeMenu}>

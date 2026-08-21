@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
-import { Alert, Box, Button, Link, Typography } from "@mui/material";
+import { Alert, Box, Button, Link, Stack, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import TimelineIcon from "@mui/icons-material/Timeline";
 import {
   useGetProjectQuery,
 } from "@agileplanner/plugin-sdk";
@@ -38,9 +39,25 @@ export default function PipelineEditorPage() {
 
   return (
     <Box>
-      <Button size="small" startIcon={<ArrowBackIcon />} onClick={back} sx={{ mb: 1 }}>
-        Pipelines
-      </Button>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
+        <Button size="small" startIcon={<ArrowBackIcon />} onClick={back}>
+          Pipelines
+        </Button>
+        <Box sx={{ flex: 1 }} />
+        {/* Up here as well as at the bottom: the run view is the thing people come back for, and
+            a text link below a full-height editor is not a way in. */}
+        {pipeline && (
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<TimelineIcon />}
+            component={RouterLink}
+            to="runs"
+          >
+            View runs
+          </Button>
+        )}
+      </Stack>
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>

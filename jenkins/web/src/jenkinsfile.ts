@@ -19,12 +19,35 @@ export interface PipelineStage {
   /** Ref of the library stage this was inserted from (e.g. "ST-2"). Persisted in the
    * Jenkinsfile as a "// shared: ST-2" marker so the link survives round-trips. */
   templateRef?: string;
+  /** Label expression this stage runs on, overriding the pipeline's agent. Undefined means
+   * inherit, which emits nothing - so a pipeline that does not use it is byte-identical to one
+   * written before this existed. Only meaningful on a parallel branch today, which is where the
+   * reason to use it lives: the same suite on two platforms. */
+  agent?: string;
 }
+
+/**
+ * One position in the pipeline: a stage, or a group of stages that run at the same time.
+ *
+ * A union rather than an optional `branches` on {@link PipelineStage}, because declarative Jenkins
+ * requires a stage to have EITHER `steps` OR `parallel` and never both. A shape that can express
+ * the illegal state is one somebody eventually constructs, and the generator would then have to
+ * decide what it meant (Specs/PipelineEditor.md, "Authoring parallel stages").
+ */
+export type PipelineNode =
+  | { kind: "stage"; stage: PipelineStage }
+  | { kind: "parallel"; name: string; failFast: boolean; branches: PipelineStage[] };
 
 export interface PipelineModel {
   /** "any", "none", or a label expression. */
   agent: string;
-  stages: PipelineStage[];
+  nodes: PipelineNode[];
+}
+
+/** Stages that actually RUN: branches count, the stage wrapping them does not. */
+export function leafStages(model: PipelineModel): PipelineStage[] {
+  return model.nodes.flatMap((node) =>
+    node.kind === "stage" ? [node.stage] : node.branches);
 }
 
 export const STEP_TYPES: { value: StepType; label: string; placeholder: string }[] = [
@@ -64,19 +87,19 @@ export function generateJenkinsfile(model: PipelineModel): string {
   );
   lines.push("");
   lines.push("    stages {");
-  for (const stage of model.stages) {
-    lines.push(`        stage(${quote(stage.name)}) {`);
-    lines.push("            steps {");
-    if (stage.templateRef) {
-      lines.push(`                // shared: ${stage.templateRef}`);
+  for (const node of model.nodes) {
+    if (node.kind === "stage") {
+      writeStage(lines, node.stage, 8);
+      continue;
     }
-    for (const step of stage.steps) {
-      const body =
-        step.type === "checkout" ? "checkout scm"
-        : step.type === "sh" ? `sh ${quote(step.text)}`
-        : step.type === "echo" ? `echo ${quote(step.text)}`
-        : step.text;
-      lines.push(`                ${body}`);
+    // The container carries the name declarative requires for the group and runs nothing itself.
+    lines.push(`        stage(${quote(node.name)}) {`);
+    lines.push("            parallel {");
+    if (node.failFast) {
+      lines.push("                failFast true");
+    }
+    for (const branch of node.branches) {
+      writeStage(lines, branch, 16);
     }
     lines.push("            }");
     lines.push("        }");
@@ -84,6 +107,34 @@ export function generateJenkinsfile(model: PipelineModel): string {
   lines.push("    }");
   lines.push("}");
   return lines.join("\n");
+}
+
+/**
+ * One `stage(name) { steps { ... } }`, at a given indent.
+ *
+ * Shared by sequential stages and parallel branches because they are the same thing - which is also
+ * why the stage library works inside a group with no changes.
+ */
+function writeStage(lines: string[], stage: PipelineStage, indent: number) {
+  const pad = " ".repeat(indent);
+  lines.push(`${pad}stage(${quote(stage.name)}) {`);
+  if (stage.agent) {
+    lines.push(`${pad}    agent { label ${quote(stage.agent)} }`);
+  }
+  lines.push(`${pad}    steps {`);
+  if (stage.templateRef) {
+    lines.push(`${pad}        // shared: ${stage.templateRef}`);
+  }
+  for (const step of stage.steps) {
+    const body =
+      step.type === "checkout" ? "checkout scm"
+      : step.type === "sh" ? `sh ${quote(step.text)}`
+      : step.type === "echo" ? `echo ${quote(step.text)}`
+      : step.text;
+    lines.push(`${pad}        ${body}`);
+  }
+  lines.push(`${pad}    }`);
+  lines.push(`${pad}}`);
 }
 
 function classifyStep(line: string): PipelineStep {
@@ -113,7 +164,7 @@ export function parseJenkinsfile(text: string): PipelineModel | null {
   i++;
 
   let agent = "any";
-  const stages: PipelineStage[] = [];
+  const nodes: PipelineNode[] = [];
 
   while (i < lines.length) {
     const line = lines[i];
@@ -142,43 +193,135 @@ export function parseJenkinsfile(text: string): PipelineModel | null {
       continue;
     }
 
-    const stage = line.match(/^stage\s*\(\s*'(.*)'\s*\)\s*\{$/) ?? line.match(/^stage\s*\(\s*"(.*)"\s*\)\s*\{$/);
-    if (stage) {
-      i++;
-      if (lines[i] !== "steps {") {
-        return null; // stage options/when/etc. - beyond the visual model
-      }
-      i++;
-      const steps: PipelineStep[] = [];
-      let templateRef: string | undefined;
-      while (i < lines.length && lines[i] !== "}") {
-        const marker = lines[i].match(/^\/\/ shared:\s*(\S+)$/);
-        if (marker) {
-          templateRef = marker[1];
-          i++;
-          continue;
+    if (matchStageOpen(line)) {
+      // A stage here is one of two shapes, and which one is decided by the line after it: a
+      // `parallel {` makes this the container for a group, anything else makes it an ordinary
+      // stage. Peeked rather than backtracked, so the two shapes stay legible.
+      const name = matchStageOpen(line)!;
+      if (lines[i + 1] === "parallel {") {
+        const group = readParallel(lines, i, name);
+        if (!group) {
+          return null;
         }
-        if (lines[i].startsWith("//")) {
-          i++;
-          continue;
-        }
-        if (lines[i].includes("{")) {
-          return null; // nested block (script/dir/withEnv) - beyond the visual model
-        }
-        steps.push(classifyStep(lines[i]));
-        i++;
+        nodes.push(group.node);
+        i = group.next;
+        continue;
       }
-      i++; // steps closer
-      if (lines[i] !== "}") {
-        return null; // expected the stage closer right after steps
+
+      const read = readStage(lines, i);
+      if (!read) {
+        return null;
       }
-      i++;
-      stages.push(templateRef ? { name: unquote(stage[1]), steps, templateRef } : { name: unquote(stage[1]), steps });
+      nodes.push({ kind: "stage", stage: read.stage });
+      i = read.next;
       continue;
     }
 
-    return null; // unknown construct (environment/options/post/parallel/...)
+    return null; // unknown construct (environment/options/post/matrix/...)
   }
 
-  return { agent, stages };
+  return { agent, nodes };
+}
+
+const matchStageOpen = (line: string): string | null => {
+  const m = line.match(/^stage\s*\(\s*'(.*)'\s*\)\s*\{$/) ?? line.match(/^stage\s*\(\s*"(.*)"\s*\)\s*\{$/);
+  return m ? unquote(m[1]) : null;
+};
+
+/**
+ * One `stage(name) { [agent] steps { ... } }` starting at <c>lines[start]</c>.
+ *
+ * Returns null for anything the generator would not write - which is the whole contract of this
+ * parser. Accepting more than can be regenerated is how an editor silently rewrites somebody's file.
+ */
+function readStage(lines: string[], start: number): { stage: PipelineStage; next: number } | null {
+  const name = matchStageOpen(lines[start]);
+  if (name === null) {
+    return null;
+  }
+  let i = start + 1;
+
+  // Optional, and only in the position the generator writes it: before `steps`.
+  let agent: string | undefined;
+  const label = lines[i]?.match(/^agent\s*\{\s*label\s+'(.*)'\s*\}$/);
+  if (label) {
+    agent = unquote(label[1]);
+    i++;
+  }
+
+  if (lines[i] !== "steps {") {
+    return null; // stage options/when/nested stages - beyond the visual model
+  }
+  i++;
+
+  const steps: PipelineStep[] = [];
+  let templateRef: string | undefined;
+  while (i < lines.length && lines[i] !== "}") {
+    const marker = lines[i].match(/^\/\/ shared:\s*(\S+)$/);
+    if (marker) {
+      templateRef = marker[1];
+      i++;
+      continue;
+    }
+    if (lines[i].startsWith("//")) {
+      i++;
+      continue;
+    }
+    if (lines[i].includes("{")) {
+      return null; // nested block (script/dir/withEnv) - beyond the visual model
+    }
+    steps.push(classifyStep(lines[i]));
+    i++;
+  }
+  i++; // steps closer
+  if (lines[i] !== "}") {
+    return null; // expected the stage closer right after steps
+  }
+  i++;
+
+  const stage: PipelineStage = { name, steps };
+  if (templateRef) stage.templateRef = templateRef;
+  if (agent) stage.agent = agent;
+  return { stage, next: i };
+}
+
+/**
+ * A container stage whose whole body is `parallel { ... }`.
+ *
+ * A branch is read with {@link readStage}, so a branch containing its own `parallel` - or anything
+ * else beyond the model - returns null there and takes the whole parse with it. Declarative forbids
+ * nested parallel anyway; this refuses it rather than relying on Jenkins to.
+ */
+function readParallel(
+  lines: string[],
+  start: number,
+  name: string,
+): { node: PipelineNode; next: number } | null {
+  let i = start + 2; // the stage opener and the `parallel {` after it
+
+  let failFast = false;
+  if (lines[i] === "failFast true") {
+    failFast = true;
+    i++;
+  }
+
+  const branches: PipelineStage[] = [];
+  while (i < lines.length && lines[i] !== "}") {
+    const read = readStage(lines, i);
+    if (!read) {
+      return null;
+    }
+    branches.push(read.stage);
+    i = read.next;
+  }
+  i++; // parallel closer
+  if (lines[i] !== "}") {
+    return null; // expected the container's closer right after parallel
+  }
+  i++;
+
+  if (branches.length === 0) {
+    return null; // an empty parallel block is not something the editor can represent or Jenkins run
+  }
+  return { node: { kind: "parallel", name, failFast, branches }, next: i };
 }

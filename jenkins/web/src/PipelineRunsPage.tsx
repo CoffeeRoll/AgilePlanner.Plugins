@@ -1,7 +1,7 @@
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { Box, Breadcrumbs, Link, Stack, Typography } from "@mui/material";
 import { useGetPipelinesQuery } from "./endpoints";
-import { RunStageStrip } from "./RunStageStrip";
+import { PipelineRunView } from "./PipelineRunView";
 
 /**
  * A pipeline's runs, on a page of their own.
@@ -23,7 +23,10 @@ export default function PipelineRunsPage() {
   const pipeline = pipelines.find((p) => p.id === pipelineId) ?? null;
 
   return (
-    <Box sx={{ p: 2 }}>
+    // No padding of its own: every page here sits inside the host's layout, which already pads
+    // (AppLayout's `p: 3`). The sibling pipeline pages are bare `<Box>` for the same reason, and
+    // this one was doubling it.
+    <Box>
       <Breadcrumbs sx={{ mb: 1 }}>
         <Link component={RouterLink} to={`/projects/${projectId}/pipelines`} underline="hover">
           Pipelines
@@ -42,13 +45,15 @@ export default function PipelineRunsPage() {
         }}>Runs</Typography>
       </Breadcrumbs>
 
-      <Stack direction="row" spacing={1} sx={{ alignItems: "baseline", mb: 1 }}>
-        <Typography variant="h6">
-          {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? "Loading..." : "Pipeline not found"}
-        </Typography>
-      </Stack>
+      {/* Matches the other pipeline pages: an h4 title with a caption under it. */}
+      <Typography variant="h4">
+        {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? "Loading…" : "Pipeline not found"}
+      </Typography>
+      <Typography variant="caption" sx={{ color: "text.secondary" }}>
+        Every stage in this pipeline, and what the selected run did with it.
+      </Typography>
 
-      {pipeline && <RunStageStrip pipelineId={pipeline.id} />}
+      <Box sx={{ mt: 2 }}>{pipeline && <PipelineRunView pipeline={pipeline} />}</Box>
     </Box>
   );
 }

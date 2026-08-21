@@ -27,7 +27,7 @@
 
          Bump it for any change to a plugin: a registry treats a published version as immutable
          and answers 409 to a re-push, so "fix and republish 1.0.0" is not a thing that works. -->
-    <PluginVersion>2.0.0</PluginVersion>
+    <PluginVersion>2.3.4</PluginVersion>
     <Version>$(PluginVersion)</Version>
 
     <!-- Every plugin package states its licence. The installer shows it before an administrator
