@@ -32,7 +32,9 @@ public class StageTemplateRepository(PipelinesDbContext context) : IStageTemplat
             .ToListAsync();
     }
 
-    /// <summary>Includes soft-deleted rows so numbers are never reused.</summary>
+    /// <summary>
+    /// Includes soft-deleted rows so numbers are never reused.
+    /// </summary>
     public async Task<int> GetMaxNumberAsync(long projectId)
     {
         return await _dbSet

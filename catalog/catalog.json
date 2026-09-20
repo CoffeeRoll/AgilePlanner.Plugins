@@ -5,24 +5,68 @@
     "name": "AgilePlanner",
     "url": "https://github.com/agileplanner"
   },
-  "generated": "2026-08-16T20:10:56.8203674Z",
+  "generated": "2026-09-19T20:21:50.4485170Z",
   "plugins": [
     {
       "id": "AgilePlanner.Plugins.Gitea",
       "backendPlugin": "Gitea",
       "name": "Gitea",
-      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Gitea. Install unit, not a library \u2014 unpack plugin/ into the host's plugins directory.",
+      "summary": "Connects AgilePlanner to a Gitea server so repositories, branches and commits become first-class references on work items.",
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
+        {
+          "version": "2.4.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:46.7024600Z",
+          "feed": "default",
+          "integrity": "sha384-PT5rTynNIflbJ6DKdL9\u002BYUyQX08rV3XpYJcH9uHd29U6hxcMd1Aq3u\u002BP5bD2fUUY",
+          "capabilities": {
+            "required": [
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Links a branch it created back to the task it was created from."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.4.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:46.6257301Z",
+          "feed": "default",
+          "integrity": "sha384-Xb6fjYIXQ8/wMdzxMBl8fhIvl1CheFXzETsVYsnS84\u002BndINwSOH5UCLJMiTleDfk",
+          "capabilities": {
+            "required": [
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Links a branch it created back to the task it was created from."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": false,
+          "deprecated": false
+        },
         {
           "version": "2.3.4",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.8478939Z",
+          "published": "2026-09-19T20:21:46.5218078Z",
           "feed": "default",
-          "integrity": "sha384-OABCRayccMF+iQG88D2sR8KvMC0R60gwjl59Ce/AiYalrJ4+77R2gCqoKp0b5sDi",
+          "integrity": "sha384-OABCRayccMF\u002BiQG88D2sR8KvMC0R60gwjl59Ce/AiYalrJ4\u002B77R2gCqoKp0b5sDi",
           "capabilities": {
             "required": [
               "graph:write"
@@ -42,9 +86,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.7329323Z",
+          "published": "2026-09-19T20:21:46.4189448Z",
           "feed": "default",
-          "integrity": "sha384-IFLO6U+Y3FS3HObHUgaZA7Z7FCE+ebIorw7zeYsAuhAiHnNnaUW0ATpQGvzwNtT5",
+          "integrity": "sha384-IFLO6U\u002BY3FS3HObHUgaZA7Z7FCE\u002BebIorw7zeYsAuhAiHnNnaUW0ATpQGvzwNtT5",
           "capabilities": {
             "required": [
               "graph:write"
@@ -64,9 +108,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.5898555Z",
+          "published": "2026-09-19T20:21:46.3135106Z",
           "feed": "default",
-          "integrity": "sha384-kbIgqf237P6Rtyr1g1XVn2IuAz5HGMuX1ibmBGZCiRpAV4xTXs3njTKXVGsEyg7+",
+          "integrity": "sha384-kbIgqf237P6Rtyr1g1XVn2IuAz5HGMuX1ibmBGZCiRpAV4xTXs3njTKXVGsEyg7\u002B",
           "capabilities": {
             "required": [
               "graph:write"
@@ -86,9 +130,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.4671281Z",
+          "published": "2026-09-19T20:21:46.2102344Z",
           "feed": "default",
-          "integrity": "sha384-fCV5jU6xZKc+88Snl1w8dyqyCOzufz3ftVwOU6K3n4unRrcVuEXIgsjmQ7EeozU8",
+          "integrity": "sha384-fCV5jU6xZKc\u002B88Snl1w8dyqyCOzufz3ftVwOU6K3n4unRrcVuEXIgsjmQ7EeozU8",
           "capabilities": {
             "required": [
               "graph:write"
@@ -108,9 +152,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.3533239Z",
+          "published": "2026-09-19T20:21:46.1017861Z",
           "feed": "default",
-          "integrity": "sha384-s6+A3iX/QZ22M/K3tn8ShkthMmMAa2k3x+lMawbpV/Hk6/Bc0NEJkLhGw1qWMGS5",
+          "integrity": "sha384-s6\u002BA3iX/QZ22M/K3tn8ShkthMmMAa2k3x\u002BlMawbpV/Hk6/Bc0NEJkLhGw1qWMGS5",
           "capabilities": {
             "required": [
               "graph:write"
@@ -130,7 +174,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.2195920Z",
+          "published": "2026-09-19T20:21:45.9964180Z",
           "feed": "default",
           "integrity": "sha384-rRYIl40u/oOWwwsS8AGVThHQXvqvwpRwEo1Pwb1fKoG/5ybt5VoDIBGa5f5zqW2i",
           "capabilities": {
@@ -152,7 +196,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.0952416Z",
+          "published": "2026-09-19T20:21:45.9096945Z",
           "feed": "default",
           "integrity": "sha384-w13kZvT3DnYkM5Rh4dxRdSSWtKbA/2pSTqn4CGmVmoQ2DBDloESk91W0TENcCQSL",
           "capabilities": {
@@ -174,9 +218,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:51.9639389Z",
+          "published": "2026-09-19T20:21:45.8020685Z",
           "feed": "default",
-          "integrity": "sha384-GGjM1N6WejDo+Cuy8QFZu601Bn31s/XVhYwRlLGAfGTjxaMl87keYoRGt+wkHZDE",
+          "integrity": "sha384-GGjM1N6WejDo\u002BCuy8QFZu601Bn31s/XVhYwRlLGAfGTjxaMl87keYoRGt\u002BwkHZDE",
           "capabilities": {
             "required": [
               "graph:write"
@@ -196,9 +240,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:51.8293133Z",
+          "published": "2026-09-19T20:21:45.6901468Z",
           "feed": "default",
-          "integrity": "sha384-baN+EswaaTRsD7xFpc3Bb5EPIBHj6kUDdK+2zkh9bCqX/4HPABilqvebPyWxE0vn",
+          "integrity": "sha384-baN\u002BEswaaTRsD7xFpc3Bb5EPIBHj6kUDdK\u002B2zkh9bCqX/4HPABilqvebPyWxE0vn",
           "capabilities": {
             "required": [
               "graph:write"
@@ -218,18 +262,18 @@
       "id": "AgilePlanner.Plugins.Jenkins",
       "backendPlugin": "Jenkins",
       "name": "Jenkins",
-      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Jenkins. Install unit, not a library \u2014 unpack plugin/ into the host's plugins directory.",
+      "summary": "CI for AgilePlanner. The largest first-party plugin: it owns the entire Pipelines feature, not just the connection to Jenkins.",
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
-          "version": "2.3.4",
+          "version": "2.4.1",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:54.0963642Z",
+          "published": "2026-09-19T20:21:48.0217803Z",
           "feed": "default",
-          "integrity": "sha384-ZN6BzsnRJjF3litBjUn+33tBGusiMAaTQd28oX7RPyXWWVTV3uHeJuALChPCh1Qf",
+          "integrity": "sha384-ABKXTa4D/K1RaFzT3V2Mpq5B5IY55xeqx9p\u002BJgB1NX5Qqh6mbSlFloD15X\u002BnxqVi",
           "capabilities": {
             "required": [
               "graph:read",
@@ -237,7 +281,53 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
+          "version": "2.4.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:47.9162610Z",
+          "feed": "default",
+          "integrity": "sha384-S/\u002BHX5rjJq0OhSrzUp4VCG6Rd4n6mNnKBkN1sSe84i4/p1/AH3D7RvLXyS6J7\u002Bce",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.4",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:47.7985835Z",
+          "feed": "default",
+          "integrity": "sha384-ZN6BzsnRJjF3litBjUn\u002B33tBGusiMAaTQd28oX7RPyXWWVTV3uHeJuALChPCh1Qf",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -250,7 +340,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.9586236Z",
+          "published": "2026-09-19T20:21:47.6711455Z",
           "feed": "default",
           "integrity": "sha384-4HQthG8idiQromG8kWzix2mpxi6CEfxfXczbSUqxThN6S1m1PPMtXns09XQm4oU9",
           "capabilities": {
@@ -260,7 +350,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -273,7 +363,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.8199270Z",
+          "published": "2026-09-19T20:21:47.5394242Z",
           "feed": "default",
           "integrity": "sha384-ED8ToOwEMv40CzALRd19CkSW1Vfa/o1U77gmhcRNxsZWI16/r0JmRQp38qs8P7K4",
           "capabilities": {
@@ -283,7 +373,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -296,9 +386,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.6773305Z",
+          "published": "2026-09-19T20:21:47.4250397Z",
           "feed": "default",
-          "integrity": "sha384-pT6Bwc2L1DDMWNzqatNiok3ZZQtx85cuTtw20cCvB+G8FmQrO1GhR5JXxE6oPMyf",
+          "integrity": "sha384-pT6Bwc2L1DDMWNzqatNiok3ZZQtx85cuTtw20cCvB\u002BG8FmQrO1GhR5JXxE6oPMyf",
           "capabilities": {
             "required": [
               "graph:read",
@@ -306,7 +396,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -319,9 +409,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.5262218Z",
+          "published": "2026-09-19T20:21:47.2971837Z",
           "feed": "default",
-          "integrity": "sha384-o+Yndd79s6iSy5W1d+oWseC57+xPOR6SJY1f0twXvM6xYSWOhhzYBaIL+MUE1Mdx",
+          "integrity": "sha384-o\u002BYndd79s6iSy5W1d\u002BoWseC57\u002BxPOR6SJY1f0twXvM6xYSWOhhzYBaIL\u002BMUE1Mdx",
           "capabilities": {
             "required": [
               "graph:read",
@@ -329,7 +419,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -342,9 +432,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.3764814Z",
+          "published": "2026-09-19T20:21:47.1931027Z",
           "feed": "default",
-          "integrity": "sha384-hl7tOZyjz8FQnw9vGy9e0OE16wRPf50d5/fhIaa7WWU3CLcdMESD+764SKaU87BN",
+          "integrity": "sha384-hl7tOZyjz8FQnw9vGy9e0OE16wRPf50d5/fhIaa7WWU3CLcdMESD\u002B764SKaU87BN",
           "capabilities": {
             "required": [
               "graph:read",
@@ -352,7 +442,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -365,9 +455,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.2511481Z",
+          "published": "2026-09-19T20:21:47.0749535Z",
           "feed": "default",
-          "integrity": "sha384-YSXGNrHQQPOotVUVFjtt+yr5z0eNR3CoKaGE1/IBUvQBgMY2e57Rnj4g18WPHYKf",
+          "integrity": "sha384-YSXGNrHQQPOotVUVFjtt\u002Byr5z0eNR3CoKaGE1/IBUvQBgMY2e57Rnj4g18WPHYKf",
           "capabilities": {
             "required": [
               "graph:read",
@@ -375,7 +465,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -388,7 +478,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:53.1223350Z",
+          "published": "2026-09-19T20:21:46.9492153Z",
           "feed": "default",
           "integrity": "sha384-fmrY6cofrPZeHgvlwzlClWwx0I3wUfeKDycAAK3E6V8AHAWMYcO6rrBVyJWFgz3F",
           "capabilities": {
@@ -398,7 +488,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -411,7 +501,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:52.9927195Z",
+          "published": "2026-09-19T20:21:46.8296774Z",
           "feed": "default",
           "integrity": "sha384-1j3pdD4LDr6iQpuFUE5v7bRng2tYXnAOvGJ/TDTozX3Tkb6sipF48iG6WHCzD33j",
           "capabilities": {
@@ -421,7 +511,7 @@
             ],
             "optional": [],
             "requiresSystemActor": false,
-            "rationale": "Reads each pipeline's CI-job status from the graph and attaches references to pipelines."
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
           },
           "hasFrontend": true,
           "frontendSdk": "^1",
@@ -431,10 +521,10 @@
       ]
     },
     {
-      "id": "AgilePlanner.Plugins.PlanningPoker",
-      "backendPlugin": "Planning poker",
-      "name": "Planning poker",
-      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.PlanningPoker. Install unit, not a library \u2014 unpack plugin/ into the host's plugins directory.",
+      "id": "AgilePlanner.Plugins.Mattermost",
+      "backendPlugin": "Mattermost",
+      "name": "Mattermost",
+      "summary": "Connects AgilePlanner to a Mattermost server so project members can be reached from the people they are already assigned to.",
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
@@ -443,9 +533,244 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.6001121Z",
+          "published": "2026-09-19T20:21:48.3903450Z",
           "feed": "default",
-          "integrity": "sha384-s0drLCGqgm71v+QMLLGOZQDFzGxNJBqCwnjnbxjiAsMihlWHNvUH4zDEoeE1ILno",
+          "integrity": "sha384-aYi1jNXHDz1OF6Bf8wJZacsMBzu5IJ\u002BfMaEdI01f5FEyXKc6N67FEHzxieIiO1w1",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.3",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.3463525Z",
+          "feed": "default",
+          "integrity": "sha384-rPFtZHDdu5JO5PWBRRKGePTR4zccBvBMODywREv2Wt6OwGP2FHP0UgF6nlucBVMT",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.2",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.3039623Z",
+          "feed": "default",
+          "integrity": "sha384-HxudyT\u002BXm7vaHvcGygfxmOfMVFiK3DgSopp/90HT/SIN7mF/4/q9iGdLWUJ89dvk",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.2605781Z",
+          "feed": "default",
+          "integrity": "sha384-yWFCB/epyI\u002BEi5z0FeDcbA9\u002BzrbxgGg4Spkywqc34Ny7cmR1YH5l18CYU2greujP",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.2142334Z",
+          "feed": "default",
+          "integrity": "sha384-70ZV2nDBXxmptXvVdm8v9AEtBd77tVt4mDAt7DLQ1th31UHswZeAgGZFcWBlTEL1",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.2.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.1693591Z",
+          "feed": "default",
+          "integrity": "sha384-7RBdXbxVh441K3iN4\u002BQym0BweTxdtEo\u002BuUftxF0\u002Bcq44M4kX4SZqVsJ4Qr\u002BBAzo\u002B",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.1.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.1245203Z",
+          "feed": "default",
+          "integrity": "sha384-KPVb703CEdFRN3xQce5VI8nqwm\u002BT1/khaArqc8xbrU8V8jQioAgHJ7\u002Bz8WfqcuBt",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.0.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.0929288Z",
+          "feed": "default",
+          "integrity": "sha384-Nw1mouroO1m1gxpRIqIPXoBkH7Dqs\u002BaBvaQD0mJUS5fDeuNDs/AhDLXVbQsofU2D",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "1.0.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:48.0614834Z",
+          "feed": "default",
+          "integrity": "sha384-wIS81177uVwyg25nqmJhROG2KsvR9CH0eBD9aVzgWer8Pp1VnLCqnrRohu1dE5OE",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": null
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        }
+      ]
+    },
+    {
+      "id": "AgilePlanner.Plugins.PlanningPoker",
+      "backendPlugin": "Planning poker",
+      "name": "Planning poker",
+      "summary": "Team estimation, without leaving the backlog.",
+      "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
+      "versions": [
+        {
+          "version": "2.4.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:49.3034120Z",
+          "feed": "default",
+          "integrity": "sha384-yYEecEdC3IYMe2rw1i8dJj41k3RTMMiNtGSQREgrikLufaRYSyQPuxupGtHPfluX",
+          "capabilities": {
+            "required": [
+              "workitems:read",
+              "workitems:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Shows the task being estimated and writes the agreed story points to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
+          "version": "2.4.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:49.2178837Z",
+          "feed": "default",
+          "integrity": "sha384-FcJ789/VyUvuThUkzOHwhyrKvpTcPjv0Ma31Zqq1B3dR5gVDO4Nw80fNfElM33xf",
+          "capabilities": {
+            "required": [
+              "workitems:read",
+              "workitems:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Shows the task being estimated and writes the agreed story points to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
+          "version": "2.3.4",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:49.1426712Z",
+          "feed": "default",
+          "integrity": "sha384-s0drLCGqgm71v\u002BQMLLGOZQDFzGxNJBqCwnjnbxjiAsMihlWHNvUH4zDEoeE1ILno",
           "capabilities": {
             "required": [
               "workitems:read",
@@ -466,7 +791,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.4718093Z",
+          "published": "2026-09-19T20:21:49.0482416Z",
           "feed": "default",
           "integrity": "sha384-n0HjEjCLqREYnQnzXR7kSCLsRZwHcZFlqD9RDKIfViSl7ZSOIb8rfo0bL2qfchwA",
           "capabilities": {
@@ -489,7 +814,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.3510688Z",
+          "published": "2026-09-19T20:21:48.9590671Z",
           "feed": "default",
           "integrity": "sha384-WfE8xbcgonAyp2Vu9By16jp1tMXJnj3aD0d4etUWmUWMOJq3K/kqEEO6S9qVRzTC",
           "capabilities": {
@@ -512,7 +837,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.2209522Z",
+          "published": "2026-09-19T20:21:48.8684088Z",
           "feed": "default",
           "integrity": "sha384-EEGiNEiw3AwyHQuOPCFBKcZXVzTo7WKubUaA/gD5ptZU1QTKO9YlGq7u7brMo5/D",
           "capabilities": {
@@ -535,9 +860,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.1231808Z",
+          "published": "2026-09-19T20:21:48.7972864Z",
           "feed": "default",
-          "integrity": "sha384-sxEO59RtoVW3/SUREwohoc+rQU2/+FrmT1sNEntipw5JWj34NwtkZCHYdRabphQ3",
+          "integrity": "sha384-sxEO59RtoVW3/SUREwohoc\u002BrQU2/\u002BFrmT1sNEntipw5JWj34NwtkZCHYdRabphQ3",
           "capabilities": {
             "required": [
               "workitems:read",
@@ -558,7 +883,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:54.9911503Z",
+          "published": "2026-09-19T20:21:48.7085064Z",
           "feed": "default",
           "integrity": "sha384-riGXb2seA3dMNBX6195ZMznQ87VJO7UuY6oz95rBMGYi4mo0Wokszb84zrwhUJrP",
           "capabilities": {
@@ -581,7 +906,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:54.8863452Z",
+          "published": "2026-09-19T20:21:48.6418972Z",
           "feed": "default",
           "integrity": "sha384-UvLjYNALt5KHsFuogiEFbcUJ7frzRVZadP5Bqw2I2Mz72se8FGWoyIzCB0xU8Mg8",
           "capabilities": {
@@ -604,7 +929,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:54.7449424Z",
+          "published": "2026-09-19T20:21:48.5537025Z",
           "feed": "default",
           "integrity": "sha384-Vskbmbd2NxrNszv/Ddob3mXaIsrMQJ/vwrqqCfvW2s5zVcxpUbsnqRfmJJgpmtxo",
           "capabilities": {
@@ -627,9 +952,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:54.6106162Z",
+          "published": "2026-09-19T20:21:48.4854116Z",
           "feed": "default",
-          "integrity": "sha384-9QEo//5W8UbS6+5Ku9VhlQeIWArHpFvUDsNzrsXFGL+jU3aQJpN2YwMUHioKZrCa",
+          "integrity": "sha384-9QEo//5W8UbS6\u002B5Ku9VhlQeIWArHpFvUDsNzrsXFGL\u002BjU3aQJpN2YwMUHioKZrCa",
           "capabilities": {
             "required": [
               "workitems:read",
@@ -650,18 +975,58 @@
       "id": "AgilePlanner.Plugins.Triage",
       "backendPlugin": "Triage",
       "name": "Triage",
-      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.Triage. Install unit, not a library \u2014 unpack plugin/ into the host's plugins directory.",
+      "summary": "Bug triage fields on work items, and an automatic triage deadline on new bugs.",
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
+        {
+          "version": "2.4.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:49.6479461Z",
+          "feed": "default",
+          "integrity": "sha384-fZwVxeP1oK6VC5mHTz/E7qqLZeNFxSTqLJts9NEfBRhProUGv0Iex/dO8qFBjbnl",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Adds fields to work items and stamps a triage deadline; reads no data."
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.4.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:49.6279097Z",
+          "feed": "default",
+          "integrity": "sha384-S9TKaBF586sfVurkwXKlPkVdodvVvmUZDUdyEE3NRda3Tp8D1EilfhTAIa4yoXpW",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Adds fields to work items and stamps a triage deadline; reads no data."
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
         {
           "version": "2.3.4",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.9478538Z",
+          "published": "2026-09-19T20:21:49.5943880Z",
           "feed": "default",
-          "integrity": "sha384-VTttOsLhkRJ+pDkowekCaQUa42zBqV/PYMsJT9yQ1/NSd/DPghTiCn/RRcWc86MP",
+          "integrity": "sha384-VTttOsLhkRJ\u002BpDkowekCaQUa42zBqV/PYMsJT9yQ1/NSd/DPghTiCn/RRcWc86MP",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -679,7 +1044,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.8975624Z",
+          "published": "2026-09-19T20:21:49.5565235Z",
           "feed": "default",
           "integrity": "sha384-7YyjaD20qEaN5mzQVBTCJnCVDwbLjKST4rALR4DRLH3ujykeSgWgNlCuW1PzrUTO",
           "capabilities": {
@@ -699,9 +1064,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.8553969Z",
+          "published": "2026-09-19T20:21:49.5182182Z",
           "feed": "default",
-          "integrity": "sha384-9edtqvP23Co+62l1FD2cHcqVLm69AaI4Ksnnn7MZ7ctILBxyXYE4OofORU8Jxgc9",
+          "integrity": "sha384-9edtqvP23Co\u002B62l1FD2cHcqVLm69AaI4Ksnnn7MZ7ctILBxyXYE4OofORU8Jxgc9",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -719,9 +1084,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.8154362Z",
+          "published": "2026-09-19T20:21:49.4815035Z",
           "feed": "default",
-          "integrity": "sha384-VW0x6PnvdqOdfKYH9Xo29KqH9lhL7+VzyR/6rSNpSLBxjseFjvswnldrwjxPQPVW",
+          "integrity": "sha384-VW0x6PnvdqOdfKYH9Xo29KqH9lhL7\u002BVzyR/6rSNpSLBxjseFjvswnldrwjxPQPVW",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -739,7 +1104,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.7702315Z",
+          "published": "2026-09-19T20:21:49.4432254Z",
           "feed": "default",
           "integrity": "sha384-z43ttYQx0Qg9PAW8hHsxMH7eapQnllFVzFYF4xsJhi5rTvfYEpjFWJpQyLiVAJVr",
           "capabilities": {
@@ -759,9 +1124,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.7297450Z",
+          "published": "2026-09-19T20:21:49.4077746Z",
           "feed": "default",
-          "integrity": "sha384-Z7wpZYXhNXpjU2BgaRK37B+UpwDWteMBd82amVbwKf4IoSlOG/iSHW1ltThz0FOX",
+          "integrity": "sha384-Z7wpZYXhNXpjU2BgaRK37B\u002BUpwDWteMBd82amVbwKf4IoSlOG/iSHW1ltThz0FOX",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -779,9 +1144,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.6874300Z",
+          "published": "2026-09-19T20:21:49.3748264Z",
           "feed": "default",
-          "integrity": "sha384-IEObtMZ8pngqWakYn7aa/vFVdMtuEJ+Rhim9sBbukW8uIn+nB8/9yGnGhnbs/0dZ",
+          "integrity": "sha384-IEObtMZ8pngqWakYn7aa/vFVdMtuEJ\u002BRhim9sBbukW8uIn\u002BnB8/9yGnGhnbs/0dZ",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -799,9 +1164,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:55.6516260Z",
+          "published": "2026-09-19T20:21:49.3466645Z",
           "feed": "default",
-          "integrity": "sha384-Wp+bC3TR0jP7Qj4fqtpcPVx4dtrQW8UO9i3K0xKP4+zU7SvisWpEqKZgMKjQ9Huc",
+          "integrity": "sha384-Wp\u002BbC3TR0jP7Qj4fqtpcPVx4dtrQW8UO9i3K0xKP4\u002BzU7SvisWpEqKZgMKjQ9Huc",
           "capabilities": {
             "required": [],
             "optional": [],
@@ -819,16 +1184,62 @@
       "id": "AgilePlanner.Plugins.WikiJs",
       "backendPlugin": "Wiki.js",
       "name": "Wiki.js",
-      "summary": "AgilePlanner plugin: AgilePlanner.Plugins.WikiJs. Install unit, not a library \u2014 unpack plugin/ into the host's plugins directory.",
+      "summary": "Connects AgilePlanner to a Wiki.js instance so documentation pages are references on work items, and readable without leaving the app.",
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
+        {
+          "version": "2.4.1",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:50.4466973Z",
+          "feed": "default",
+          "integrity": "sha384-bzpHS/1/4BcV70JTnrmOTuRKRq4zuvpko\u002B/IWkSZz6S00mn/W4GXkpPY4wzC8zID",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Checks the requirement exists, then links its wiki page back to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
+          "version": "2.4.0",
+          "sdk": "^1",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-09-19T20:21:50.3778332Z",
+          "feed": "default",
+          "integrity": "sha384-Kxhz3e\u002B8pX/SmswZJX5JN2IWBRVr5ZUId347kIet9aJDopAHCT1DBMtY67QIgVNt",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Checks the requirement exists, then links its wiki page back to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^2",
+          "ownsTables": false,
+          "deprecated": false
+        },
         {
           "version": "2.3.4",
           "sdk": "^1",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.8180701Z",
+          "published": "2026-09-19T20:21:50.3042556Z",
           "feed": "default",
           "integrity": "sha384-R/Xoo31WnmVmAg1ltHLpvnL7WkT1GcSPTxcCeHnfyGZNymupKshoQqeGmCMbUCHa",
           "capabilities": {
@@ -851,9 +1262,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.5840925Z",
+          "published": "2026-09-19T20:21:50.2514958Z",
           "feed": "default",
-          "integrity": "sha384-oYVQiKqfsMD06+jsjXNH4DFk9+u/KLByhUh2GbJNU5P+xUgFR4slnex27/EUpEYZ",
+          "integrity": "sha384-oYVQiKqfsMD06\u002BjsjXNH4DFk9\u002Bu/KLByhUh2GbJNU5P\u002BxUgFR4slnex27/EUpEYZ",
           "capabilities": {
             "required": [
               "graph:read",
@@ -874,9 +1285,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.5261667Z",
+          "published": "2026-09-19T20:21:50.1673141Z",
           "feed": "default",
-          "integrity": "sha384-OVOlwgaaCnxanC6inEs6e5fsrsUA7WPLu9mA/5muJPmtYN4F2wgekFQBO+GmBQwW",
+          "integrity": "sha384-OVOlwgaaCnxanC6inEs6e5fsrsUA7WPLu9mA/5muJPmtYN4F2wgekFQBO\u002BGmBQwW",
           "capabilities": {
             "required": [
               "graph:read",
@@ -897,9 +1308,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.4538438Z",
+          "published": "2026-09-19T20:21:50.0875018Z",
           "feed": "default",
-          "integrity": "sha384-M82WaIw0obe6XXoavDVMHjV1n4pFEbmPMTxK2HDgceBKSVXSsliUUfy+Ud7crncm",
+          "integrity": "sha384-M82WaIw0obe6XXoavDVMHjV1n4pFEbmPMTxK2HDgceBKSVXSsliUUfy\u002BUd7crncm",
           "capabilities": {
             "required": [
               "graph:read",
@@ -920,9 +1331,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.3919257Z",
+          "published": "2026-09-19T20:21:50.0165516Z",
           "feed": "default",
-          "integrity": "sha384-13TGVCXeSIabsaRbuCR40DlN6wlBOoChhrsZqYj+R7gRdCkarRmGU8+dg+1Nvf6r",
+          "integrity": "sha384-13TGVCXeSIabsaRbuCR40DlN6wlBOoChhrsZqYj\u002BR7gRdCkarRmGU8\u002Bdg\u002B1Nvf6r",
           "capabilities": {
             "required": [
               "graph:read",
@@ -943,7 +1354,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.3116961Z",
+          "published": "2026-09-19T20:21:49.9389568Z",
           "feed": "default",
           "integrity": "sha384-gdRHoHN2suG0VE/ZWWEBmECYs2GuILTVt9fqR95cNpDOx0iQtf9I2q9phkef3Y9h",
           "capabilities": {
@@ -966,7 +1377,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.2413193Z",
+          "published": "2026-09-19T20:21:49.8576628Z",
           "feed": "default",
           "integrity": "sha384-kSyn93F7YOnP/8bW2yqcRjZf1TpbT38K61AcqN4TYwE4IsPj3QNmsMAEs3NTVMxV",
           "capabilities": {
@@ -989,9 +1400,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.1514580Z",
+          "published": "2026-09-19T20:21:49.7816251Z",
           "feed": "default",
-          "integrity": "sha384-AJPlWsi4kHHI7qkbtrltH5NLWBk85oVl5oITQdRmA4uL74kSm+pV02LWjtmDhe+R",
+          "integrity": "sha384-AJPlWsi4kHHI7qkbtrltH5NLWBk85oVl5oITQdRmA4uL74kSm\u002BpV02LWjtmDhe\u002BR",
           "capabilities": {
             "required": [
               "graph:read",
@@ -1012,9 +1423,9 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-08-16T20:10:56.0557269Z",
+          "published": "2026-09-19T20:21:49.7262164Z",
           "feed": "default",
-          "integrity": "sha384-p67own2YJrywXZGir2DPDhb+iJYxK+JGcqw7to0aLNQhAe1hOw/l9gwjQUJ1FXxe",
+          "integrity": "sha384-p67own2YJrywXZGir2DPDhb\u002BiJYxK\u002BJGcqw7to0aLNQhAe1hOw/l9gwjQUJ1FXxe",
           "capabilities": {
             "required": [
               "graph:read",

@@ -11,16 +11,22 @@ public interface IPokerSessionRepository
 {
     Task<PokerSession?> GetByIdAsync(long id);
 
-    /// <summary>The caller's own room in a project, if they have one (one room per user).</summary>
+    /// <summary>
+    /// The caller's own room in a project, if they have one (one room per user).
+    /// </summary>
     Task<PokerSession?> GetByProjectAndFacilitatorAsync(long projectId, Guid facilitatorUserId);
 
-    /// <summary>All rooms of a project, newest first.</summary>
+    /// <summary>
+    /// All rooms of a project, newest first.
+    /// </summary>
     Task<IReadOnlyList<PokerSession>> GetByProjectAsync(long projectId);
 
     Task<PokerSession> AddAsync(PokerSession session);
     Task<PokerSession> UpdateAsync(PokerSession session);
 
-    /// <summary>Hard-removes the room (its votes are cleared separately first).</summary>
+    /// <summary>
+    /// Hard-removes the room (its votes are cleared separately first).
+    /// </summary>
     Task DeleteAsync(PokerSession session);
 }
 
@@ -78,11 +84,15 @@ public class PokerVoteRepository(PokerDbContext context) : IPokerVoteRepository
     private readonly PokerDbContext _context = context;
     private readonly DbSet<PokerVote> _dbSet = context.PokerVotes;
 
-    /// <summary>Ordered by vote time, so the voter list is stable across polls.</summary>
+    /// <summary>
+    /// Ordered by vote time, so the voter list is stable across polls.
+    /// </summary>
     public async Task<IReadOnlyList<PokerVote>> GetForSessionAsync(long sessionId)
         => await _dbSet.Where(v => v.PokerSessionId == sessionId).OrderBy(v => v.UpdatedAt).ToListAsync();
 
-    /// <summary>One vote per user per session - re-voting overwrites in place.</summary>
+    /// <summary>
+    /// One vote per user per session - re-voting overwrites in place.
+    /// </summary>
     public async Task UpsertAsync(long sessionId, Guid userId, string value)
     {
         var existing = await _dbSet.FirstOrDefaultAsync(v => v.PokerSessionId == sessionId && v.UserId == userId);

@@ -91,11 +91,13 @@ public class PipelinesController(
         return updated is null ? NotFound() : Ok(updated);
     }
 
-    /// <summary>Runs the pipeline on its OWN CI job: the runner provisions the pipeline's
+    /// <summary>
+    /// Runs the pipeline on its OWN CI job: the runner provisions the pipeline's
     /// dedicated job (creating it if needed), syncs the definition onto it, and triggers it,
     /// so every pipeline keeps an independent run history in the CI service. The job is then
     /// auto-attached as this pipeline's reference and remembered, so its status and "Open in CI"
-    /// resolve per-pipeline. 200 with a result payload; 400 when no CI runner is available.</summary>
+    /// resolve per-pipeline. 200 with a result payload; 400 when no CI runner is available.
+    /// </summary>
     [HttpPost("{id:long}/run")]
     public async Task<IActionResult> Run(
         long id,

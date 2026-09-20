@@ -7,14 +7,15 @@ import {
   useGetResourceProvidersQuery,
 } from "@agileplanner/plugin-sdk";
 import { useRunPipelineMutation } from "./endpoints";
-import type { FrontendPluginFactory, PipelineSlotContext } from "@agileplanner/plugin-sdk";
-import type { PipelineRunResultDto } from "@agileplanner/plugin-sdk";
+import type { FrontendPluginFactory } from "@agileplanner/plugin-sdk";
+import type { PipelineRunResultDto } from "./pipelineTypes";
+import { PIPELINE_ACTION, type PipelineActionContext } from "./slots";
 
 /**
  * "Run" on a pipeline: triggers the Jenkins job linked in the pipeline's references. Enabled
  * once a jenkins job reference exists; hidden when the Jenkins plugin is off for the project.
  */
-function RunPipelineAction({ pipeline, canEdit }: PipelineSlotContext) {
+function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
   const { data: providers = [] } = useGetResourceProvidersQuery(pipeline.projectId);
   const { data: references = [] } = useGetEntityResourcesQuery({ subject: "pipelines", id: pipeline.id });
   const [runPipeline, { isLoading: running }] = useRunPipelineMutation();
@@ -99,7 +100,9 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineSlotContext) {
 const jenkinsPlugin: FrontendPluginFactory = () => ({
   key: "jenkins",
   chipColor: "warning",
-  PipelineAction: RunPipelineAction,
+  // Contributed to this plugin's OWN slot, exactly as another plugin would. The editor renders
+  // whatever it finds there, so its own Run button is not a special case.
+  slots: [{ slot: PIPELINE_ACTION, Component: RunPipelineAction, order: 10 }],
   navItems: [
     {
       label: "Pipelines",

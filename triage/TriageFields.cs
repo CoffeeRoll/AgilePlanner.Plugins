@@ -17,7 +17,9 @@ namespace AgilePlanner.Plugins.Triage;
 /// </remarks>
 public sealed class TriageFields : ICardFieldContributor
 {
-    /// <summary>Namespaces this plugin's values inside the card's plugin state.</summary>
+    /// <summary>
+    /// Namespaces this plugin's values inside the card's plugin state.
+    /// </summary>
     public string Key => "triage";
 
     public string DisplayName => "Triage";

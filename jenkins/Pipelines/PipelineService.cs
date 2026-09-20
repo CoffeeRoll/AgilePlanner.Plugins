@@ -19,17 +19,23 @@ public interface IPipelineService
     Task<PipelineDto> AddAsync(CreatePipelineDto dto, string createdBy);
     Task<PipelineDto?> UpdateAsync(long id, UpdatePipelineDto dto);
 
-    /// <summary>Records the browser URL of the pipeline's OWN provisioned CI job (set once,
-    /// on its first run) so its status and "Open in CI" resolve per-pipeline.</summary>
+    /// <summary>
+    /// Records the browser URL of the pipeline's OWN provisioned CI job (set once,
+    /// on its first run) so its status and "Open in CI" resolve per-pipeline.
+    /// </summary>
     Task SetJobUrlAsync(long id, string jobUrl);
 
     Task<bool> DeleteAsync(long id);
 
-    /// <summary>The pipeline's references (both edge directions) from the shared graph.</summary>
+    /// <summary>
+    /// The pipeline's references (both edge directions) from the shared graph.
+    /// </summary>
     Task<IReadOnlyList<ResourceLinkDto>> GetReferencesAsync(long id, ClaimsPrincipal user, CancellationToken ct);
 
-    /// <summary>Resolves the input and links it to the pipeline's graph node; null when nothing
-    /// could resolve it (or the pipeline doesn't exist). Idempotent.</summary>
+    /// <summary>
+    /// Resolves the input and links it to the pipeline's graph node; null when nothing
+    /// could resolve it (or the pipeline doesn't exist). Idempotent.
+    /// </summary>
     Task<ResourceLinkDto?> AttachReferenceAsync(
         long id, AttachResourceDto dto, ClaimsPrincipal user, CancellationToken ct);
 }
@@ -40,14 +46,18 @@ public interface IPipelineService
 /// <see cref="IPluginData{TPlugin}"/> (subject uri "agileplanner://pipeline/{id}"), which is also
 /// how the browse list reads each pipeline's own CI-job status.
 /// </summary>
-/// <remarks>Graph-touching methods take the caller's principal: access is checked per call against
-/// the acting user, so there is no ambient caller to get it wrong.</remarks>
+/// <remarks>
+/// Graph-touching methods take the caller's principal: access is checked per call against
+/// the acting user, so there is no ambient caller to get it wrong.
+/// </remarks>
 public class PipelineService(
     IPipelineRepository _pipelines,
     IPluginData<JenkinsPlugin> _data,
     ILogger<PipelineService> _logger) : IPipelineService
 {
-    /// <summary>Starter declarative Jenkinsfile for new pipelines.</summary>
+    /// <summary>
+    /// Starter declarative Jenkinsfile for new pipelines.
+    /// </summary>
     public const string DefaultDefinition =
         """
         pipeline {
@@ -73,9 +83,11 @@ public class PipelineService(
         }
         """;
 
-    /// <summary>How long a pipeline job's cached CI status is trusted before a browse read
+    /// <summary>
+    /// How long a pipeline job's cached CI status is trusted before a browse read
     /// re-resolves it against the CI service. In-progress ("building") jobs ignore the TTL and
-    /// always re-resolve so a finishing build flips to its result without a manual refresh.</summary>
+    /// always re-resolve so a finishing build flips to its result without a manual refresh.
+    /// </summary>
     private static readonly TimeSpan StatusTtl = TimeSpan.FromSeconds(10);
 
     private static string SubjectUri(long pipelineId) => $"agileplanner://pipeline/{pipelineId}";
@@ -124,10 +136,12 @@ public class PipelineService(
         }).ToList();
     }
 
-    /// <summary>Batched job-ref lookup plus the freshness pass: refs that are in-progress or older
+    /// <summary>
+    /// Batched job-ref lookup plus the freshness pass: refs that are in-progress or older
     /// than <see cref="StatusTtl"/> are re-resolved through their provider so the list (and the
     /// client's poll while a build runs) reflect the latest build. Resilient - a CI hiccup on one
-    /// job leaves its last-known status rather than failing the whole list.</summary>
+    /// job leaves its last-known status rather than failing the whole list.
+    /// </summary>
     /// <remarks>
     /// Status is DECORATION; the list of pipelines is the function. So a denied <c>graph:read</c> -
     /// the plugin's capabilities not approved yet, or withheld for this project - degrades to "no

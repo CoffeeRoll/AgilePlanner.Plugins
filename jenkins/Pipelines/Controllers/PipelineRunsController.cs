@@ -28,7 +28,9 @@ public sealed class PipelineRunsController(
     IProjectAccess _access,
     WorkflowApiClient _ci) : ControllerBase
 {
-    /// <summary>Recent runs, newest first, without stage detail.</summary>
+    /// <summary>
+    /// Recent runs, newest first, without stage detail.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> List(long id, CancellationToken ct)
     {
@@ -59,7 +61,9 @@ public sealed class PipelineRunsController(
         });
     }
 
-    /// <summary>One run, with its stages. This is what the stage strip renders.</summary>
+    /// <summary>
+    /// One run, with its stages. This is what the stage strip renders.
+    /// </summary>
     [HttpGet("{number:int}")]
     public async Task<IActionResult> Get(long id, int number, CancellationToken ct)
     {
@@ -91,7 +95,9 @@ public sealed class PipelineRunsController(
         });
     }
 
-    /// <summary>One stage's log, as plain text.</summary>
+    /// <summary>
+    /// One stage's log, as plain text.
+    /// </summary>
     [HttpGet("{number:int}/stages/{stageId}/log")]
     public async Task<IActionResult> StageLog(long id, int number, string stageId, CancellationToken ct)
     {
@@ -116,8 +122,10 @@ public sealed class PipelineRunsController(
         return Ok(new { text = fetch.Body, unavailable = (string?)null });
     }
 
-    /// <summary>The pipeline's job URL, once the caller is known to be allowed to see it.
-    /// Null result means refuse; a null jobUrl inside the result means "not linked".</summary>
+    /// <summary>
+    /// The pipeline's job URL, once the caller is known to be allowed to see it.
+    /// Null result means refuse; a null jobUrl inside the result means "not linked".
+    /// </summary>
     private async Task<(string? JobUrl, long ProjectId)?> Resolve(long id)
     {
         var pipeline = await _pipelines.GetDtoAsync(id);
@@ -131,12 +139,16 @@ public sealed class PipelineRunsController(
             : null;
     }
 
-    /// <summary>404 for a pipeline that does not exist, 403 when it does and the caller cannot see
-    /// it. Kept apart so a refusal does not disclose which pipelines exist.</summary>
+    /// <summary>
+    /// 404 for a pipeline that does not exist, 403 when it does and the caller cannot see
+    /// it. Kept apart so a refusal does not disclose which pipelines exist.
+    /// </summary>
     private async Task<IActionResult> Denied(long id) =>
         await _pipelines.GetDtoAsync(id) is null ? NotFound() : Forbid();
 
-    /// <summary>The caller's own bearer token, forwarded so Jenkins answers as them.</summary>
+    /// <summary>
+    /// The caller's own bearer token, forwarded so Jenkins answers as them.
+    /// </summary>
     private string? CallerToken
     {
         get

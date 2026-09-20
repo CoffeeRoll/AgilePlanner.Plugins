@@ -13,13 +13,17 @@ namespace AgilePlanner.Plugins.PlanningPoker;
 /// through <see cref="IPluginData{TPlugin}"/> - authorized per call against the acting user - plus
 /// <see cref="IUserDirectory"/> for names and avatars on votes.
 /// </summary>
-/// <remarks>The plugin <b>Name</b> is the per-project enable/disable key: turning "Planning poker"
+/// <remarks>
+/// The plugin <b>Name</b> is the per-project enable/disable key: turning "Planning poker"
 /// off for a project (Project settings -> Plugins) hides its nav item and refuses its endpoints.
-/// It replaced the old core <c>Project.EnablePoker</c> column.</remarks>
+/// It replaced the old core <c>Project.EnablePoker</c> column.
+/// </remarks>
 public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPluginCapabilityDeclaration
 {
-    /// <summary>Also the per-project gate key - see the frontend plugin's nav item, which hides
-    /// itself when this name appears in the project's disabled-plugins list.</summary>
+    /// <summary>
+    /// Also the per-project gate key - see the frontend plugin's nav item, which hides
+    /// itself when this name appears in the project's disabled-plugins list.
+    /// </summary>
     public const string PluginName = "Planning poker";
 
     public string Name => PluginName;
@@ -50,6 +54,8 @@ public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPlugi
         context.Services.AddScoped<IPlanningPokerService, PlanningPokerService>();
     }
 
-    /// <summary>Unused: the loader calls the context overload for plugins that implement it.</summary>
+    /// <summary>
+    /// Unused: the loader calls the context overload for plugins that implement it.
+    /// </summary>
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) { }
 }

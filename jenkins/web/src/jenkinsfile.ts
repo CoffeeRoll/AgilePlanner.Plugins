@@ -6,10 +6,21 @@
  * code-only editing rather than corrupting the file.
  */
 
-import type { PipelineStep } from "@agileplanner/plugin-sdk";
-
-/** Re-exported so this plugin's own files have one place to import pipeline shapes from. */
-export type { PipelineStep };
+/**
+ * One step in a pipeline stage.
+ *
+ * Defined here rather than imported from the SDK, which is where it used to live. Core's plugin
+ * contract had no business knowing the Jenkinsfile grammar; it only carried this type because the
+ * step-picker slot was declared in core (Specs/CodeQualityReview.md B2). The slot is now this
+ * plugin's, so its payload is too.
+ *
+ * `slots.ts` publishes the part of this shape contributors may rely on: `{ type, text }`.
+ */
+export interface PipelineStep {
+  type: "sh" | "echo" | "checkout" | "custom";
+  /** Shell command, echo message, or the raw line for custom steps ("" for checkout). */
+  text: string;
+}
 
 export type StepType = PipelineStep["type"];
 

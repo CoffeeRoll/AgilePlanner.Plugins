@@ -45,9 +45,11 @@ public class JenkinsResourceProvider(
 
     private ProviderEndpointOptions Config => _resolved ?? _options.Value;
 
-    /// <summary>Reads this plugin's settings for the request. The schema declares a
+    /// <summary>
+    /// Reads this plugin's settings for the request. The schema declares a
     /// ConfigurationKey per field, so an install that never opens the settings page is
-    /// unaffected.</summary>
+    /// unaffected.
+    /// </summary>
     public async Task PrepareAsync(CancellationToken ct)
     {
         if (_resolved is not null)
@@ -89,7 +91,9 @@ public class JenkinsResourceProvider(
             : null;
     }
 
-    /// <summary>Searches top-level Jenkins jobs by name.</summary>
+    /// <summary>
+    /// Searches top-level Jenkins jobs by name.
+    /// </summary>
     public async Task<IReadOnlyList<ResourceSearchHit>> SearchAsync(string query, long projectId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(Config.BaseUrl))
@@ -126,8 +130,10 @@ public class JenkinsResourceProvider(
 
     // ---- internals ----
 
-    /// <summary>"jobPath" is the slash-joined job name chain ("folder/app-build");
-    /// "build" is a build number when the URL points at one.</summary>
+    /// <summary>
+    /// "jobPath" is the slash-joined job name chain ("folder/app-build");
+    /// "build" is a build number when the URL points at one.
+    /// </summary>
     private sealed record Parsed(string JobPath, string? Build, string Url);
 
     private bool TryParse(string input, out Parsed parsed)
@@ -237,7 +243,9 @@ public class JenkinsResourceProvider(
         }
     }
 
-    /// <summary>Jenkins encodes job health as ball colors; map to readable statuses.</summary>
+    /// <summary>
+    /// Jenkins encodes job health as ball colors; map to readable statuses.
+    /// </summary>
     private static string? StatusFromColor(string? color)
     {
         if (color is null)

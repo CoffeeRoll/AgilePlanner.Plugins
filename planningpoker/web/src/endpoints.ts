@@ -1,5 +1,5 @@
 import { api } from "@agileplanner/plugin-sdk";
-import type { PokerSessionDto, PokerSessionSummaryDto } from "@agileplanner/plugin-sdk";
+import type { PokerSessionDto, PokerSessionSummaryDto } from "./pokerTypes";
 
 /**
  * Planning-poker endpoints, owned by this plugin and injected into the host's slice. See the
@@ -9,7 +9,11 @@ import type { PokerSessionDto, PokerSessionSummaryDto } from "@agileplanner/plug
  * of product that a project can switch off - so this is the closest thing here to what a
  * third-party plugin will look like: its own pages, its own routes, its own endpoints.
  */
-const pokerApi = api.injectEndpoints({
+// This plugin's own cache tag, registered on the host's slice rather than declared in core's
+// tagTypes (Specs/CodeQualityReview.md B2).
+const pokerApi = api
+  .enhanceEndpoints({ addTagTypes: ["Poker"] })
+  .injectEndpoints({
   endpoints: (build) => ({
     getPokerSessions: build.query<PokerSessionSummaryDto[], number>({
       query: (projectId) => `poker/sessions?projectId=${projectId}`,

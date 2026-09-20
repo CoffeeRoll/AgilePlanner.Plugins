@@ -5,19 +5,25 @@ using System;
 
 namespace AgilePlanner.Plugins.Gitea;
 
-/// <summary>Configuration for the Gitea provider (section "ResourceProviders:Gitea").</summary>
+/// <summary>
+/// Configuration for the Gitea provider (section "ResourceProviders:Gitea").
+/// </summary>
 public sealed class GiteaOptions : ProviderEndpointOptions
 {
     public const string SectionName = "ResourceProviders:Gitea";
 
-    /// <summary>Base URL CI agents use to clone (e.g. the container-network address
+    /// <summary>
+    /// Base URL CI agents use to clone (e.g. the container-network address
     /// "http://gitea.dev.internal:3000"). Gitea advertises clone URLs on its browser-facing
     /// ROOT_URL, which a CI container can't reach - when set, advertised clone URLs are
-    /// rebased onto this. Null keeps them as advertised.</summary>
+    /// rebased onto this. Null keeps them as advertised.
+    /// </summary>
     public string? CloneUrlBase { get; set; }
 }
 
-/// <summary>Plugin entry point: registers the Gitea resource provider.</summary>
+/// <summary>
+/// Plugin entry point: registers the Gitea resource provider.
+/// </summary>
 public sealed class GiteaPlugin
     : IAgilePlannerPluginWithContext, IPluginCapabilityDeclaration, IPluginSettingsDeclaration
 {
@@ -86,6 +92,8 @@ public sealed class GiteaPlugin
         context.Services.AddPluginSettings<GiteaPlugin>(context.Identity);
     }
 
-    /// <summary>Unused: the loader calls the context overload for plugins that implement it.</summary>
+    /// <summary>
+    /// Unused: the loader calls the context overload for plugins that implement it.
+    /// </summary>
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) { }
 }

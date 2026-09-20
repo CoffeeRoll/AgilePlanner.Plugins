@@ -21,7 +21,21 @@ import { useCreateBranchMutation, useGetRepoBranchesQuery, useGetReposQuery } fr
 import {
   cardRef,
 } from "@agileplanner/plugin-sdk";
-import type { CardSlotContext, FrontendPluginFactory, PipelineStepPickerContext } from "@agileplanner/plugin-sdk";
+import type { CardSlotContext, FrontendPluginFactory } from "@agileplanner/plugin-sdk";
+
+/**
+ * The Jenkins plugin's step-picker slot, named and shaped here rather than imported.
+ *
+ * Contributing to another plugin's extension point must not mean depending on its package, so the
+ * agreement is the slot NAME plus the shape of the context. Both are published in that plugin's
+ * `slots.ts`; this is the contributor's half of it.
+ */
+const JENKINS_PIPELINE_STEP_PICKER = "jenkins:pipeline-step-picker";
+
+interface PipelineStepPickerContext {
+  projectId: number;
+  onInsert: (steps: { type: string; text: string }[]) => void;
+}
 import type { RepositoryDto } from "@agileplanner/plugin-sdk";
 
 /** Jira-style default branch name: "AGP-42-fix-login-flow". */
@@ -306,7 +320,7 @@ const giteaPlugin: FrontendPluginFactory = () => ({
   key: "gitea",
   chipColor: "success",
   CardAction: CreateBranchAction,
-  PipelineStepPicker: CloneStepPicker,
+  slots: [{ slot: JENKINS_PIPELINE_STEP_PICKER, Component: CloneStepPicker }],
 });
 
 export default giteaPlugin;

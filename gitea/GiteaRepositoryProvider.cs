@@ -99,7 +99,7 @@ public class GiteaRepositoryProvider(
                 return BranchCreationResult.Fail((int)response.StatusCode switch
                 {
                     401 or 403 =>
-                        "Gitea rejected the request: branch creation needs credentials — configure ResourceProviders__Gitea__Token or __Username/__Password.",
+                        "Gitea rejected the request: branch creation needs credentials - configure ResourceProviders__Gitea__Token or __Username/__Password.",
                     404 => $"Gitea couldn't find {repoFullName} (or the configured credentials can't see it).",
                     409 => $"A branch named \"{newBranch}\" already exists in {repoFullName}.",
                     var code => $"Gitea answered {code}.",
@@ -122,8 +122,10 @@ public class GiteaRepositoryProvider(
         }
     }
 
-    /// <summary>Token wins; else basic auth from Username/Password (the companion stack wires
-    /// the Gitea admin's) - Gitea's API accepts either, and writes always need one.</summary>
+    /// <summary>
+    /// Token wins; else basic auth from Username/Password (the companion stack wires
+    /// the Gitea admin's) - Gitea's API accepts either, and writes always need one.
+    /// </summary>
     private void Authorize(HttpRequestMessage request)
     {
         if (!string.IsNullOrWhiteSpace(Config.Token))
@@ -137,9 +139,11 @@ public class GiteaRepositoryProvider(
         }
     }
 
-    /// <summary>Gitea advertises clone URLs on its browser-facing ROOT_URL (localhost from a
+    /// <summary>
+    /// Gitea advertises clone URLs on its browser-facing ROOT_URL (localhost from a
     /// CI container's perspective); rebase them onto the CI-reachable address when one is
-    /// configured, keeping the repository path.</summary>
+    /// configured, keeping the repository path.
+    /// </summary>
     private string? RewriteCloneUrl(string? cloneUrl)
     {
         if (cloneUrl is null ||

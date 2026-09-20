@@ -93,8 +93,10 @@ public class GiteaResourceProvider(
             : null;
     }
 
-    /// <summary>Searches Gitea repositories and issues/PRs. Every hit's html_url round-trips
-    /// through the same URL parser used for pasted links, so attach always resolves.</summary>
+    /// <summary>
+    /// Searches Gitea repositories and issues/PRs. Every hit's html_url round-trips
+    /// through the same URL parser used for pasted links, so attach always resolves.
+    /// </summary>
     public async Task<IReadOnlyList<ResourceSearchHit>> SearchAsync(string query, long projectId, CancellationToken ct)
     {
         await PrepareAsync(ct);
@@ -138,8 +140,10 @@ public class GiteaResourceProvider(
         return hits;
     }
 
-    /// <summary>GET a Gitea API endpoint returning an array (or an object with an array under
-    /// <paramref name="root"/>); empty on any failure.</summary>
+    /// <summary>
+    /// GET a Gitea API endpoint returning an array (or an object with an array under
+    /// <paramref name="root"/>); empty on any failure.
+    /// </summary>
     private async Task<JsonArray> GetJsonArrayAsync(string apiPath, string? root, CancellationToken ct)
     {
         try
@@ -169,8 +173,10 @@ public class GiteaResourceProvider(
 
     private sealed record Parsed(string Owner, string Repo, string Kind, string Item, string Url);
 
-    /// <summary>Recognizes {base}/{owner}/{repo}[/pulls|/issues/{n} | /commit/{sha}] URLs
-    /// against the configured Gitea host(s).</summary>
+    /// <summary>
+    /// Recognizes {base}/{owner}/{repo}[/pulls|/issues/{n} | /commit/{sha}] URLs
+    /// against the configured Gitea host(s).
+    /// </summary>
     private bool TryParse(string input, out Parsed parsed)
     {
         parsed = default!;
@@ -232,7 +238,9 @@ public class GiteaResourceProvider(
         return false;
     }
 
-    /// <summary>Fetches live metadata from Gitea's REST API; null when unreachable/unknown.</summary>
+    /// <summary>
+    /// Fetches live metadata from Gitea's REST API; null when unreachable/unknown.
+    /// </summary>
     private async Task<ResourceDescriptor?> TryEnrichAsync(Parsed parsed, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(Config.BaseUrl))

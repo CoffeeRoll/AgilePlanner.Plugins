@@ -17,8 +17,10 @@ namespace AgilePlanner.Plugins.PlanningPoker.Migrations
     /// </summary>
     public partial class InitialPoker : Migration
     {
-        /// <summary>Must equal <c>PluginSchema.For(typeof(PokerDbContext))</c> - kept as a literal
-        /// so this applied migration stays immutable.</summary>
+        /// <summary>
+        /// Must equal <c>PluginSchema.For(typeof(PokerDbContext))</c> - kept as a literal
+        /// so this applied migration stays immutable.
+        /// </summary>
         private const string Schema = "agileplanner_plugins_planningpoker_19e43239";
 
         /// <inheritdoc />

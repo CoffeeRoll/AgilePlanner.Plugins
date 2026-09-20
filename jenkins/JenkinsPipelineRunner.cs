@@ -32,8 +32,10 @@ public class JenkinsPipelineRunner(
     IHttpClientFactory _httpFactory,
     ILogger<JenkinsPipelineRunner> _logger) : IPipelineRunner
 {
-    /// <summary>Cookie-less client (see JenkinsPlugin): Jenkins session cookies are carried
-    /// per attempt explicitly, never shared across requests or users.</summary>
+    /// <summary>
+    /// Cookie-less client (see JenkinsPlugin): Jenkins session cookies are carried
+    /// per attempt explicitly, never shared across requests or users.
+    /// </summary>
     public const string HttpClientName = "jenkins-runner";
 
     public string Key => JenkinsResourceProvider.ProviderKey;
@@ -43,9 +45,11 @@ public class JenkinsPipelineRunner(
 
     public bool CanRun(string jobUrl) => TryCanonicalJobUrl(jobUrl, out _);
 
-    /// <summary>Rebuilds the clean job URL ({origin}/job/a/job/b) from whatever was pasted -
+    /// <summary>
+    /// Rebuilds the clean job URL ({origin}/job/a/job/b) from whatever was pasted -
     /// refs often carry suffixes like "/lastBuild" or a build number, and hitting those makes
-    /// Jenkins redirect, which HttpClient would follow WITHOUT the Authorization header.</summary>
+    /// Jenkins redirect, which HttpClient would follow WITHOUT the Authorization header.
+    /// </summary>
     private bool TryCanonicalJobUrl(string url, out string canonical)
     {
         canonical = "";
@@ -74,10 +78,14 @@ public class JenkinsPipelineRunner(
         return true;
     }
 
-    /// <summary>One way of authenticating the trigger; tried in order until one is accepted.</summary>
+    /// <summary>
+    /// One way of authenticating the trigger; tried in order until one is accepted.
+    /// </summary>
     private sealed record AuthAttempt(string Label, bool AsUser, Action<HttpRequestMessage> Apply);
 
-    /// <summary>A CSRF crumb plus the session cookies it is bound to.</summary>
+    /// <summary>
+    /// A CSRF crumb plus the session cookies it is bound to.
+    /// </summary>
     private sealed record Crumb(string Field, string Value, IReadOnlyList<string> Cookies);
 
     private enum SyncOutcome
@@ -91,8 +99,10 @@ public class JenkinsPipelineRunner(
 
     private sealed record SyncResult(SyncOutcome Outcome, HttpStatusCode? Status = null);
 
-    /// <summary>Statuses that mean "this identity was not accepted" - including redirects,
-    /// which the SSO gateway issues (towards the login page) instead of a bare 401.</summary>
+    /// <summary>
+    /// Statuses that mean "this identity was not accepted" - including redirects,
+    /// which the SSO gateway issues (towards the login page) instead of a bare 401.
+    /// </summary>
     private static bool IsAuthProblem(HttpStatusCode? status) =>
         status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound ||
         (status is { } code && (int)code is >= 300 and < 400);
@@ -136,7 +146,7 @@ public class JenkinsPipelineRunner(
                         return new PipelineRunResult
                         {
                             Started = false,
-                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) — the build was not started so stale stages don't run.",
+                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) - the build was not started so stale stages don't run.",
                         };
                     }
                     synced = sync.Outcome is SyncOutcome.Synced or SyncOutcome.AlreadyCurrent;
@@ -181,7 +191,7 @@ public class JenkinsPipelineRunner(
                 {
                     HttpStatusCode.NotFound => "Jenkins couldn't find that job (or this identity may not see it).",
                     _ when IsAuthProblem(last) =>
-                        "Jenkins rejected every identity — set up Jenkins to accept the SSO bearer token, or configure ResourceProviders__Jenkins__Username and __Token (an API token).",
+                        "Jenkins rejected every identity - set up Jenkins to accept the SSO bearer token, or configure ResourceProviders__Jenkins__Username and __Token (an API token).",
                     _ => $"Jenkins answered {(int?)last}.",
                 },
             };
@@ -246,7 +256,7 @@ public class JenkinsPipelineRunner(
                         return new PipelineRunResult
                         {
                             Started = false,
-                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) — the build was not started so stale stages don't run.",
+                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) - the build was not started so stale stages don't run.",
                         };
                     }
                 }
@@ -275,7 +285,7 @@ public class JenkinsPipelineRunner(
             {
                 Started = false,
                 Message = IsAuthProblem(last)
-                    ? "Jenkins rejected every identity — the account needs permission to create and build jobs, or configure ResourceProviders__Jenkins__Username and __Token (an API token)."
+                    ? "Jenkins rejected every identity - the account needs permission to create and build jobs, or configure ResourceProviders__Jenkins__Username and __Token (an API token)."
                     : $"Jenkins answered {(int?)last}.",
             };
         }
@@ -290,9 +300,11 @@ public class JenkinsPipelineRunner(
 
     private sealed record ProvisionResult(ProvisionOutcome Outcome, HttpStatusCode? Status = null);
 
-    /// <summary>Ensures a Jenkins item (folder or job) exists at <paramref name="itemUrl"/>,
+    /// <summary>
+    /// Ensures a Jenkins item (folder or job) exists at <paramref name="itemUrl"/>,
     /// creating it under <paramref name="parentUrl"/> via createItem when missing. Idempotent -
-    /// a concurrent run that created it first is treated as success.</summary>
+    /// a concurrent run that created it first is treated as success.
+    /// </summary>
     private async Task<ProvisionResult> EnsureItemAsync(
         HttpClient client, string parentUrl, string name, string itemUrl, string configXml,
         AuthAttempt attempt, Crumb? crumb, CancellationToken ct)
@@ -344,13 +356,15 @@ public class JenkinsPipelineRunner(
         return new ProvisionResult(ProvisionOutcome.Failed, postResponse.StatusCode);
     }
 
-    /// <summary>config.xml for the per-project CloudBees folder that holds pipeline jobs.
+    /// <summary>
+    /// config.xml for the per-project CloudBees folder that holds pipeline jobs.
     /// The AllView's <c>owner</c> reference must climb FOUR levels to the Folder element
     /// (owner -> AllView -> views -> folderViews -> Folder). A shorter path leaves the view's owner
     /// null and Jenkins throws (<c>View.getOwner()</c> NPE) when rendering the folder, so the
     /// folder page shows "An error occurred when retrieving jobs for this view." Empty
     /// <c>&lt;views/&gt;</c> does NOT get auto-populated on load, hence the explicit AllView.
-    /// Verified against a live Jenkins.</summary>
+    /// Verified against a live Jenkins.
+    /// </summary>
     private const string FolderConfigXml =
         "<com.cloudbees.hudson.plugins.folder.Folder>" +
         "<description>AgilePlanner-managed pipelines.</description>" +
@@ -365,8 +379,10 @@ public class JenkinsPipelineRunner(
         "<tabBar class=\"hudson.views.DefaultViewsTabBar\"/>" +
         "</folderViews><healthMetrics/></com.cloudbees.hudson.plugins.folder.Folder>";
 
-    /// <summary>config.xml for a pipeline job whose inline script is the AgilePlanner definition.
-    /// Shaped so <see cref="EnsureDefinitionAsync"/> recognises it (flow-definition + CpsFlowDefinition).</summary>
+    /// <summary>
+    /// config.xml for a pipeline job whose inline script is the AgilePlanner definition.
+    /// Shaped so <see cref="EnsureDefinitionAsync"/> recognises it (flow-definition + CpsFlowDefinition).
+    /// </summary>
     private static string BuildJobConfigXml(string definition)
     {
         var flow = new XElement("flow-definition",
@@ -384,8 +400,10 @@ public class JenkinsPipelineRunner(
         return flow.ToString(SaveOptions.DisableFormatting);
     }
 
-    /// <summary>The identities to try, most specific first: the clicking user's SSO token,
-    /// the configured service account, anonymous.</summary>
+    /// <summary>
+    /// The identities to try, most specific first: the clicking user's SSO token,
+    /// the configured service account, anonymous.
+    /// </summary>
     private IReadOnlyList<AuthAttempt> BuildAttempts(PipelineRunContext context)
     {
         var attempts = new List<AuthAttempt>();
@@ -408,9 +426,11 @@ public class JenkinsPipelineRunner(
         return attempts;
     }
 
-    /// <summary>Makes the job's inline pipeline script match the AgilePlanner definition,
+    /// <summary>
+    /// Makes the job's inline pipeline script match the AgilePlanner definition,
     /// via config.xml (read -> swap the CpsFlowDefinition &lt;script&gt; -> write back). Jobs
-    /// whose definition comes from SCM (or non-pipeline jobs) are left alone.</summary>
+    /// whose definition comes from SCM (or non-pipeline jobs) are left alone.
+    /// </summary>
     private async Task<SyncResult> EnsureDefinitionAsync(
         HttpClient client, string baseUrl, AuthAttempt attempt, Crumb? crumb, string definition, CancellationToken ct)
     {
@@ -508,9 +528,11 @@ public class JenkinsPipelineRunner(
         return response.StatusCode;
     }
 
-    /// <summary>Fetches a CSRF crumb AS the attempt's identity, keeping the session cookies
+    /// <summary>
+    /// Fetches a CSRF crumb AS the attempt's identity, keeping the session cookies
     /// Jenkins binds the crumb to. Null when the issuer is off or this identity can't reach
-    /// it - the POST then goes out without a crumb and the status speaks for itself.</summary>
+    /// it - the POST then goes out without a crumb and the status speaks for itself.
+    /// </summary>
     private async Task<Crumb?> GetCrumbAsync(HttpClient client, string origin, AuthAttempt attempt, CancellationToken ct)
     {
         try

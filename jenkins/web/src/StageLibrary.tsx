@@ -24,7 +24,7 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useCreateStageTemplateMutation, useDeleteStageTemplateMutation, useGetStageTemplatesQuery, useUpdateStageTemplateMutation } from "./endpoints";
-import type { StageTemplateDto } from "@agileplanner/plugin-sdk";
+import type { StageTemplateDto } from "./pipelineTypes";
 import { parseStepsJson, type PipelineStep } from "./jenkinsfile";
 import PipelineStepsEditor from "./PipelineStepsEditor";
 

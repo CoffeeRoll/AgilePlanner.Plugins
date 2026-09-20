@@ -2,16 +2,20 @@
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines
 {
-    /// <summary>A CI/CD pipeline definition (Jenkinsfile), linked via the reference graph to
+    /// <summary>
+    /// A CI/CD pipeline definition (Jenkinsfile), linked via the reference graph to
     /// the Jenkins job that runs it and the repo/work it builds. Owned by the Pipelines plugin -
-    /// the JSON shape is the frontend contract, unchanged from when core served it.</summary>
+    /// the JSON shape is the frontend contract, unchanged from when core served it.
+    /// </summary>
     public class PipelineDto
     {
         public long Id { get; set; }
         public long ProjectId { get; set; }
         public int Number { get; set; }
 
-        /// <summary>Display ref, e.g. "PL-3".</summary>
+        /// <summary>
+        /// Display ref, e.g. "PL-3".
+        /// </summary>
         public string RefCode { get; set; } = string.Empty;
 
         public string Name { get; set; } = string.Empty;
@@ -24,17 +28,25 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
         // Pipelines run externally, so this is the last-synced status of the pipeline's provisioned
         // job. Null when the pipeline has never been run / never synced.
 
-        /// <summary>The job's last status ("success", "failure", "building", ...).</summary>
+        /// <summary>
+        /// The job's last status ("success", "failure", "building", ...).
+        /// </summary>
         public string? LastRunStatus { get; set; }
 
-        /// <summary>The job's browser URL, for "Open in CI".</summary>
+        /// <summary>
+        /// The job's browser URL, for "Open in CI".
+        /// </summary>
         public string? LastRunUrl { get; set; }
 
-        /// <summary>The pipeline's own CI job, as opposed to a particular build of it. The run
-        /// endpoints read the Workflow API relative to this.</summary>
+        /// <summary>
+        /// The pipeline's own CI job, as opposed to a particular build of it. The run
+        /// endpoints read the Workflow API relative to this.
+        /// </summary>
         public string? JobUrl { get; set; }
 
-        /// <summary>When that CI status was last synced from the provider.</summary>
+        /// <summary>
+        /// When that CI status was last synced from the provider.
+        /// </summary>
         public DateTime? LastRunSyncedAt { get; set; }
     }
 
@@ -51,7 +63,9 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
         public string Definition { get; set; } = string.Empty;
     }
 
-    /// <summary>Outcome of triggering a pipeline run.</summary>
+    /// <summary>
+    /// Outcome of triggering a pipeline run.
+    /// </summary>
     public class PipelineRunResultDto
     {
         public bool Started { get; set; }
@@ -59,24 +73,32 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
         public string? Url { get; set; }
     }
 
-    /// <summary>A reusable pipeline stage from the project's stage library.</summary>
+    /// <summary>
+    /// A reusable pipeline stage from the project's stage library.
+    /// </summary>
     public class StageTemplateDto
     {
         public long Id { get; set; }
         public long ProjectId { get; set; }
         public int Number { get; set; }
 
-        /// <summary>Display ref, e.g. "ST-2" - also the link marker used in Jenkinsfiles.</summary>
+        /// <summary>
+        /// Display ref, e.g. "ST-2" - also the link marker used in Jenkinsfiles.
+        /// </summary>
         public string RefCode { get; set; } = string.Empty;
 
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Steps as JSON ([{"type":"sh","text":"..."}, ...]); opaque to the server.</summary>
+        /// <summary>
+        /// Steps as JSON ([{"type":"sh","text":"..."}, ...]); opaque to the server.
+        /// </summary>
         public string StepsJson { get; set; } = "[]";
 
-        /// <summary>Number of pipelines whose Jenkinsfile references this stage (its "// shared:
+        /// <summary>
+        /// Number of pipelines whose Jenkinsfile references this stage (its "// shared:
         /// ST-n" marker). Informational - the link is a copy-with-back-link, not a hard dependency.
-        /// Enriched on LIST responses.</summary>
+        /// Enriched on LIST responses.
+        /// </summary>
         public int UsedByPipelineCount { get; set; }
 
         public DateTime CreatedAt { get; set; }

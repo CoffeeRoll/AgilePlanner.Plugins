@@ -22,30 +22,41 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// </remarks>
 public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<WorkflowApiClient> _logger)
 {
-    /// <summary>Its own client rather than the resource provider's. That one is tuned for
+    /// <summary>
+    /// Its own client rather than the resource provider's. That one is tuned for
     /// interactive reference resolution at 4 seconds; this one sits behind a poll and wants
-    /// longer, and quietly overriding a shared client's timeout surprises whoever owns it.</summary>
+    /// longer, and quietly overriding a shared client's timeout surprises whoever owns it.
+    /// </summary>
     public const string HttpClientName = "jenkins-workflow";
 
-    /// <summary>What a fetch produced: the body, or why there isn't one.</summary>
+    /// <summary>
+    /// What a fetch produced: the body, or why there isn't one.
+    /// </summary>
     public sealed record Fetch(string? Body, string? Unavailable, bool NotSupported)
     {
         public static Fetch Ok(string body) => new(body, null, false);
         public static Fetch Failed(string reason) => new(null, reason, false);
 
-        /// <summary>Jenkins answered, but has no Workflow API - so no pipeline-stage-view.</summary>
+        /// <summary>
+        /// Jenkins answered, but has no Workflow API - so no pipeline-stage-view.
+        /// </summary>
         public static Fetch Unsupported() => new(null, null, true);
     }
 
-    /// <summary>Recent runs for a job: <c>{jobUrl}/wfapi/runs</c>.</summary>
+    /// <summary>
+    /// Recent runs for a job: <c>{jobUrl}/wfapi/runs</c>.
+    /// </summary>
     public Task<Fetch> GetRunsAsync(string jobUrl, string? bearerToken, CancellationToken ct) =>
         GetAsync($"{jobUrl.TrimEnd('/')}/wfapi/runs", bearerToken, ct);
 
-    /// <summary>One run with its stages: <c>{jobUrl}/{number}/wfapi/describe</c>.</summary>
+    /// <summary>
+    /// One run with its stages: <c>{jobUrl}/{number}/wfapi/describe</c>.
+    /// </summary>
     public Task<Fetch> GetRunAsync(string jobUrl, int number, string? bearerToken, CancellationToken ct) =>
         GetAsync($"{jobUrl.TrimEnd('/')}/{number}/wfapi/describe", bearerToken, ct);
 
-    /// <summary>One stage's log. The id is run-scoped, so it is only meaningful with its run.
+    /// <summary>
+    /// One stage's log. The id is run-scoped, so it is only meaningful with its run.
     /// </summary>
     public Task<Fetch> GetStageLogAsync(
         string jobUrl, int number, string stageId, string? bearerToken, CancellationToken ct) =>

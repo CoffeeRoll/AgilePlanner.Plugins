@@ -14,6 +14,6 @@ import { agilePlannerPlugin } from "@agileplanner/plugin-sdk/build";
 export default defineConfig({
   plugins: [
     react(),
-    agilePlannerPlugin({ id: "jenkins", backendPlugin: "Jenkins", sdk: "^1" }),
+    agilePlannerPlugin({ id: "jenkins", backendPlugin: "Jenkins", sdk: "^2" }),
   ],
 });

@@ -44,7 +44,7 @@ import {
   useGetProjectQuery,
 } from "@agileplanner/plugin-sdk";
 import { useCreatePipelineMutation, useDeletePipelineMutation, useGetPipelinesQuery, useRunPipelineMutation } from "./endpoints";
-import type { PipelineDto, PipelineRunResultDto } from "@agileplanner/plugin-sdk";
+import type { PipelineDto, PipelineRunResultDto } from "./pipelineTypes";
 import {
   canEditProject,
 } from "@agileplanner/plugin-sdk";

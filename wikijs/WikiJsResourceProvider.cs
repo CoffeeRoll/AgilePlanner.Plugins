@@ -50,9 +50,11 @@ public class WikiJsResourceProvider(
 
     private ProviderEndpointOptions Config => _resolved ?? _options.Value;
 
-    /// <summary>Reads this plugin's settings for the request. The schema declares a
+    /// <summary>
+    /// Reads this plugin's settings for the request. The schema declares a
     /// ConfigurationKey per field, so an install that never opens the settings page is
-    /// unaffected.</summary>
+    /// unaffected.
+    /// </summary>
     public async Task PrepareAsync(CancellationToken ct)
     {
         if (_resolved is not null)
@@ -94,7 +96,9 @@ public class WikiJsResourceProvider(
             : null;
     }
 
-    /// <summary>Searches wiki pages via GraphQL (needs a token or admin credentials).</summary>
+    /// <summary>
+    /// Searches wiki pages via GraphQL (needs a token or admin credentials).
+    /// </summary>
     public async Task<IReadOnlyList<ResourceSearchHit>> SearchAsync(string query, long projectId, CancellationToken ct)
     {
         if (PublicBaseUrl is not string publicBase)
@@ -134,8 +138,10 @@ public class WikiJsResourceProvider(
         return hits;
     }
 
-    /// <summary>The page's live markdown body, for rendering inside the app (e.g. a
-    /// requirement doc showing its wiki page inline).</summary>
+    /// <summary>
+    /// The page's live markdown body, for rendering inside the app (e.g. a
+    /// requirement doc showing its wiki page inline).
+    /// </summary>
     public async Task<ResourceContent?> GetContentAsync(ResourceRefSnapshot current, CancellationToken ct)
     {
         await PrepareAsync(ct);
@@ -200,7 +206,7 @@ public class WikiJsResourceProvider(
         }
 
         var body = string.IsNullOrWhiteSpace(markdown)
-            ? $"# {title}\n\n*Drafted from AgilePlanner — add details here.*"
+            ? $"# {title}\n\n*Drafted from AgilePlanner - add details here.*"
             : markdown;
         var response = await GraphqlAsync(new
         {
@@ -236,8 +242,10 @@ public class WikiJsResourceProvider(
         return response?["data"]?["pages"]?["singleByPath"]?["id"] is not null;
     }
 
-    /// <summary>A token for authenticated GraphQL calls: the configured API token when
-    /// present, else a cached self-service login with the wiki's local admin credentials.</summary>
+    /// <summary>
+    /// A token for authenticated GraphQL calls: the configured API token when
+    /// present, else a cached self-service login with the wiki's local admin credentials.
+    /// </summary>
     private async Task<string?> GetAuthTokenAsync(CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(Config.Token))
@@ -304,7 +312,9 @@ public class WikiJsResourceProvider(
         }
     }
 
-    /// <summary>Looks the page up via GraphQL to cache its real title.</summary>
+    /// <summary>
+    /// Looks the page up via GraphQL to cache its real title.
+    /// </summary>
     private async Task<ResourceDescriptor?> TryEnrichAsync(string path, string url, CancellationToken ct)
     {
         var jwt = await GetAuthTokenAsync(ct);
@@ -373,7 +383,9 @@ public class WikiJsResourceProvider(
         return false;
     }
 
-    /// <summary>"en/guides/x" -> ("en", "guides/x"); "guides/x" -> ("en", "guides/x").</summary>
+    /// <summary>
+    /// "en/guides/x" -> ("en", "guides/x"); "guides/x" -> ("en", "guides/x").
+    /// </summary>
     private static (string Locale, string Path) SplitLocale(string path)
     {
         var first = path.Split('/')[0];
@@ -396,7 +408,9 @@ public class WikiJsResourceProvider(
         Synced = synced,
     };
 
-    /// <summary>"guides/board-setup" -> "Board setup".</summary>
+    /// <summary>
+    /// "guides/board-setup" -> "Board setup".
+    /// </summary>
     private static string TitleFromPath(string path)
     {
         var last = path.Split('/').Last().Replace('-', ' ').Replace('_', ' ');

@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 
 namespace AgilePlanner.Plugins.Gitea;
 
-/// <summary>A repository from the source-control service (wire shape unchanged from when core
-/// served this route; Provider keys the branch calls back to this plugin).</summary>
+/// <summary>
+/// A repository from the source-control service (wire shape unchanged from when core
+/// served this route; Provider keys the branch calls back to this plugin).
+/// </summary>
 public sealed class RepositoryDto
 {
     public string Provider { get; set; } = string.Empty;
@@ -17,11 +19,15 @@ public sealed class RepositoryDto
     public string? DefaultBranch { get; set; }
     public string? HtmlUrl { get; set; }
 
-    /// <summary>URL a CI agent would clone.</summary>
+    /// <summary>
+    /// URL a CI agent would clone.
+    /// </summary>
     public string? CloneUrl { get; set; }
 }
 
-/// <summary>Create a branch for a task ("create branch" dialog).</summary>
+/// <summary>
+/// Create a branch for a task ("create branch" dialog).
+/// </summary>
 public sealed class CreateBranchDto
 {
     public long ProjectId { get; set; }
@@ -30,9 +36,11 @@ public sealed class CreateBranchDto
     public string Name { get; set; } = string.Empty;
     public string FromBranch { get; set; } = string.Empty;
 
-    /// <summary>When set (a work-item ref like "AGP-42"), the new branch is attached to that
+    /// <summary>
+    /// When set (a work-item ref like "AGP-42"), the new branch is attached to that
     /// card as a reference - resolved through the graph, so this plugin never touches core
-    /// card data. (Replaces the CardId the core-owned route used to take.)</summary>
+    /// card data. (Replaces the CardId the core-owned route used to take.)
+    /// </summary>
     public string? CardRef { get; set; }
 }
 

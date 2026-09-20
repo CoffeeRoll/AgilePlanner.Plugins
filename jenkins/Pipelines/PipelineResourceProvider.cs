@@ -81,7 +81,7 @@ public partial class PipelineResourceProvider(IPipelineRepository _pipelines) : 
         Provider = ProviderKey,
         Kind = "pipeline",
         Uri = $"agileplanner://pipeline/{pipeline.Id}",
-        Title = $"PL-{pipeline.Number} · {pipeline.Name}",
+        Title = $"PL-{pipeline.Number} - {pipeline.Name}",
         ExternalId = pipeline.Id.ToString(),
         Status = null,
         Synced = true,

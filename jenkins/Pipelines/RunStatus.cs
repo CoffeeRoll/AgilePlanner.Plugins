@@ -22,29 +22,40 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 [JsonConverter(typeof(JsonStringEnumConverter<RunStatus>))]
 public enum RunStatus
 {
-    /// <summary>Declared but not started. A stage the run has not reached yet.</summary>
+    /// <summary>
+    /// Declared but not started. A stage the run has not reached yet.
+    /// </summary>
     Pending = 0,
 
     Running = 1,
     Succeeded = 2,
     Failed = 3,
 
-    /// <summary>Completed, but something in it was unhappy: Jenkins' UNSTABLE, typically a test
-    /// failure that did not stop the build.</summary>
+    /// <summary>
+    /// Completed, but something in it was unhappy: Jenkins' UNSTABLE, typically a test
+    /// failure that did not stop the build.
+    /// </summary>
     Unstable = 4,
 
-    /// <summary>Stopped by a person or a timeout rather than by failing.</summary>
+    /// <summary>
+    /// Stopped by a person or a timeout rather than by failing.
+    /// </summary>
     Aborted = 5,
 
-    /// <summary>Not run at all, because an earlier stage failed or a condition excluded it.
-    /// Distinct from Pending: this one is never going to run.</summary>
+    /// <summary>
+    /// Not run at all, because an earlier stage failed or a condition excluded it.
+    /// Distinct from Pending: this one is never going to run.
+    /// </summary>
     Skipped = 6,
 
-    /// <summary>Waiting for a human to approve an input step. Actionable in Jenkins, not here.
+    /// <summary>
+    /// Waiting for a human to approve an input step. Actionable in Jenkins, not here.
     /// </summary>
     AwaitingInput = 7,
 
-    /// <summary>Jenkins said something this version does not recognise. Displayed as unknown
-    /// rather than guessed at.</summary>
+    /// <summary>
+    /// Jenkins said something this version does not recognise. Displayed as unknown
+    /// rather than guessed at.
+    /// </summary>
     Unknown = 8,
 }

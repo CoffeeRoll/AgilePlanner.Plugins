@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
-/// <summary>The project's stage library: reusable pipeline stages. Served from the Pipelines
-/// plugin at the same routes core used to own.</summary>
+/// <summary>
+/// The project's stage library: reusable pipeline stages. Served from the Pipelines
+/// plugin at the same routes core used to own.
+/// </summary>
 [ApiController]
 [Authorize]
 [Route("api/v1/stagetemplates")]

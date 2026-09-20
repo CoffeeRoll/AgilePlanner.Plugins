@@ -24,10 +24,14 @@ namespace AgilePlanner.Plugins.Triage;
 /// </remarks>
 public sealed class TriageDeadlineHook : ICardLifecycleHook
 {
-    /// <summary>Matches TriageFields.Key so the deadline lands beside the typed fields.</summary>
+    /// <summary>
+    /// Matches TriageFields.Key so the deadline lands beside the typed fields.
+    /// </summary>
     public string Key => "triage";
 
-    /// <summary>Work item type 1 is Bug (see CardSnapshot.Type).</summary>
+    /// <summary>
+    /// Work item type 1 is Bug (see CardSnapshot.Type).
+    /// </summary>
     private const int BugType = 1;
 
     private const int TriageWindowInBusinessDays = 2;
@@ -51,7 +55,9 @@ public sealed class TriageDeadlineHook : ICardLifecycleHook
         return Task.FromResult<IReadOnlyDictionary<string, object?>?>(values);
     }
 
-    /// <summary>Advances past weekends, so a Friday bug is not already overdue on Monday.</summary>
+    /// <summary>
+    /// Advances past weekends, so a Friday bug is not already overdue on Monday.
+    /// </summary>
     internal static DateTime AddBusinessDays(DateTime from, int days)
     {
         var result = from;

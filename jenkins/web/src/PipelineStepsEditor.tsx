@@ -3,9 +3,8 @@ import AddIcon from "@mui/icons-material/Add";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
-import {
-  pipelineStepPickers,
-} from "@agileplanner/plugin-sdk";
+import { slotContributions } from "@agileplanner/plugin-sdk";
+import { PIPELINE_STEP_PICKER, type PipelineStepPickerContext } from "./slots";
 import { STEP_TYPES, type PipelineStep, type StepType } from "./jenkinsfile";
 
 /** Move an array element and return a new array; no-op when out of bounds. */
@@ -98,8 +97,8 @@ export default function PipelineStepsEditor({
           <Button size="small" startIcon={<AddIcon />} onClick={() => onChange([...steps, { type: "sh", text: "" }])}>
             Add step
           </Button>
-          {pipelineStepPickers.map(({ key, Picker }) => (
-            <Picker key={key} projectId={projectId} onInsert={(inserted) => onChange([...steps, ...inserted])} />
+          {slotContributions<PipelineStepPickerContext>(PIPELINE_STEP_PICKER).map(({ key, Component }) => (
+            <Component key={key} projectId={projectId} onInsert={(inserted) => onChange([...steps, ...inserted])} />
           ))}
         </Stack>
       )}

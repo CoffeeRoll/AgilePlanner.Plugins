@@ -19,11 +19,15 @@ namespace AgilePlanner.Plugins.Jenkins.Migrations
     /// </summary>
     public partial class InitialPipelines : Migration
     {
-        /// <summary>Must equal <c>PluginSchema.For(typeof(PipelinesDbContext))</c> - kept as a
-        /// literal so this applied migration stays immutable.</summary>
+        /// <summary>
+        /// Must equal <c>PluginSchema.For(typeof(PipelinesDbContext))</c> - kept as a
+        /// literal so this applied migration stays immutable.
+        /// </summary>
         private const string Schema = "agileplanner_plugins_jenkins_12512409";
 
-        /// <summary>The standalone-Pipelines-plugin schema this plugin superseded.</summary>
+        /// <summary>
+        /// The standalone-Pipelines-plugin schema this plugin superseded.
+        /// </summary>
         private const string OldPluginSchema = "agileplanner_plugins_pipelines_b73395a8";
 
         /// <inheritdoc />

@@ -14,6 +14,6 @@ import { agilePlannerPlugin } from "@agileplanner/plugin-sdk/build";
 export default defineConfig({
   plugins: [
     react(),
-    agilePlannerPlugin({ id: "gitea", backendPlugin: "Gitea", sdk: "^1" }),
+    agilePlannerPlugin({ id: "gitea", backendPlugin: "Gitea", sdk: "^2" }),
   ],
 });

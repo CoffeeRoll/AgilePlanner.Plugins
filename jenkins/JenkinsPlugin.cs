@@ -7,7 +7,9 @@ using System;
 
 namespace AgilePlanner.Plugins.Jenkins;
 
-/// <summary>Configuration for the Jenkins provider (section "ResourceProviders:Jenkins").</summary>
+/// <summary>
+/// Configuration for the Jenkins provider (section "ResourceProviders:Jenkins").
+/// </summary>
 public sealed class JenkinsOptions : ProviderEndpointOptions
 {
     public const string SectionName = "ResourceProviders:Jenkins";
@@ -103,6 +105,8 @@ public sealed class JenkinsPlugin
         services.AddScoped<IResourceProvider, PipelineResourceProvider>();
     }
 
-    /// <summary>Unused: the loader calls the context overload for plugins that implement it.</summary>
+    /// <summary>
+    /// Unused: the loader calls the context overload for plugins that implement it.
+    /// </summary>
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) { }
 }

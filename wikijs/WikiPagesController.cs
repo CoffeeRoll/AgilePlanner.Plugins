@@ -8,28 +8,38 @@ using System.Threading.Tasks;
 
 namespace AgilePlanner.Plugins.WikiJs;
 
-/// <summary>A wiki page's canonical + edit URLs, as returned by page provisioning.
-/// (Plugin-internal - this used to be the SDK's IWikiPageProvisioner vocabulary.)</summary>
+/// <summary>
+/// A wiki page's canonical + edit URLs, as returned by page provisioning.
+/// (Plugin-internal - this used to be the SDK's IWikiPageProvisioner vocabulary.)
+/// </summary>
 public sealed record WikiPageLink(string Url, string EditUrl);
 
-/// <summary>Wire shape of a provisioned page's links (same JSON the core endpoint served).</summary>
+/// <summary>
+/// Wire shape of a provisioned page's links (same JSON the core endpoint served).
+/// </summary>
 public sealed class WikiPageLinkDto
 {
     public string Url { get; set; } = string.Empty;
     public string EditUrl { get; set; } = string.Empty;
 }
 
-/// <summary>Request for "Edit on Wiki.js": the client (the requirement editor, which holds the
+/// <summary>
+/// Request for "Edit on Wiki.js": the client (the requirement editor, which holds the
 /// document) supplies the content; the server resolves the requirement ref authoritatively
-/// through the graph before linking.</summary>
+/// through the graph before linking.
+/// </summary>
 public sealed class PublishRequirementPageDto
 {
     public long ProjectId { get; set; }
 
-    /// <summary>The requirement's display ref, e.g. "REQ-7" - validated and resolved server-side.</summary>
+    /// <summary>
+    /// The requirement's display ref, e.g. "REQ-7" - validated and resolved server-side.
+    /// </summary>
     public required string RequirementRef { get; set; }
 
-    /// <summary>The project's key for the wiki path root; falls back to "project-{id}".</summary>
+    /// <summary>
+    /// The project's key for the wiki path root; falls back to "project-{id}".
+    /// </summary>
     public string? ProjectKey { get; set; }
 
     public required string Title { get; set; }

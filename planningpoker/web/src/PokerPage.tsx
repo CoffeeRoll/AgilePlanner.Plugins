@@ -27,7 +27,7 @@ import {
   useGetProjectQuery,
 } from "@agileplanner/plugin-sdk";
 import { useApplyPokerPointsMutation, useCastPokerVoteMutation, useClearPokerVotesMutation, useCreatePokerSessionMutation, useEndPokerSessionMutation, useGetPokerSessionQuery, useGetPokerSessionsQuery, useRevealPokerVotesMutation, useSelectPokerCardMutation } from "./endpoints";
-import type { PokerSessionDto } from "@agileplanner/plugin-sdk";
+import type { PokerSessionDto } from "./pokerTypes";
 import {
   apiErrorMessage,
 } from "@agileplanner/plugin-sdk";

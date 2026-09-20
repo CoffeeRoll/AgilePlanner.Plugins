@@ -5,16 +5,20 @@ using System;
 
 namespace AgilePlanner.Plugins.WikiJs;
 
-/// <summary>Configuration for the Wiki.js provider (section "ResourceProviders:WikiJs").</summary>
+/// <summary>
+/// Configuration for the Wiki.js provider (section "ResourceProviders:WikiJs").
+/// </summary>
 public sealed class WikiJsOptions : ProviderEndpointOptions
 {
     public const string SectionName = "ResourceProviders:WikiJs";
 }
 
-/// <summary>Plugin entry point: ONE plugin owns everything Wiki.js-shaped - the resource provider
+/// <summary>
+/// Plugin entry point: ONE plugin owns everything Wiki.js-shaped - the resource provider
 /// (page refs + live content) AND the "Edit on Wiki.js" page-provisioning flow, served by this
 /// plugin's own controller (api/v1/wikijs, discovered via application parts). Core knows none of
-/// it; the plugin consumes only SDK contracts (IPluginData, IProjectAccess, IPluginGate).</summary>
+/// it; the plugin consumes only SDK contracts (IPluginData, IProjectAccess, IPluginGate).
+/// </summary>
 public sealed class WikiJsPlugin
     : IAgilePlannerPluginWithContext, IPluginCapabilityDeclaration, IPluginSettingsDeclaration
 {
@@ -68,6 +72,8 @@ public sealed class WikiJsPlugin
         context.Services.AddPluginSettings<WikiJsPlugin>(context.Identity);
     }
 
-    /// <summary>Unused: the loader calls the context overload for plugins that implement it.</summary>
+    /// <summary>
+    /// Unused: the loader calls the context overload for plugins that implement it.
+    /// </summary>
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) { }
 }

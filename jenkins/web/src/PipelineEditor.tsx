@@ -33,11 +33,14 @@ import LinkOffIcon from "@mui/icons-material/LinkOff";
 import SyncIcon from "@mui/icons-material/Sync";
 import UploadIcon from "@mui/icons-material/Upload";
 import { useCreateStageTemplateMutation, useGetStageTemplatesQuery, useUpdateStageTemplateMutation } from "./endpoints";
-import type { PipelineDto, StageTemplateDto } from "@agileplanner/plugin-sdk";
+import type { PipelineDto, StageTemplateDto } from "./pipelineTypes";
+import { slotContributions } from "@agileplanner/plugin-sdk";
 import {
-  pipelineActions,
-  pipelineStepPickers,
-} from "@agileplanner/plugin-sdk";
+  PIPELINE_ACTION,
+  PIPELINE_STEP_PICKER,
+  type PipelineActionContext,
+  type PipelineStepPickerContext,
+} from "./slots";
 import { ReferencesPanel } from "@agileplanner/plugin-sdk";
 import {
   STEP_TYPES,
@@ -167,9 +170,10 @@ export default function PipelineEditor({
             disabled={!canEdit}
             sx={{ flex: 1, minWidth: 240 }}
           />
-          {/* Plugin-contributed actions (e.g. jenkins' "Run"); each decides its own visibility. */}
-          {pipelineActions.map(({ key, Action }) => (
-            <Action key={key} pipeline={pipeline} canEdit={canEdit} />
+          {/* Everything contributed to this plugin's action slot, its own "Run" included. Each
+              decides its own visibility. */}
+          {slotContributions<PipelineActionContext>(PIPELINE_ACTION).map(({ key, Component }) => (
+            <Component key={key} pipeline={pipeline} canEdit={canEdit} />
           ))}
           <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => switchView(v)}>
             <ToggleButton value="visual" sx={{ px: 1.5, textTransform: "none" }}>
@@ -487,9 +491,9 @@ function StageCard({
             >
               Add step
             </Button>
-            {/* Plugin-contributed step pickers (e.g. gitea's "Clone from Gitea"). */}
-            {pipelineStepPickers.map(({ key, Picker }) => (
-              <Picker
+            {/* Step pickers contributed by other plugins (e.g. gitea's "Clone from Gitea"). */}
+            {slotContributions<PipelineStepPickerContext>(PIPELINE_STEP_PICKER).map(({ key, Component }) => (
+              <Component
                 key={key}
                 projectId={projectId}
                 onInsert={(steps) => onChange({ ...stage, steps: [...stage.steps, ...steps] })}

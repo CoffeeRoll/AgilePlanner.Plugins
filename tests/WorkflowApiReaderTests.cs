@@ -14,7 +14,9 @@ namespace AgilePlanner.Plugins.Tests;
 /// </remarks>
 public class WorkflowApiReaderTests
 {
-    /// <summary>A describe payload shaped the way pipeline-stage-view emits it, mid-run.</summary>
+    /// <summary>
+    /// A describe payload shaped the way pipeline-stage-view emits it, mid-run.
+    /// </summary>
     private const string RunInProgress = """
     {
       "id": "42",

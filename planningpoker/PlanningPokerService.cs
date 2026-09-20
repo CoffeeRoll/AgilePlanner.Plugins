@@ -48,7 +48,9 @@ public class PlanningPokerService(
     IUserDirectory _users,
     ILogger<PlanningPokerService> _logger) : IPlanningPokerService
 {
-    /// <summary>The deck. Server-validated so garbage never lands in a round.</summary>
+    /// <summary>
+    /// The deck. Server-validated so garbage never lands in a round.
+    /// </summary>
     private static readonly HashSet<string> AllowedValues =
         ["0", "1", "2", "3", "5", "8", "13", "21", "coffee", "?"];
 
@@ -80,8 +82,10 @@ public class PlanningPokerService(
         return summaries;
     }
 
-    /// <summary>Creates the caller's room, or returns their existing one - one per user per
-    /// project, so "create room" is idempotent.</summary>
+    /// <summary>
+    /// Creates the caller's room, or returns their existing one - one per user per
+    /// project, so "create room" is idempotent.
+    /// </summary>
     public async Task<PokerSessionDto> CreateAsync(
         long projectId, Guid facilitatorId, string facilitatorName, ClaimsPrincipal user, CancellationToken ct)
     {
@@ -104,8 +108,10 @@ public class PlanningPokerService(
         return (await GetSessionAsync(session.Id, facilitatorId, user, ct))!;
     }
 
-    /// <summary>Room state personalized to the viewer: their steering rights, their own vote,
-    /// and everyone else's votes masked until revealed.</summary>
+    /// <summary>
+    /// Room state personalized to the viewer: their steering rights, their own vote,
+    /// and everyone else's votes masked until revealed.
+    /// </summary>
     public async Task<PokerSessionDto?> GetSessionAsync(
         long sessionId, Guid? viewerId, ClaimsPrincipal user, CancellationToken ct)
     {
@@ -144,10 +150,14 @@ public class PlanningPokerService(
         return dto;
     }
 
-    /// <summary>Facilitator picks the task: resets the round (votes cleared, face-down).</summary>
-    /// <remarks>The card must live in the ROOM's project. The data API authorizes against the card's
+    /// <summary>
+    /// Facilitator picks the task: resets the round (votes cleared, face-down).
+    /// </summary>
+    /// <remarks>
+    /// The card must live in the ROOM's project. The data API authorizes against the card's
     /// OWN project, which is a different question - without this check a facilitator could point a
-    /// task from any other project they happen to belong to.</remarks>
+    /// task from any other project they happen to belong to.
+    /// </remarks>
     public async Task<bool> SelectCardAsync(long sessionId, long cardId, ClaimsPrincipal user, CancellationToken ct)
     {
         var session = await _sessions.GetByIdAsync(sessionId);
@@ -190,7 +200,9 @@ public class PlanningPokerService(
         return true;
     }
 
-    /// <summary>Clears the round for a re-vote on the same task.</summary>
+    /// <summary>
+    /// Clears the round for a re-vote on the same task.
+    /// </summary>
     public async Task<bool> ClearAsync(long sessionId)
     {
         var session = await _sessions.GetByIdAsync(sessionId);
@@ -204,9 +216,11 @@ public class PlanningPokerService(
         return true;
     }
 
-    /// <summary>Writes the agreed points to the current task. An estimate-only update, so nothing
+    /// <summary>
+    /// Writes the agreed points to the current task. An estimate-only update, so nothing
     /// else on the card is touched - and made as the facilitator, so it is refused if they could not
-    /// have edited the card themselves.</summary>
+    /// have edited the card themselves.
+    /// </summary>
     public async Task<bool> ApplyPointsAsync(long sessionId, int points, ClaimsPrincipal user, CancellationToken ct)
     {
         var session = await _sessions.GetByIdAsync(sessionId);
@@ -223,8 +237,10 @@ public class PlanningPokerService(
         return true;
     }
 
-    /// <summary>Ends the room: hard-deletes it and every vote, so nothing lingers in the DB.
-    /// Idempotent - a second call finds nothing and reports not-found.</summary>
+    /// <summary>
+    /// Ends the room: hard-deletes it and every vote, so nothing lingers in the DB.
+    /// Idempotent - a second call finds nothing and reports not-found.
+    /// </summary>
     public async Task<bool> EndAsync(long sessionId)
     {
         var session = await _sessions.GetByIdAsync(sessionId);

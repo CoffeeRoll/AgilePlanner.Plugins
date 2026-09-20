@@ -18,7 +18,9 @@ namespace AgilePlanner.Plugins.Tests;
 /// </remarks>
 public class InFlightStageTests
 {
-    /// <summary>Build #18, mid-flight, trimmed to the fields the reader uses.</summary>
+    /// <summary>
+    /// Build #18, mid-flight, trimmed to the fields the reader uses.
+    /// </summary>
     private const string RunInProgress = """
     {
       "id": "18",

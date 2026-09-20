@@ -1,13 +1,5 @@
 import { api } from "@agileplanner/plugin-sdk";
-import type {
-  CreatePipelineDto,
-  CreateStageTemplateDto,
-  PipelineDto,
-  PipelineRunResultDto,
-  StageTemplateDto,
-  UpdatePipelineDto,
-  UpdateStageTemplateDto,
-} from "@agileplanner/plugin-sdk";
+import type { CreatePipelineDto, CreateStageTemplateDto, PipelineDto, PipelineRunResultDto, StageTemplateDto, UpdatePipelineDto, UpdateStageTemplateDto } from "./pipelineTypes";
 
 /**
  * The Jenkins plugin's own API surface, injected into the host's RTK Query slice.
@@ -17,11 +9,11 @@ import type {
  * slice the app already has, so the cache, the base query and the auth header stay shared - a
  * plugin with its own `createApi` would have its own cache and its own idea of who is signed in.
  *
- * One coupling worth naming: the tags below ("Pipelines", "StageTemplates") are still declared
- * in core's `tagTypes`, because RTK Query requires a tag to exist on the base slice before an
- * injected endpoint may use it. So a plugin can own its endpoints but not yet its cache
- * vocabulary. That is open question 3 in Specs/FrontendPlugins.md, and it is the thing to solve
- * before a plugin from outside this repo can invalidate its own caches.
+ * The cache vocabulary is this plugin's too. RTK Query requires a tag to exist on the base slice
+ * before an injected endpoint may use it, which used to mean "Pipelines" and "StageTemplates" were
+ * listed in core's `tagTypes` - core carrying one plugin's nouns so that plugin could invalidate
+ * its own caches. `enhanceEndpoints({ addTagTypes })` pushes into the live slice's tag list, so
+ * the registration happens here instead (Specs/CodeQualityReview.md B2).
  */
 
 /** One stage of a run, as the pipeline page renders it. */
@@ -63,7 +55,11 @@ export interface PipelineRuns {
   stageDetailUnavailable?: boolean;
 }
 
-const jenkinsApi = api.injectEndpoints({
+// Registered before injecting: an endpoint may not reference a tag the slice has not been told
+// about. Mutates the shared slice, which is the point - there is one cache, and it is the host's.
+const jenkinsApi = api
+  .enhanceEndpoints({ addTagTypes: ["Pipelines", "StageTemplates"] })
+  .injectEndpoints({
   endpoints: (build) => ({
     // ---- Runs (read-only; see Specs/PipelineEditor.md "Live run visibility") ----
     getPipelineRuns: build.query<PipelineRuns, number>({

@@ -1,4 +1,4 @@
-import type { PipelineDto } from "@agileplanner/plugin-sdk";
+import type { PipelineDto } from "./pipelineTypes";
 import {
   isCiBuilding,
   isCiFail,

@@ -13,10 +13,12 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 public abstract class PipelinesPluginController(PluginReadiness<PipelinesDbContext> _readiness)
     : PluginControllerBase
 {
-    /// <summary>Non-null when the plugin's storage isn't ready; return it as-is.</summary>
+    /// <summary>
+    /// Non-null when the plugin's storage isn't ready; return it as-is.
+    /// </summary>
     protected IActionResult? Unready => _readiness.Ready
         ? null
         : StatusCode(503, _readiness.Error is null
-            ? "The Pipelines plugin is still preparing its storage — try again in a moment."
+            ? "The Pipelines plugin is still preparing its storage - try again in a moment."
             : $"The Pipelines plugin is unavailable (schema migration failed): {_readiness.Error}");
 }

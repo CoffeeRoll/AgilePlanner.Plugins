@@ -67,7 +67,9 @@ public class ProviderUrlParsingTests
             new NoHttp(),
             NullLogger<GiteaResourceProvider>.Instance);
 
-    /// <summary>A plugin settings accessor that just returns what it was given.</summary>
+    /// <summary>
+    /// A plugin settings accessor that just returns what it was given.
+    /// </summary>
     private sealed class FixedSettings<TPlugin>(Dictionary<string, string?> _values)
         : IPluginSettings<TPlugin> where TPlugin : IAgilePlannerPlugin
     {

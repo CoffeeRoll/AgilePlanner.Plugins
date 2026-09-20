@@ -39,6 +39,8 @@ public sealed class TriagePlugin : IAgilePlannerPluginWithContext, IPluginCapabi
         context.Services.AddSingleton<ICardLifecycleHook, TriageDeadlineHook>();
     }
 
-    /// <summary>Unused: the loader calls the context overload for plugins that implement it.</summary>
+    /// <summary>
+    /// Unused: the loader calls the context overload for plugins that implement it.
+    /// </summary>
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) { }
 }

@@ -8,12 +8,16 @@ public class PipelineStageTemplate : AuditableEntity
 {
     public long ProjectId { get; set; }
 
-    /// <summary>Per-project sequence number; displayed as "ST-{Number}".</summary>
+    /// <summary>
+    /// Per-project sequence number; displayed as "ST-{Number}".
+    /// </summary>
     public int Number { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The steps as JSON (same shape the pipeline editor uses:
-    /// [{"type":"sh","text":"make build"}, ...]); opaque to the server.</summary>
+    /// <summary>
+    /// The steps as JSON (same shape the pipeline editor uses:
+    /// [{"type":"sh","text":"make build"}, ...]); opaque to the server.
+    /// </summary>
     public string StepsJson { get; set; } = "[]";
 }

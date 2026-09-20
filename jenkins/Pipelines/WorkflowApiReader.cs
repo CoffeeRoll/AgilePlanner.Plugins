@@ -20,8 +20,10 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// </remarks>
 public static class WorkflowApiReader
 {
-    /// <summary>Parses a <c>wfapi/runs</c> payload: an array of runs, newest first, without
-    /// stages.</summary>
+    /// <summary>
+    /// Parses a <c>wfapi/runs</c> payload: an array of runs, newest first, without
+    /// stages.
+    /// </summary>
     public static IReadOnlyList<PipelineRunDto> ReadRuns(string json, string? jobUrl = null)
     {
         if (!TryParse(json, out var root) || root.ValueKind != JsonValueKind.Array)
@@ -40,7 +42,9 @@ public static class WorkflowApiReader
         return runs;
     }
 
-    /// <summary>Parses a <c>wfapi/describe</c> payload: one run, with its stages.</summary>
+    /// <summary>
+    /// Parses a <c>wfapi/describe</c> payload: one run, with its stages.
+    /// </summary>
     public static PipelineRunDto? ReadRun(string json, string? jobUrl = null) =>
         TryParse(json, out var root) ? ReadRun(root, jobUrl) : null;
 
@@ -166,7 +170,9 @@ public static class WorkflowApiReader
         return started > 0 && clock > started ? clock - started : 0;
     }
 
-    /// <summary>Jenkins sends epoch milliseconds as <c>startTimeMillis</c>.</summary>
+    /// <summary>
+    /// Jenkins sends epoch milliseconds as <c>startTimeMillis</c>.
+    /// </summary>
     private static DateTimeOffset? ReadStartTime(JsonElement element)
     {
         var millis = ReadLong(element, "startTimeMillis");

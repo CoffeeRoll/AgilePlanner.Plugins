@@ -17,7 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@agileplanner/plugin-sdk": "^2.0.0"
+    "@agileplanner/plugin-sdk": "^2.0.2"
   },
   "devDependencies": {
     "@emotion/react": "^11.13.3",

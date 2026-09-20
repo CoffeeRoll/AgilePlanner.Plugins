@@ -10,14 +10,20 @@ public class Pipeline : AuditableEntity
 {
     public long ProjectId { get; set; }
 
-    /// <summary>Per-project sequence number; displayed as "PL-{Number}".</summary>
+    /// <summary>
+    /// Per-project sequence number; displayed as "PL-{Number}".
+    /// </summary>
     public int Number { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The pipeline definition - declarative Jenkinsfile (Groovy) text.</summary>
+    /// <summary>
+    /// The pipeline definition - declarative Jenkinsfile (Groovy) text.
+    /// </summary>
     public string Definition { get; set; } = string.Empty;
 
-    /// <summary>Browser URL of the pipeline's OWN provisioned CI job; null until first run.</summary>
+    /// <summary>
+    /// Browser URL of the pipeline's OWN provisioned CI job; null until first run.
+    /// </summary>
     public string? JobUrl { get; set; }
 }

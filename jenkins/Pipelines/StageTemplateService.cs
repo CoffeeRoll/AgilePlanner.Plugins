@@ -18,13 +18,17 @@ public interface IStageTemplateService
     Task<bool> DeleteAsync(long id);
 }
 
-/// <summary>The project's stage library: reusable pipeline stages shared across pipelines.</summary>
+/// <summary>
+/// The project's stage library: reusable pipeline stages shared across pipelines.
+/// </summary>
 public partial class StageTemplateService(
     IStageTemplateRepository _templates,
     IPipelineRepository _pipelines,
     ILogger<StageTemplateService> _logger) : IStageTemplateService
 {
-    /// <summary>The "// shared: ST-n" marker generated into a Jenkinsfile for a linked stage.</summary>
+    /// <summary>
+    /// The "// shared: ST-n" marker generated into a Jenkinsfile for a linked stage.
+    /// </summary>
     [GeneratedRegex(@"//\s*shared:\s*(ST-\d+)")]
     private static partial Regex SharedStageMarker();
 

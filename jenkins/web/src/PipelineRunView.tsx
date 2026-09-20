@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, Box, Chip, CircularProgress, Link, Paper, Stack, Typography } from "@mui/material";
-import type { PipelineDto } from "@agileplanner/plugin-sdk";
+import type { PipelineDto } from "./pipelineTypes";
 import {
   useGetPipelineRunQuery,
   useGetPipelineRunsQuery,

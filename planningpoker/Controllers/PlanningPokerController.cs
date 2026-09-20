@@ -24,14 +24,18 @@ public class PlanningPokerController(
     IPluginGate gate,
     PluginReadiness<PokerDbContext> readiness) : PluginControllerBase
 {
-    /// <summary>Non-null when the plugin's storage isn't ready; return it as-is.</summary>
+    /// <summary>
+    /// Non-null when the plugin's storage isn't ready; return it as-is.
+    /// </summary>
     private IActionResult? Unready => readiness.Ready
         ? null
         : StatusCode(503, readiness.Error is null
-            ? "Planning poker is still preparing its storage — try again in a moment."
+            ? "Planning poker is still preparing its storage - try again in a moment."
             : $"Planning poker is unavailable (schema migration failed): {readiness.Error}");
 
-    /// <summary>Whether the caller initiated the session (steering rights).</summary>
+    /// <summary>
+    /// Whether the caller initiated the session (steering rights).
+    /// </summary>
     private async Task<bool> IsFacilitator(long sessionId)
     {
         var facilitator = await svc.GetFacilitatorAsync(sessionId);
@@ -39,7 +43,9 @@ public class PlanningPokerController(
         return facilitator is not null && userId is not null && facilitator == userId;
     }
 
-    /// <summary>Read gate + this plugin's own per-project enable switch.</summary>
+    /// <summary>
+    /// Read gate + this plugin's own per-project enable switch.
+    /// </summary>
     private async Task<bool> CanUse(long projectId)
         => await access.CanAccessAsync(projectId, User) && gate.IsEnabledForProject(this, projectId);
 
@@ -98,7 +104,9 @@ public class PlanningPokerController(
         return session is null ? NotFound() : Ok(session);
     }
 
-    /// <summary>Facilitator-only: pick the task to point (resets the round).</summary>
+    /// <summary>
+    /// Facilitator-only: pick the task to point (resets the round).
+    /// </summary>
     [HttpPut("{id:long}/card")]
     public async Task<IActionResult> SelectCard(long id, SelectPokerCardDto dto, CancellationToken ct)
     {
@@ -114,7 +122,9 @@ public class PlanningPokerController(
         return ok ? NoContent() : BadRequest("The task must exist in this project and the session must be open.");
     }
 
-    /// <summary>Any project editor in the room casts (or changes) their vote.</summary>
+    /// <summary>
+    /// Any project editor in the room casts (or changes) their vote.
+    /// </summary>
     [HttpPut("{id:long}/vote")]
     public async Task<IActionResult> Cast(long id, CastPokerVoteDto dto)
     {
@@ -140,7 +150,9 @@ public class PlanningPokerController(
         return ok ? NoContent() : BadRequest("Voting needs an open session with a selected task and a value from the deck.");
     }
 
-    /// <summary>Facilitator-only: turn the votes face-up.</summary>
+    /// <summary>
+    /// Facilitator-only: turn the votes face-up.
+    /// </summary>
     [HttpPost("{id:long}/reveal")]
     public async Task<IActionResult> Reveal(long id)
     {
@@ -156,7 +168,9 @@ public class PlanningPokerController(
         return ok ? NoContent() : NotFound();
     }
 
-    /// <summary>Facilitator-only: clear the round for a re-vote on the same task.</summary>
+    /// <summary>
+    /// Facilitator-only: clear the round for a re-vote on the same task.
+    /// </summary>
     [HttpPost("{id:long}/clear")]
     public async Task<IActionResult> Clear(long id)
     {
@@ -172,7 +186,9 @@ public class PlanningPokerController(
         return ok ? NoContent() : NotFound();
     }
 
-    /// <summary>Facilitator-only: write the agreed points to the current task.</summary>
+    /// <summary>
+    /// Facilitator-only: write the agreed points to the current task.
+    /// </summary>
     [HttpPost("{id:long}/apply")]
     public async Task<IActionResult> Apply(long id, ApplyPokerPointsDto dto, CancellationToken ct)
     {
@@ -188,8 +204,10 @@ public class PlanningPokerController(
         return ok ? NoContent() : BadRequest("The session must be open with a task selected.");
     }
 
-    /// <summary>Ends the session. The facilitator may always end it; project admins may too
-    /// (cleanup of rooms whose facilitator left).</summary>
+    /// <summary>
+    /// Ends the session. The facilitator may always end it; project admins may too
+    /// (cleanup of rooms whose facilitator left).
+    /// </summary>
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> End(long id)
     {

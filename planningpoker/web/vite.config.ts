@@ -14,6 +14,6 @@ import { agilePlannerPlugin } from "@agileplanner/plugin-sdk/build";
 export default defineConfig({
   plugins: [
     react(),
-    agilePlannerPlugin({ id: "planningpoker", backendPlugin: "Planning poker", sdk: "^1" }),
+    agilePlannerPlugin({ id: "planningpoker", backendPlugin: "Planning poker", sdk: "^2" }),
   ],
 });

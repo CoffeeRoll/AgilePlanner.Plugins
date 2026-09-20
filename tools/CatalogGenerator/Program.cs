@@ -1,4 +1,4 @@
-using AgilePlanner.PluginSdk;
+﻿using AgilePlanner.PluginSdk;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,6 +35,12 @@ namespace AgilePlanner.Plugins.CatalogGenerator;
 /// </summary>
 public static class Program
 {
+    /// <summary>
+    /// Fields that describe the PLUGIN rather than one release of it, so they follow the newest
+    /// package instead of whichever file was read first.
+    /// </summary>
+    private static readonly string[] PluginMetadataFields = ["name", "summary", "source", "backendPlugin"];
+
     public static int Main(string[] args)
     {
         var repo = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
@@ -57,6 +63,8 @@ public static class Program
         // Grouped by id: one catalog entry per plugin, with every published version under it.
         var byPlugin = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase);
         var versionsById = new Dictionary<string, JsonArray>(StringComparer.OrdinalIgnoreCase);
+        // The highest version seen per plugin, so metadata can follow the newest package.
+        var newestById = new Dictionary<string, System.Version>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in packages.OrderBy(p => p))
         {
@@ -71,8 +79,36 @@ public static class Program
             {
                 byPlugin[id] = plugin;
                 versionsById[id] = [];
+                newestById[id] = new System.Version(0, 0);
                 plugin["versions"] = versionsById[id];
             }
+
+            // Plugin-level metadata comes from the NEWEST package, not the first one read.
+            //
+            // The summary, name and source describe the plugin as it is now; every one of them can
+            // change between releases, and the description in particular did - it used to be a
+            // fixed sentence about unpacking `plugin/` into the host's directory before it started
+            // being taken from each plugin's README.
+            //
+            // Files are enumerated in filename order, so the first package read is the OLDEST one
+            // (and lexicographic order is not version order anyway: "2.10.0" sorts before "2.9.0").
+            // Taking metadata from it meant the plugin browser showed administrators a description
+            // that had been replaced several releases earlier, with no way to tell from the catalog
+            // that it was stale.
+            var parsedVersion = System.Version.TryParse(
+                version["version"]!.GetValue<string>(), out var pv) ? pv : new System.Version(0, 0);
+            if (parsedVersion > newestById[id])
+            {
+                newestById[id] = parsedVersion;
+                foreach (var field in PluginMetadataFields)
+                {
+                    if (plugin[field] is { } value)
+                    {
+                        byPlugin[id][field] = value.DeepClone();
+                    }
+                }
+            }
+
             versionsById[id].Add(version);
             Console.WriteLine($"  {id} {version["version"]}");
         }
@@ -110,7 +146,9 @@ public static class Program
         return 0;
     }
 
-    /// <summary>Everything the catalog says about one package, read out of the package itself.</summary>
+    /// <summary>
+    /// Everything the catalog says about one package, read out of the package itself.
+    /// </summary>
     private static (string Id, JsonObject Plugin, JsonObject Version)? Describe(string packagePath)
     {
         using var archive = ZipFile.OpenRead(packagePath);
@@ -302,7 +340,9 @@ public static class Program
         }
     }
 
-    /// <summary>sha384, matching the format the frontend plugin manifests already use.</summary>
+    /// <summary>
+    /// sha384, matching the format the frontend plugin manifests already use.
+    /// </summary>
     private static string Integrity(string path)
         => "sha384-" + Convert.ToBase64String(SHA384.HashData(File.ReadAllBytes(path)));
 }

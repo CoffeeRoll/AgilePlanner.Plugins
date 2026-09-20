@@ -36,7 +36,9 @@ public class PipelineRepository(PipelinesDbContext context) : IPipelineRepositor
             .ToListAsync();
     }
 
-    /// <summary>Includes soft-deleted rows so numbers are never reused.</summary>
+    /// <summary>
+    /// Includes soft-deleted rows so numbers are never reused.
+    /// </summary>
     public async Task<int> GetMaxNumberAsync(long projectId)
     {
         return await _dbSet
