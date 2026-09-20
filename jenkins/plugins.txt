@@ -1,0 +1,8 @@
+configuration-as-code
+workflow-aggregator
+pipeline-stage-view
+git
+gitea
+credentials-binding
+reverse-proxy-auth-plugin
+job-dsl

@@ -1,0 +1,108 @@
+﻿<Project>
+
+  <!--
+    Settings every first-party plugin shares. Here rather than repeated per plugin because these
+    are not choices a plugin makes: the framework version and the SDK version are what the host
+    it loads into provides.
+
+    Deliberately NOT a place for shared code. A helper here would be something a genuine
+    third-party plugin cannot have, and the whole point of this repository is that these five are
+    built the way anyone else's plugin is. Cross-plugin imports are the thing to watch for.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Emits <name>.deps.json next to the dll, which the host's resolver reads to find a
+         plugin's own dependencies. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+
+    <!-- One version for the whole repo: first-party plugins track the contract in lockstep, and
+         the host refuses a plugin built against a version it does not provide. -->
+    <AgilePlannerSdkVersion>1.0.0</AgilePlannerSdkVersion>
+
+    <!-- The version every plugin package is published at. One property, read by both MSBuild and
+         scripts/pack-plugins.mjs, because a packed version that disagrees with the built one is a
+         package nobody can find.
+
+         Bump it for any change to a plugin: a registry treats a published version as immutable
+         and answers 409 to a re-push, so "fix and republish 1.0.0" is not a thing that works. -->
+    <PluginVersion>2.4.1</PluginVersion>
+    <Version>$(PluginVersion)</Version>
+
+    <!-- Every plugin package states its licence. The installer shows it before an administrator
+         confirms (Specs/PluginInstallation.md in core), and a field that is sometimes blank
+         trains people to skip reading it — so it lives here rather than per plugin, where one
+         could be forgotten. -->
+    <PluginLicense>Apache-2.0</PluginLicense>
+
+    <!-- Pinned to what the host runs. Data-owning plugins compile against EF so `dotnet ef` can
+         build their model; at runtime the host's copies win, so a mismatch here is skew that
+         compiles cleanly and fails later. -->
+    <EfCoreVersion>10.0.10</EfCoreVersion>
+    <NpgsqlEfVersion>10.0.3</NpgsqlEfVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="AgilePlanner.PluginSdk" Version="$(AgilePlannerSdkVersion)" />
+  </ItemGroup>
+
+
+
+  <!--
+    Drops the built plugin into the host's plugins directory for the dev inner loop. One copy
+    here rather than six identical ones in the plugin projects.
+
+    This used to be ContinueOnError=WarnAndContinue, on the reasoning that a running ApiService
+    locks the DLLs it has loaded and a locked copy is harmless because the running process could
+    not use the new bits anyway. That reasoning was wrong in a way that cost real debugging time:
+    MSBuild copies file by file, so a partial failure leaves a plugin folder holding whatever
+    happened to be unlocked. A folder with a bare .dll and no .deps.json is not a skipped copy,
+    it is a plugin that LOOKS installed, loads without its dependencies, and silently does
+    nothing.
+
+    So it fails the build instead. Stopping the app before rebuilding a plugin is a small
+    inconvenience; a half-written plugin directory is a bug hunt.
+  -->
+  <Target Name="CopyToHostPlugins" AfterTargets="Build" Condition="'$(IsPluginProject)' != 'false'">
+    <PropertyGroup>
+      <_HostPluginDir>$(MSBuildThisFileDirectory)..\AgilePlanner\AgilePlanner.ApiService\plugins\$(MSBuildProjectName)</_HostPluginDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- Exclude any nested plugins folder: `dotnet build -o` propagates the output dir to
+           referenced projects, which would otherwise make TargetDir the HOST output and copy
+           the whole plugins tree back into this plugin, recursively. -->
+      <_PluginOutput Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)plugins\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginOutput)"
+          DestinationFiles="@(_PluginOutput->'$(_HostPluginDir)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Retries="0" />
+
+    <!--
+      The frontend bundle too. Vite builds it, MSBuild does not, so it is not in TargetDir and
+      was silently absent from every dev build after the plugins moved to their own repository:
+      the backend loaded, contributed no pages or menu items, and looked like a broken plugin
+      rather than a missing bundle. pack-plugins.mjs has always staged this for the package,
+      which is why an INSTALLED plugin had a frontend and a locally built one did not.
+    -->
+    <ItemGroup>
+      <_PluginWeb Include="$(MSBuildProjectDirectory)\web\dist\**\*.*" />
+    </ItemGroup>
+    <!-- Cleared first. Vite content-hashes chunk filenames, so copying over the top accumulates
+         every past build's chunks forever, and leaves plugin.json pointing into a folder full of
+         near-identical dead files. -->
+    <RemoveDir Directories="$(_HostPluginDir)\web" Condition="'@(_PluginWeb)' != ''" />
+    <Copy SourceFiles="@(_PluginWeb)"
+          DestinationFiles="@(_PluginWeb->'$(_HostPluginDir)\web\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Retries="0"
+          Condition="'@(_PluginWeb)' != ''" />
+
+    <!-- Said out loud rather than left to be discovered in the browser. -->
+    <Warning Condition="Exists('$(MSBuildProjectDirectory)\web') And '@(_PluginWeb)' == ''"
+             Text="$(MSBuildProjectName) has a web/ folder but no web/dist: its frontend will not load. Run `npm run build` in the plugins repository." />
+  </Target>
+
+</Project>

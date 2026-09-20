@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+
+
+  <ItemGroup>
+    <!-- The business-day helper is implementation detail, not plugin surface, but the
+         weekend behaviour cannot be reached through the hook, which reads the clock. -->
+    <InternalsVisibleTo Include="AgilePlanner.Plugins.Tests" />
+  </ItemGroup>
+
+</Project>

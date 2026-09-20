@@ -1,0 +1,10 @@
+# Use the official Gitea base image
+FROM gitea/gitea:1.22
+
+# Expose the default Gitea web and SSH ports
+EXPOSE 3000
+EXPOSE 22
+
+# Run the standard Gitea entrypoint script
+ENTRYPOINT ["/usr/bin/entrypoint"]
+CMD ["/bin/s6-svscan", "/etc/s6"]

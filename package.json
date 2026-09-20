@@ -1,0 +1,39 @@
+{
+  "name": "agileplanner-plugins",
+  "private": true,
+  "description": "First-party AgilePlanner plugins. Each directory is one plugin, built against the published SDK exactly as a third-party plugin is.",
+  "workspaces": [
+    "*/web"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-plugins.mjs",
+    "typecheck": "tsc --noEmit",
+    "pack": "node scripts/pack-plugins.mjs",
+    "catalog": "dotnet run --project tools/CatalogGenerator/CatalogGenerator.csproj -v q -- .",
+    "release": "npm run typecheck && npm run build && npm run pack && npm run catalog",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agileplanner/plugin-sdk": "^2.0.2"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
+    "@mui/icons-material": "^9",
+    "@mui/material": "^9",
+    "@reduxjs/toolkit": "^2.12.0",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19",
+    "@vitejs/plugin-react": "^6",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-redux": "^9.1.2",
+    "react-router-dom": "^7",
+    "typescript": "^7",
+    "vite": "^8",
+    "vitest": "^4.1.10"
+  }
+}

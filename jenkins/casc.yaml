@@ -1,0 +1,62 @@
+# Jenkins configuration-as-code: everything env-driven so the AppHost stays the single
+# source of truth (same pattern as the Gitea/Wiki.js companions).
+jenkins:
+  systemMessage: "AgilePlanner CI — managed by configuration-as-code"
+  numExecutors: 2
+
+  # Identity comes from the oauth2-proxy SSO gateway in front of Jenkins (the AppHost's
+  # jenkins-proxy container): browsers get the Keycloak login flow there, and API calls
+  # carrying a Keycloak bearer token (AgilePlanner's "run pipeline as the clicking user")
+  # are validated against the realm and passed through. The proxy forwards the identity as
+  # X-Forwarded-* headers, which this realm trusts — so Jenkins itself must only be
+  # reachable through the proxy (its container port is not published on the host).
+  securityRealm:
+    reverseProxy:
+      forwardedUser: "X-Forwarded-Preferred-Username"
+      forwardedEmail: "X-Forwarded-Email"
+      headerGroups: "X-Forwarded-Groups"
+      headerGroupsDelimiter: ","
+      disableLdapEmailResolver: true
+
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      # Anonymous read lets the AgilePlanner reference provider enrich job/build refs without
+      # credentials (the proxy skips auth for the JSON API GET routes); mutations require an
+      # authenticated identity from the proxy.
+      allowAnonymousRead: true
+
+unclassified:
+  location:
+    url: "${JENKINS_PUBLIC_URL}"
+    adminAddress: "admin@agileplanner.local"
+
+  # Register the companion Gitea so Gitea-organization / multibranch pipeline jobs can scan
+  # repos and builds check out over the container network.
+  giteaServers:
+    servers:
+      - displayName: "Gitea"
+        serverUrl: "${GITEA_INTERNAL_URL}"
+        manageHooks: false
+
+# A seeded job so the AgilePlanner → Jenkins path works out of the box: paste
+# {JENKINS_PUBLIC_URL}/job/demo-pipeline/ into a pipeline's references and click Run.
+jobs:
+  - script: |
+      pipelineJob('demo-pipeline') {
+        description("Seeded demo job - link it in an AgilePlanner pipeline's references and click Run. The pipeline's stages are synced onto this job's script at each run.")
+        definition {
+          cps {
+            sandbox()
+            script('''pipeline {
+                agent any
+                stages {
+                    stage('Build') {
+                        steps {
+                            echo 'Hello from the AgilePlanner demo pipeline'
+                        }
+                    }
+                }
+            }''')
+          }
+        }
+      }

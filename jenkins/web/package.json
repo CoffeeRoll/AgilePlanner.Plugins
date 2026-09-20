@@ -1,0 +1,11 @@
+{
+  "name": "@agileplanner/plugin-jenkins",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Jenkins plugin \u2014 the frontend half, beside the backend it belongs to.",
+  "main": "src/index.tsx",
+  "scripts": {
+    "build": "vite build"
+  }
+}

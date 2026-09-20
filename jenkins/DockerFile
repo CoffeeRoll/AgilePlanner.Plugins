@@ -1,0 +1,16 @@
+# Jenkins LTS with plugins preinstalled and configuration-as-code, so it comes up ready to
+# use: no setup wizard, a known admin account, and pipeline/git support out of the box.
+FROM jenkins/jenkins:lts-jdk17
+
+# Preinstall plugins (pipeline suite, git + Gitea SCM support, configuration-as-code).
+COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
+RUN jenkins-plugin-cli -f /usr/share/jenkins/ref/plugins.txt
+
+# Configuration-as-code: admin account + base settings from environment variables.
+COPY casc.yaml /usr/share/jenkins/ref/casc.yaml
+ENV CASC_JENKINS_CONFIG=/usr/share/jenkins/ref/casc.yaml
+
+# Skip the interactive setup wizard; JCasC above is authoritative.
+ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false"
+
+EXPOSE 8080

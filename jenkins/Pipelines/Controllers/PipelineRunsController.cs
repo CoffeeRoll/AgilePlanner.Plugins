@@ -1,0 +1,162 @@
+using AgilePlanner.PluginSdk;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
+
+/// <summary>
+/// Reading a pipeline's CI runs, so the stages can be watched without leaving the app.
+/// </summary>
+/// <remarks>
+/// Read-only by design (Specs/PipelineEditor.md, "Live run visibility"). Approving input, aborting
+/// and replaying stay in Jenkins, where the UI is better and where getting permissions subtly
+/// wrong has real consequences.
+///
+/// Nothing here is stored. Jenkins owns the runs and is online, so these read through. The one
+/// thing worth persisting later is a trigger record - who pressed Run and when - because that is
+/// the only part that cannot be recovered from Jenkins afterwards.
+/// </remarks>
+[ApiController]
+[Authorize]
+[Route("api/v1/pipelines/{id:long}/runs")]
+public sealed class PipelineRunsController(
+    IPipelineService _pipelines,
+    IProjectAccess _access,
+    WorkflowApiClient _ci) : ControllerBase
+{
+    /// <summary>
+    /// Recent runs, newest first, without stage detail.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> List(long id, CancellationToken ct)
+    {
+        if (await Resolve(id) is not { } resolved)
+        {
+            return await Denied(id);
+        }
+        var (jobUrl, _) = resolved;
+
+        if (jobUrl is null)
+        {
+            return Ok(new PipelineRunsDto { NotLinked = true });
+        }
+
+        var fetch = await _ci.GetRunsAsync(jobUrl, CallerToken, ct);
+        if (fetch is { NotSupported: true })
+        {
+            return Ok(new PipelineRunsDto { StageDetailUnavailable = true });
+        }
+        if (fetch.Body is null)
+        {
+            return Ok(new PipelineRunsDto { Unavailable = fetch.Unavailable });
+        }
+
+        return Ok(new PipelineRunsDto
+        {
+            Runs = WorkflowApiReader.ReadRuns(fetch.Body, jobUrl),
+        });
+    }
+
+    /// <summary>
+    /// One run, with its stages. This is what the stage strip renders.
+    /// </summary>
+    [HttpGet("{number:int}")]
+    public async Task<IActionResult> Get(long id, int number, CancellationToken ct)
+    {
+        if (await Resolve(id) is not { } resolved)
+        {
+            return await Denied(id);
+        }
+        var (jobUrl, _) = resolved;
+
+        if (jobUrl is null)
+        {
+            return Ok(new PipelineRunsDto { NotLinked = true });
+        }
+
+        var fetch = await _ci.GetRunAsync(jobUrl, number, CallerToken, ct);
+        if (fetch is { NotSupported: true })
+        {
+            return Ok(new PipelineRunsDto { StageDetailUnavailable = true });
+        }
+        if (fetch.Body is null)
+        {
+            return Ok(new PipelineRunsDto { Unavailable = fetch.Unavailable });
+        }
+
+        var run = WorkflowApiReader.ReadRun(fetch.Body, jobUrl);
+        return Ok(new PipelineRunsDto
+        {
+            Runs = run is null ? [] : [run],
+        });
+    }
+
+    /// <summary>
+    /// One stage's log, as plain text.
+    /// </summary>
+    [HttpGet("{number:int}/stages/{stageId}/log")]
+    public async Task<IActionResult> StageLog(long id, int number, string stageId, CancellationToken ct)
+    {
+        if (await Resolve(id) is not { } resolved)
+        {
+            return await Denied(id);
+        }
+        var (jobUrl, _) = resolved;
+        if (jobUrl is null)
+        {
+            return NotFound();
+        }
+
+        var fetch = await _ci.GetStageLogAsync(jobUrl, number, stageId, CallerToken, ct);
+        if (fetch.Body is null)
+        {
+            // A missing log is an ordinary outcome mid-run, so it reads as empty rather than as
+            // an error the user has to interpret.
+            return Ok(new { text = "", unavailable = fetch.Unavailable });
+        }
+
+        return Ok(new { text = fetch.Body, unavailable = (string?)null });
+    }
+
+    /// <summary>
+    /// The pipeline's job URL, once the caller is known to be allowed to see it.
+    /// Null result means refuse; a null jobUrl inside the result means "not linked".
+    /// </summary>
+    private async Task<(string? JobUrl, long ProjectId)?> Resolve(long id)
+    {
+        var pipeline = await _pipelines.GetDtoAsync(id);
+        if (pipeline is null)
+        {
+            return null;
+        }
+        // Read access, not edit: watching a run is not changing one.
+        return await _access.CanAccessAsync(pipeline.ProjectId, User)
+            ? (pipeline.JobUrl, pipeline.ProjectId)
+            : null;
+    }
+
+    /// <summary>
+    /// 404 for a pipeline that does not exist, 403 when it does and the caller cannot see
+    /// it. Kept apart so a refusal does not disclose which pipelines exist.
+    /// </summary>
+    private async Task<IActionResult> Denied(long id) =>
+        await _pipelines.GetDtoAsync(id) is null ? NotFound() : Forbid();
+
+    /// <summary>
+    /// The caller's own bearer token, forwarded so Jenkins answers as them.
+    /// </summary>
+    private string? CallerToken
+    {
+        get
+        {
+            var header = Request.Headers.Authorization.ToString();
+            return header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? header["Bearer ".Length..]
+                : null;
+        }
+    }
+}

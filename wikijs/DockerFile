@@ -1,0 +1,19 @@
+# Use the official Wiki.js base image
+FROM requarks/wiki:2
+
+# Wiki.js v2 has no CSP support — its only framing control is securityIframe, which is an
+# all-or-nothing X-Frame-Options: deny. We keep that OFF (oidc-setup.sh) so the app can embed
+# wiki pages, and patch the security middleware so a FRAME_ANCESTORS env var emits a SCOPED
+# frame-ancestors CSP instead: only the listed origins may frame the wiki, restoring
+# clickjacking protection against everyone else. The grep makes the build fail loudly if a
+# future base image moves the anchor line.
+USER root
+RUN sed -i "s|res.set('X-XSS-Protection', '1; mode=block')|if (process.env.FRAME_ANCESTORS) { res.set('Content-Security-Policy', 'frame-ancestors ' + process.env.FRAME_ANCESTORS) }\n  res.set('X-XSS-Protection', '1; mode=block')|" server/middlewares/security.js \
+ && grep -q "FRAME_ANCESTORS" server/middlewares/security.js
+USER node
+
+# Expose the default Wiki.js port
+EXPOSE 3000
+
+# Start Wiki.js
+CMD ["node", "server"]
