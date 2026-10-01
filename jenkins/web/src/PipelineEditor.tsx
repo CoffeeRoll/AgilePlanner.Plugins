@@ -345,7 +345,7 @@ function StageCard({
                 !library.template
                   ? `Linked to ${stage.templateRef}, which no longer exists in the library`
                   : library.differs
-                    ? `Linked to ${library.template.name} (${stage.templateRef}) — local steps differ`
+                    ? `Linked to ${library.template.name} (${stage.templateRef}) - local steps differ`
                     : `Linked to ${library.template.name} (${stage.templateRef})`
               }
             >
@@ -365,7 +365,7 @@ function StageCard({
                   <SyncIcon fontSize="inherit" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={`Push these steps to the library — updates ${stage.templateRef} everywhere it's used`}>
+              <Tooltip title={`Push these steps to the library - updates ${stage.templateRef} everywhere it's used`}>
                 <IconButton size="small"
                   onClick={() => onUpdateTemplate(library.template!.id, library.template!.name, stage.steps)}>
                   <UploadIcon fontSize="inherit" />
@@ -477,7 +477,7 @@ function StageCard({
           })}
           {stage.steps.length === 0 && (
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              No steps — add one below.
+              No steps - add one below.
             </Typography>
           )}
         </Stack>
@@ -684,7 +684,7 @@ function VisualPipelineEditor({
                       onChange={(e) => setNode(ni, { ...node, failFast: e.target.checked })}
                     />
                   }
-                  label={<Typography variant="body2">Fail fast — stop the others when one fails</Typography>}
+                  label={<Typography variant="body2">Fail fast - stop the others when one fails</Typography>}
                 />
               )}
 
@@ -693,7 +693,7 @@ function VisualPipelineEditor({
                 // with no name is not something Jenkins will run. New groups are named for you, so
                 // this only appears when somebody clears the field.
                 <Alert severity="warning" variant="outlined">
-                  This group needs a name — it becomes a stage in the Jenkinsfile, and every stage
+                  This group needs a name - it becomes a stage in the Jenkinsfile, and every stage
                   needs one.
                 </Alert>
               )}
@@ -705,7 +705,7 @@ function VisualPipelineEditor({
               {duplicates.length > 0 && (
                 <Alert severity="warning" variant="outlined">
                   Two branches are called “{duplicates[0]}”. Jenkins identifies branches by name, and so
-                  does the run view — give them different names.
+                  does the run view - give them different names.
                 </Alert>
               )}
 

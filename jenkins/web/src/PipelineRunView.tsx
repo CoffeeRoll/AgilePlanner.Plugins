@@ -136,7 +136,7 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
           </>
         ) : (
           <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
-            No runs yet — this is what will run.
+            No runs yet - this is what will run.
           </Typography>
         )}
         <Box sx={{ flex: 1 }} />
@@ -228,7 +228,7 @@ function RunHistory({
             label={`#${run.number} · ${run.durationMs > 0 ? formatDuration(run.durationMs) : statusLabel(run.status)}`}
             // The state in words as well as colour - the chip colour alone is the same information
             // this page just stopped relying on everywhere else.
-            title={`${statusLabel(run.status)}${run.startedAt ? ` — ${new Date(run.startedAt).toLocaleString()}` : ""}`}
+            title={`${statusLabel(run.status)}${run.startedAt ? ` - ${new Date(run.startedAt).toLocaleString()}` : ""}`}
           />
         ))}
       </Stack>

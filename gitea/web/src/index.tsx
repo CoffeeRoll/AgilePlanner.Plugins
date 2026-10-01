@@ -231,7 +231,7 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
               Branch {done.name} created
               {done.url && (
                 <>
-                  {" — "}
+                  {" - "}
                   <MuiLink href={done.url} target="_blank" rel="noopener" color="inherit" underline="always">
                     view in Gitea
                   </MuiLink>

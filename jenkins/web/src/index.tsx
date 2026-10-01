@@ -71,7 +71,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
               {result.message ?? (result.started ? "Build queued." : "The run couldn't be triggered.")}
               {result.url && (
                 <>
-                  {" — "}
+                  {" - "}
                   <MuiLink href={result.url} target="_blank" rel="noopener" color="inherit" underline="always">
                     open Jenkins
                   </MuiLink>

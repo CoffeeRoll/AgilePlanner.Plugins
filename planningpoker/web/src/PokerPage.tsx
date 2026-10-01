@@ -126,7 +126,7 @@ function PokerLobby({
           color: "text.secondary",
           mb: 2
         }}>
-        Join an open room, or open your own — as facilitator you pick the task, reveal the votes, and apply the estimate.
+        Join an open room, or open your own - as facilitator you pick the task, reveal the votes, and apply the estimate.
       </Typography>
 
       {error && (

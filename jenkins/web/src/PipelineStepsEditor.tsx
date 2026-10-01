@@ -89,7 +89,7 @@ export default function PipelineStepsEditor({
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          No steps — add one below.
+          No steps - add one below.
         </Typography>
       )}
       {canEdit && (

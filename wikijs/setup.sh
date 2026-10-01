@@ -1,7 +1,7 @@
 echo "Waiting for Wiki.js at $WIKIJS_URL ...";
 for i in $(seq 1 100); do
   # NOT `$(curl ... || echo 000)`: on a failure curl's -w still prints 000 AND the fallback
-  # appends another, so the result is "000000" — which is not equal to "000", so the wait
+  # appends another, so the result is "000000" - which is not equal to "000", so the wait
   # below ends on the very first attempt. The POST then lands before the setup routes are
   # registered, 404s, and Wiki.js is left sitting on its wizard forever.
   code=$(curl -s -o /dev/null -w "%{http_code}" "$WIKIJS_URL/") || code=000;

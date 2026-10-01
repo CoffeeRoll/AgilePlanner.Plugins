@@ -36,14 +36,14 @@ GRES=$(gql "$(group_body)");
 echo "group update: $(echo "$GRES" | jq -c '.data.groups.update.responseResult // .errors')";
 echo "setting site host to $WIKI_PUBLIC_URL BEFORE the strategy update (passport bakes";
 echo "the OAuth callback URL from the site host when strategies reload)...";
-echo "also disabling securityIframe (would send X-Frame-Options: deny) — framing is instead";
+echo "also disabling securityIframe (would send X-Frame-Options: deny) - framing is instead";
 echo "scoped to the app's origin by the FRAME_ANCESTORS CSP patched into the image (DockerFile),";
 echo "so requirement pages embed in the app while other origins still can't frame the wiki.";
 HRES=$(gql "$(jq -n --arg h "$WIKI_PUBLIC_URL" '{query:"mutation($h:String!){site{updateConfig(host:$h,securityIframe:false){responseResult{succeeded message}}}}",variables:{h:$h}}')");
 echo "site host + iframe policy: $(echo "$HRES" | jq -c '.data.site.updateConfig.responseResult // .errors')";
 
 echo "injecting head script so an EMBEDDED wiki page (in an iframe, e.g. the requirements";
-echo "editor's Wiki tab) hides its chrome — header, nav drawer, footer — leaving just the";
+echo "editor's Wiki tab) hides its chrome - header, nav drawer, footer - leaving just the";
 echo "content, headings and comments. Gated on window.self!==window.top so direct wiki";
 echo "browsing keeps full chrome. Current theming values are preserved (only injectHead set).";
 TCFG=$(gql '{"query":"{theming{config{theme iconset darkMode tocPosition injectCSS injectHead injectBody}}}"}' | jq '.data.theming.config');

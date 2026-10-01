@@ -289,7 +289,7 @@ function StageEditorDialog({
         }}>
           {stage && stage.usedByPipelineCount > 0 && (
             <Alert severity="info">
-              {usedBy(stage.usedByPipelineCount)} reference this stage — they'll show it as changed until pulled.
+              {usedBy(stage.usedByPipelineCount)} reference this stage - they'll show it as changed until pulled.
             </Alert>
           )}
           <TextField

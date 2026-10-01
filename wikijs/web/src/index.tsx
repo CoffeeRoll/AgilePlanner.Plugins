@@ -191,7 +191,7 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
         <Typography variant="body2" sx={{
           color: "text.secondary"
         }}>
-          The wiki page couldn't be loaded — is the wiki running?
+          The wiki page couldn't be loaded - is the wiki running?
         </Typography>
       )}
     </Paper>
