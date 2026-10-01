@@ -97,7 +97,7 @@ function RepoBranchFields({
           setBranch(next?.defaultBranch ?? "");
         }}
         helperText={
-          isLoading ? "Loading repositories..." : giteaRepos.length === 0 ? "No repositories are visible in Gitea." : undefined
+          isLoading ? "Loading repositories…" : giteaRepos.length === 0 ? "No repositories are visible in Gitea." : undefined
         }
       >
         {giteaRepos.map((r) => (
@@ -215,7 +215,7 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
             disabled={creating || !repo || !fromBranch || !name.trim()}
             onClick={() => void create()}
           >
-            {creating ? "Creating..." : "Create branch"}
+            {creating ? "Creating…" : "Create branch"}
           </Button>
         </DialogActions>
       </Dialog>

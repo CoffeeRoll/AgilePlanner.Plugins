@@ -47,7 +47,7 @@ export default function PipelineRunsPage() {
 
       {/* Matches the other pipeline pages: an h4 title with a caption under it. */}
       <Typography variant="h4">
-        {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? "Loading..." : "Pipeline not found"}
+        {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? "Loading…" : "Pipeline not found"}
       </Typography>
       <Typography variant="caption" sx={{ color: "text.secondary" }}>
         Every stage in this pipeline, and what the selected run did with it.

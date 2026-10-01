@@ -249,7 +249,7 @@ export default function PipelinesPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading...</Typography>
+    }}>Loading…</Typography>
   );
 
   const filtered = pipelines.length > 0 && shown.length === 0;
@@ -286,7 +286,7 @@ export default function PipelinesPage() {
                   color: "text.secondary",
                   mr: "auto"
                 }}>
-                A build is running - refreshing automatically...
+                A build is running - refreshing automatically…
               </Typography>
             )}
             <Tooltip title="Refresh statuses">
@@ -312,7 +312,7 @@ export default function PipelinesPage() {
           {isLoading ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>Loading...</Typography>
+        }}>Loading…</Typography>
       ) : pipelines.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
           <Typography sx={{
@@ -335,7 +335,7 @@ export default function PipelinesPage() {
             }}>
             <TextField
               size="small"
-              placeholder="Search pipelines..."
+              placeholder="Search pipelines…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{ minWidth: 220, flex: 1 }}
@@ -479,7 +479,7 @@ export default function PipelinesPage() {
         <DialogTitle>Delete pipeline?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {confirmDelete?.refCode} "{confirmDelete?.name}" will be removed. The CI job it references
+            {confirmDelete?.refCode} “{confirmDelete?.name}” will be removed. The CI job it references
             is not affected.
           </Typography>
         </DialogContent>

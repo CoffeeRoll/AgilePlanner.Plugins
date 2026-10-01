@@ -86,7 +86,7 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
         }
       >
         <Button size="small" variant="outlined" startIcon={<MenuBookIcon />} disabled={publishing} onClick={editOnWiki}>
-          {publishing ? "Opening..." : "Edit on Wiki.js"}
+          {publishing ? "Opening…" : "Edit on Wiki.js"}
         </Button>
       </Tooltip>
     </Stack>
@@ -125,7 +125,7 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
           color: "text.secondary"
         }}>
           Live from Wiki.js
-          {view === "rendered" && content?.updatedAt ? ` | updated ${new Date(content.updatedAt).toLocaleString()}` : ""}
+          {view === "rendered" && content?.updatedAt ? ` · updated ${new Date(content.updatedAt).toLocaleString()}` : ""}
         </Typography>
         <Stack direction="row" spacing={1} sx={{
           alignItems: "center"
@@ -180,7 +180,7 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
         <Typography variant="body2" sx={{
           color: "text.secondary"
         }}>
-          Loading wiki page...
+          Loading wiki page…
         </Typography>
       ) : content ? (
         // Wide wiki content (tables, diagrams) scrolls inside this box instead of widening the page.

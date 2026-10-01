@@ -18,7 +18,7 @@ describe("jenkinsfile round-trip", () => {
     agent: "any",
     nodes: [
       { kind: "stage", stage: { name: "Build", steps: [{ type: "checkout", text: "" }, { type: "sh", text: "make build" }] } },
-      { kind: "stage", stage: { name: "Test", steps: [{ type: "echo", text: "testing..." }, { type: "custom", text: "junit 'reports/**/*.xml'" }] } },
+      { kind: "stage", stage: { name: "Test", steps: [{ type: "echo", text: "testing…" }, { type: "custom", text: "junit 'reports/**/*.xml'" }] } },
     ],
   };
 

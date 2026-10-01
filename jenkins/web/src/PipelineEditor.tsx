@@ -140,7 +140,7 @@ export default function PipelineEditor({
     }
     const parsed = parseJenkinsfile(definition);
     if (!parsed) {
-      setViewError("This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel...). Keep editing it as code.");
+      setViewError("This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel…). Keep editing it as code.");
       return;
     }
     setModel(parsed);
@@ -230,7 +230,7 @@ export default function PipelineEditor({
               disabled={saving || !dirty || !name.trim()}
               onClick={() => onSave(name.trim(), effectiveDefinition)}
             >
-              {saving ? "Saving..." : "Save"}
+              {saving ? "Saving…" : "Save"}
             </Button>
           </Stack>
         )}
@@ -255,7 +255,7 @@ export default function PipelineEditor({
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} | Work items can
+          Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} · Work items can
           reference this as {pipeline.refCode}.
         </Typography>
       </Stack>
@@ -264,7 +264,7 @@ export default function PipelineEditor({
         <DialogTitle>Delete pipeline?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {pipeline.refCode} "{name}" will be removed. The CI job it references is not affected.
+            {pipeline.refCode} “{name}” will be removed. The CI job it references is not affected.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -566,7 +566,7 @@ function VisualPipelineEditor({
         >
           <MenuItem value="any">Any agent</MenuItem>
           <MenuItem value="none">None (per stage)</MenuItem>
-          <MenuItem value="label">By label...</MenuItem>
+          <MenuItem value="label">By label…</MenuItem>
         </TextField>
         {agentChoice === "label" && (
           <TextField
@@ -704,7 +704,7 @@ function VisualPipelineEditor({
               )}
               {duplicates.length > 0 && (
                 <Alert severity="warning" variant="outlined">
-                  Two branches are called "{duplicates[0]}". Jenkins identifies branches by name, and so
+                  Two branches are called “{duplicates[0]}”. Jenkins identifies branches by name, and so
                   does the run view - give them different names.
                 </Alert>
               )}

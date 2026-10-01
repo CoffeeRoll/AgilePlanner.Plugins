@@ -55,7 +55,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
             disabled={running}
             onClick={run}
           >
-            {running ? "Starting..." : "Run"}
+            {running ? "Starting…" : "Run"}
           </Button>
         </span>
       </Tooltip>

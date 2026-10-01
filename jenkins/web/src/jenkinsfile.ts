@@ -63,7 +63,7 @@ export function leafStages(model: PipelineModel): PipelineStage[] {
 
 export const STEP_TYPES: { value: StepType; label: string; placeholder: string }[] = [
   { value: "sh", label: "Shell", placeholder: "make build" },
-  { value: "echo", label: "Print", placeholder: "Building..." },
+  { value: "echo", label: "Print", placeholder: "Building…" },
   { value: "checkout", label: "Checkout SCM", placeholder: "" },
   { value: "custom", label: "Custom", placeholder: "junit 'reports/**/*.xml'" },
 ];

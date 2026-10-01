@@ -70,7 +70,7 @@ export default function PokerPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading...</Typography>
+    }}>Loading…</Typography>
   );
 
   return sessionId != null ? (
@@ -239,7 +239,7 @@ function PokerRoom({
   if (!session) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading...</Typography>
+    }}>Loading…</Typography>
   );
 
   const isFacilitator = session.isFacilitator;
@@ -301,7 +301,7 @@ function PokerRoom({
             }}>
               {isFacilitator
                 ? "Pick a task from the backlog to start estimating."
-                : "Waiting for the facilitator to pick a task..."}
+                : "Waiting for the facilitator to pick a task…"}
             </Typography>
           </Paper>
         ) : (
@@ -445,7 +445,7 @@ function VotingColumn({
             mb: 2
           }}>
           {average != null ? `Average ${average}` : "No numeric votes"}
-          {specials > 0 ? ` | ${specials} flagged for discussion / more info` : ""}
+          {specials > 0 ? ` · ${specials} flagged for discussion / more info` : ""}
         </Typography>
       )}
 
