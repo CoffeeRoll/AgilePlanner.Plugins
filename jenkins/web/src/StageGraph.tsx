@@ -98,7 +98,7 @@ const STATUS: Record<RunStatus, { glyph: string; label: string; tone: Tone; done
   // The two that look alike and are not: Skipped will never run (something before it failed, or a
   // `when` excluded it), Pending has not run YET. Saying "Skipped" for both was the old behaviour
   // and it is the difference between a pipeline that is progressing and one that gave up.
-  Skipped:       { glyph: "–", label: "Not run",     tone: "neutral", done: true },
+  Skipped:       { glyph: "-", label: "Not run",     tone: "neutral", done: true },
   Pending:       { glyph: "○", label: "Not started", tone: "neutral", done: false },
   Unknown:       { glyph: "?", label: "Unknown",     tone: "neutral", done: false },
 };
@@ -321,7 +321,7 @@ function StageNode({
         </Typography>
         {node.durationMs > 0 && (
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            · {formatDuration(node.durationMs)}
+            | {formatDuration(node.durationMs)}
           </Typography>
         )}
       </Stack>

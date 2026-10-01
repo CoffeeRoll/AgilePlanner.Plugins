@@ -59,7 +59,7 @@ describe("frontend plugin boundary", () => {
         expect(
           escaping,
           `${file} imports ${escaping.join(", ")} from outside its plugin. Import it from ` +
-            `"@agileplanner/plugin-sdk" instead — and if the SDK does not export it yet, that ` +
+            `"@agileplanner/plugin-sdk" instead - and if the SDK does not export it yet, that ` +
             `is the decision to make: adding it to the SDK is adding it to the plugin contract.`,
         ).toEqual([]);
       });

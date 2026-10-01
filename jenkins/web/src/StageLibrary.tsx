@@ -93,7 +93,7 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
       {isLoading ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>Loading…</Typography>
+        }}>Loading...</Typography>
       ) : stages.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
           <Typography sx={{
@@ -106,7 +106,7 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
         <>
           <TextField
             size="small"
-            placeholder="Search stages…"
+            placeholder="Search stages..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             sx={{ minWidth: 220, mb: 1.5 }}
@@ -155,7 +155,7 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
         <DialogTitle>Delete stage?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {confirmDelete?.refCode} “{confirmDelete?.name}” will be removed from the library.
+            {confirmDelete?.refCode} "{confirmDelete?.name}" will be removed from the library.
             {confirmDelete && confirmDelete.usedByPipelineCount > 0
               ? ` ${usedBy(confirmDelete.usedByPipelineCount)} keep their copy of the steps, but lose the link.`
               : ""}
@@ -289,7 +289,7 @@ function StageEditorDialog({
         }}>
           {stage && stage.usedByPipelineCount > 0 && (
             <Alert severity="info">
-              {usedBy(stage.usedByPipelineCount)} reference this stage — they'll show it as changed until pulled.
+              {usedBy(stage.usedByPipelineCount)} reference this stage - they'll show it as changed until pulled.
             </Alert>
           )}
           <TextField

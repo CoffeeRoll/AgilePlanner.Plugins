@@ -95,7 +95,7 @@ export default function PokerBacklog({
       <Stack spacing={1} sx={{ flexShrink: 0 }}>
         <TextField
           size="small"
-          placeholder="Search tasks…"
+          placeholder="Search tasks..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -117,7 +117,7 @@ export default function PokerBacklog({
             <MenuItem value="none">No epic</MenuItem>
             {epics.map((e) => (
               <MenuItem key={e.id} value={String(e.id)}>
-                {cardRef(e)} · {e.title}
+                {cardRef(e)} | {e.title}
               </MenuItem>
             ))}
           </TextField>

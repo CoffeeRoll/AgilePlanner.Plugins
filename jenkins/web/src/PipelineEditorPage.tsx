@@ -34,7 +34,7 @@ export default function PipelineEditorPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>Loading...</Typography>
   );
 
   return (
@@ -68,7 +68,7 @@ export default function PipelineEditorPage() {
       {isLoading || !pipeline ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>{isLoading ? "Loading…" : "Pipeline not found."}</Typography>
+        }}>{isLoading ? "Loading..." : "Pipeline not found."}</Typography>
       ) : (
         <PipelineEditor
           pipeline={pipeline}

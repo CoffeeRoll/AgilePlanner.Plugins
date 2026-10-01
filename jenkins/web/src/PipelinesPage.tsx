@@ -249,7 +249,7 @@ export default function PipelinesPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>Loading...</Typography>
   );
 
   const filtered = pipelines.length > 0 && shown.length === 0;
@@ -260,7 +260,7 @@ export default function PipelinesPage() {
       <Typography variant="caption" sx={{
         color: "text.secondary"
       }}>
-        CI/CD definitions — linked to the Jenkins jobs that run them and the work they deliver.
+        CI/CD definitions - linked to the Jenkins jobs that run them and the work they deliver.
       </Typography>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: "divider", mt: 1, mb: 2 }}>
         <Tab label="Pipelines" />
@@ -286,7 +286,7 @@ export default function PipelinesPage() {
                   color: "text.secondary",
                   mr: "auto"
                 }}>
-                A build is running — refreshing automatically…
+                A build is running - refreshing automatically...
               </Typography>
             )}
             <Tooltip title="Refresh statuses">
@@ -312,7 +312,7 @@ export default function PipelinesPage() {
           {isLoading ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>Loading…</Typography>
+        }}>Loading...</Typography>
       ) : pipelines.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
           <Typography sx={{
@@ -335,7 +335,7 @@ export default function PipelinesPage() {
             }}>
             <TextField
               size="small"
-              placeholder="Search pipelines…"
+              placeholder="Search pipelines..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{ minWidth: 220, flex: 1 }}
@@ -479,7 +479,7 @@ export default function PipelinesPage() {
         <DialogTitle>Delete pipeline?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {confirmDelete?.refCode} “{confirmDelete?.name}” will be removed. The CI job it references
+            {confirmDelete?.refCode} "{confirmDelete?.name}" will be removed. The CI job it references
             is not affected.
           </Typography>
         </DialogContent>
@@ -502,7 +502,7 @@ export default function PipelinesPage() {
               {runResult.message ?? (runResult.started ? "Build queued." : "The run couldn't be triggered.")}
               {runResult.url && (
                 <>
-                  {" — "}
+                  {" - "}
                   <Link href={runResult.url} target="_blank" rel="noopener" color="inherit" underline="always">
                     open CI
                   </Link>
@@ -593,7 +593,7 @@ function PipelineCard({
       </CardContent>
       <CardActions sx={{ justifyContent: "space-between" }}>
         {canEdit ? (
-          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job — created on first run"}>
+          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job - created on first run"}>
             <span>
               <Button size="small" color="success" startIcon={<PlayArrowIcon />} onClick={onRun}>
                 Run
@@ -715,7 +715,7 @@ function PipelineTableRow({
       </TableCell>
       {canEdit && (
         <TableCell align="right" sx={{ whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
-          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job — created on first run"}>
+          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job - created on first run"}>
             <span>
               <IconButton size="small" color="success" onClick={onRun} aria-label="Run">
                 <PlayArrowIcon fontSize="small" />

@@ -140,7 +140,7 @@ export default function PipelineEditor({
     }
     const parsed = parseJenkinsfile(definition);
     if (!parsed) {
-      setViewError("This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel…). Keep editing it as code.");
+      setViewError("This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel...). Keep editing it as code.");
       return;
     }
     setModel(parsed);
@@ -230,7 +230,7 @@ export default function PipelineEditor({
               disabled={saving || !dirty || !name.trim()}
               onClick={() => onSave(name.trim(), effectiveDefinition)}
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? "Saving..." : "Save"}
             </Button>
           </Stack>
         )}
@@ -255,7 +255,7 @@ export default function PipelineEditor({
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} · Work items can
+          Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} | Work items can
           reference this as {pipeline.refCode}.
         </Typography>
       </Stack>
@@ -264,7 +264,7 @@ export default function PipelineEditor({
         <DialogTitle>Delete pipeline?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {pipeline.refCode} “{name}” will be removed. The CI job it references is not affected.
+            {pipeline.refCode} "{name}" will be removed. The CI job it references is not affected.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -345,7 +345,7 @@ function StageCard({
                 !library.template
                   ? `Linked to ${stage.templateRef}, which no longer exists in the library`
                   : library.differs
-                    ? `Linked to ${library.template.name} (${stage.templateRef}) — local steps differ`
+                    ? `Linked to ${library.template.name} (${stage.templateRef}) - local steps differ`
                     : `Linked to ${library.template.name} (${stage.templateRef})`
               }
             >
@@ -365,7 +365,7 @@ function StageCard({
                   <SyncIcon fontSize="inherit" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={`Push these steps to the library — updates ${stage.templateRef} everywhere it's used`}>
+              <Tooltip title={`Push these steps to the library - updates ${stage.templateRef} everywhere it's used`}>
                 <IconButton size="small"
                   onClick={() => onUpdateTemplate(library.template!.id, library.template!.name, stage.steps)}>
                   <UploadIcon fontSize="inherit" />
@@ -477,7 +477,7 @@ function StageCard({
           })}
           {stage.steps.length === 0 && (
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              No steps — add one below.
+              No steps - add one below.
             </Typography>
           )}
         </Stack>
@@ -566,7 +566,7 @@ function VisualPipelineEditor({
         >
           <MenuItem value="any">Any agent</MenuItem>
           <MenuItem value="none">None (per stage)</MenuItem>
-          <MenuItem value="label">By label…</MenuItem>
+          <MenuItem value="label">By label...</MenuItem>
         </TextField>
         {agentChoice === "label" && (
           <TextField
@@ -684,7 +684,7 @@ function VisualPipelineEditor({
                       onChange={(e) => setNode(ni, { ...node, failFast: e.target.checked })}
                     />
                   }
-                  label={<Typography variant="body2">Fail fast — stop the others when one fails</Typography>}
+                  label={<Typography variant="body2">Fail fast - stop the others when one fails</Typography>}
                 />
               )}
 
@@ -693,7 +693,7 @@ function VisualPipelineEditor({
                 // with no name is not something Jenkins will run. New groups are named for you, so
                 // this only appears when somebody clears the field.
                 <Alert severity="warning" variant="outlined">
-                  This group needs a name — it becomes a stage in the Jenkinsfile, and every stage
+                  This group needs a name - it becomes a stage in the Jenkinsfile, and every stage
                   needs one.
                 </Alert>
               )}
@@ -704,8 +704,8 @@ function VisualPipelineEditor({
               )}
               {duplicates.length > 0 && (
                 <Alert severity="warning" variant="outlined">
-                  Two branches are called “{duplicates[0]}”. Jenkins identifies branches by name, and so
-                  does the run view — give them different names.
+                  Two branches are called "{duplicates[0]}". Jenkins identifies branches by name, and so
+                  does the run view - give them different names.
                 </Alert>
               )}
 
