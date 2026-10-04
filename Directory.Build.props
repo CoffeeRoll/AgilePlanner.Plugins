@@ -19,7 +19,7 @@
 
     <!-- One version for the whole repo: first-party plugins track the contract in lockstep, and
          the host refuses a plugin built against a version it does not provide. -->
-    <AgilePlannerSdkVersion>1.0.0</AgilePlannerSdkVersion>
+    <AgilePlannerSdkVersion>3.0.0</AgilePlannerSdkVersion>
 
     <!-- The version every plugin package is published at. One property, read by both MSBuild and
          scripts/pack-plugins.mjs, because a packed version that disagrees with the built one is a
