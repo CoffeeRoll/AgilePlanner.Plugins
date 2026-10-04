@@ -32,7 +32,7 @@
 
     <!-- Every plugin package states its licence. The installer shows it before an administrator
          confirms (Specs/PluginInstallation.md in core), and a field that is sometimes blank
-         trains people to skip reading it — so it lives here rather than per plugin, where one
+         trains people to skip reading it, so it lives here rather than per plugin, where one
          could be forgotten. -->
     <PluginLicense>Apache-2.0</PluginLicense>
 

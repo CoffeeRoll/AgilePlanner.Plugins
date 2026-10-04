@@ -28,7 +28,9 @@ public abstract class AuditableEntity
 /// <see cref="FacilitatorUserId"/> are <b>soft references</b> (bare ids, no navigations and no
 /// cross-schema FKs): the plugin's schema stays independent of core's. Rooms are ephemeral, so a
 /// row left pointing at a deleted card or project is harmless - reads resolve it through
-/// <c>IWorkItemAccess</c>, which returns null and the room simply shows no task.
+/// <c>IPluginData</c> (<c>WorkItems.GetAsync</c>), which returns null once the card is gone, so
+/// the room simply shows no task. Note that is the MISSING case only: an item in a project the
+/// acting user may not read throws instead, which a room should not be swallowing.
 /// </remarks>
 public class PokerSession : AuditableEntity
 {

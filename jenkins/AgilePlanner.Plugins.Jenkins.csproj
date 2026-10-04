@@ -2,11 +2,8 @@
 
   <ItemGroup>
     <!-- This plugin owns tables, so it needs the data helpers (AddPluginDbContext, PluginSchema).
-         A separate package from the contract because most plugins do not — see
-         Specs/DtoContractPackaging.md. Deferred to the host at runtime like the SDK itself. -->
-    <!-- This plugin owns tables, so it needs the data helpers (AddPluginDbContext, PluginSchema).
-         A separate package from the contract because most plugins do not — see
-         DtoContractPackaging.md in core. Deferred to the host at runtime like the SDK itself. -->
+         A separate package from the contract because most plugins do not; see
+         Specs/DtoContractPackaging.md in core. Deferred to the host at runtime like the SDK itself. -->
     <PackageReference Include="AgilePlanner.PluginSdk.Data" Version="$(AgilePlannerSdkVersion)" />
   </ItemGroup>
 
