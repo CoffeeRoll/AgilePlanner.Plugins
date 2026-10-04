@@ -1,7 +1,7 @@
 # AgilePlanner.Plugins
 
 The first-party AgilePlanner plugins. One directory per plugin, each built against the **published
-SDK packages** — exactly as a third-party plugin is.
+SDK packages**, exactly as a third-party plugin is.
 
 | Directory | Plugin | Owns tables | Frontend |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Each has a README of its own describing what it provides and what it needs.
 ## Why these are not in core
 
 Because a plugin built inside the core repository proves nothing. Every contract gap is invisible
-there — a type the SDK forgot to export is reachable anyway, since the whole solution is present.
+there: a type the SDK forgot to export is reachable anyway, since the whole solution is present.
 Here the contract arrives as packages, so a gap fails the build.
 
 **No project here may reference `../AgilePlanner` by path.** The dev inner-loop copy target is the
@@ -59,7 +59,7 @@ the layout the API expects under `plugins/`.
 
 ## Installing into a deployment
 
-A plugin is one install unit — its assembly, its `.deps.json`, and its `web/` bundle in one
+A plugin is one install unit: its assembly, its `.deps.json`, and its `web/` bundle in one
 directory named after the assembly:
 
 ```

@@ -29,8 +29,9 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.0-pre.128" />
     <PackageReference Include="xunit.v3.runner.inproc.console" Version="4.0.0-pre.128" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
+    <!-- Microsoft.Extensions.Options and .Http were listed here and are part of the shared
+         framework, so NuGet warned (NU1510) that the references do nothing. The plugins under test
+         reference what they actually need themselves. -->
   </ItemGroup>
 
   <ItemGroup>
