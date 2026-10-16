@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
 
   <!--
     Settings every first-party plugin shares. Here rather than repeated per plugin because these
@@ -19,7 +19,7 @@
 
     <!-- One version for the whole repo: first-party plugins track the contract in lockstep, and
          the host refuses a plugin built against a version it does not provide. -->
-    <AgilePlannerSdkVersion>3.0.0</AgilePlannerSdkVersion>
+    <AgilePlannerSdkVersion>3.0.1</AgilePlannerSdkVersion>
 
     <!-- The version every plugin package is published at. One property, read by both MSBuild and
          scripts/pack-plugins.mjs, because a packed version that disagrees with the built one is a
@@ -27,7 +27,7 @@
 
          Bump it for any change to a plugin: a registry treats a published version as immutable
          and answers 409 to a re-push, so "fix and republish 1.0.0" is not a thing that works. -->
-    <PluginVersion>2.4.1</PluginVersion>
+    <PluginVersion>2.5.1</PluginVersion>
     <Version>$(PluginVersion)</Version>
 
     <!-- Every plugin package states its licence. The installer shows it before an administrator
@@ -39,7 +39,7 @@
     <!-- Pinned to what the host runs. Data-owning plugins compile against EF so `dotnet ef` can
          build their model; at runtime the host's copies win, so a mismatch here is skew that
          compiles cleanly and fails later. -->
-    <EfCoreVersion>10.0.10</EfCoreVersion>
+    <EfCoreVersion>10.0.13</EfCoreVersion>
     <NpgsqlEfVersion>10.0.3</NpgsqlEfVersion>
   </PropertyGroup>
 
