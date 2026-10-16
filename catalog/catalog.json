@@ -5,7 +5,7 @@
     "name": "AgilePlanner",
     "url": "https://github.com/agileplanner"
   },
-  "generated": "2026-10-16T13:51:32.2212561Z",
+  "generated": "2026-10-16T18:00:42.0477048Z",
   "plugins": [
     {
       "id": "AgilePlanner.Plugins.Gitea",
@@ -15,12 +15,34 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.5.1",
+          "sdk": "^3",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-10-16T18:00:37.3332298Z",
+          "feed": "default",
+          "integrity": "sha384-RWTpM4\u002Bkh9MediimnL6agbx5ah4hC3ZbrZHHpI56NBlooqEwnSFg\u002BSub2s1qZ0Ei",
+          "capabilities": {
+            "required": [
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Links a branch it created back to the task it was created from."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^3",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "2.5.0",
           "sdk": "^3",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.5725327Z",
+          "published": "2026-10-16T18:00:37.2216119Z",
           "feed": "default",
           "integrity": "sha384-xmVI/S8mWNfWjP6g7\u002BmL3a3gEK4i8oHfwSPr7wYCHE3WUKo2InvlHTAv1r/5u\u002BhJ",
           "capabilities": {
@@ -42,7 +64,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.4566148Z",
+          "published": "2026-10-16T18:00:37.1112193Z",
           "feed": "default",
           "integrity": "sha384-PT5rTynNIflbJ6DKdL9\u002BYUyQX08rV3XpYJcH9uHd29U6hxcMd1Aq3u\u002BP5bD2fUUY",
           "capabilities": {
@@ -64,7 +86,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.3381724Z",
+          "published": "2026-10-16T18:00:37.0030452Z",
           "feed": "default",
           "integrity": "sha384-Xb6fjYIXQ8/wMdzxMBl8fhIvl1CheFXzETsVYsnS84\u002BndINwSOH5UCLJMiTleDfk",
           "capabilities": {
@@ -86,7 +108,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.2217643Z",
+          "published": "2026-10-16T18:00:36.8954043Z",
           "feed": "default",
           "integrity": "sha384-OABCRayccMF\u002BiQG88D2sR8KvMC0R60gwjl59Ce/AiYalrJ4\u002B77R2gCqoKp0b5sDi",
           "capabilities": {
@@ -108,7 +130,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.1185806Z",
+          "published": "2026-10-16T18:00:36.7825331Z",
           "feed": "default",
           "integrity": "sha384-IFLO6U\u002BY3FS3HObHUgaZA7Z7FCE\u002BebIorw7zeYsAuhAiHnNnaUW0ATpQGvzwNtT5",
           "capabilities": {
@@ -130,7 +152,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.9977675Z",
+          "published": "2026-10-16T18:00:36.6642649Z",
           "feed": "default",
           "integrity": "sha384-kbIgqf237P6Rtyr1g1XVn2IuAz5HGMuX1ibmBGZCiRpAV4xTXs3njTKXVGsEyg7\u002B",
           "capabilities": {
@@ -152,7 +174,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.8869347Z",
+          "published": "2026-10-16T18:00:36.5452292Z",
           "feed": "default",
           "integrity": "sha384-fCV5jU6xZKc\u002B88Snl1w8dyqyCOzufz3ftVwOU6K3n4unRrcVuEXIgsjmQ7EeozU8",
           "capabilities": {
@@ -174,7 +196,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.7648419Z",
+          "published": "2026-10-16T18:00:36.4257739Z",
           "feed": "default",
           "integrity": "sha384-s6\u002BA3iX/QZ22M/K3tn8ShkthMmMAa2k3x\u002BlMawbpV/Hk6/Bc0NEJkLhGw1qWMGS5",
           "capabilities": {
@@ -196,7 +218,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.6632802Z",
+          "published": "2026-10-16T18:00:36.3043660Z",
           "feed": "default",
           "integrity": "sha384-rRYIl40u/oOWwwsS8AGVThHQXvqvwpRwEo1Pwb1fKoG/5ybt5VoDIBGa5f5zqW2i",
           "capabilities": {
@@ -218,7 +240,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.5375361Z",
+          "published": "2026-10-16T18:00:36.1758318Z",
           "feed": "default",
           "integrity": "sha384-w13kZvT3DnYkM5Rh4dxRdSSWtKbA/2pSTqn4CGmVmoQ2DBDloESk91W0TENcCQSL",
           "capabilities": {
@@ -240,7 +262,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.3980408Z",
+          "published": "2026-10-16T18:00:36.0505531Z",
           "feed": "default",
           "integrity": "sha384-GGjM1N6WejDo\u002BCuy8QFZu601Bn31s/XVhYwRlLGAfGTjxaMl87keYoRGt\u002BwkHZDE",
           "capabilities": {
@@ -262,7 +284,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:26.2728717Z",
+          "published": "2026-10-16T18:00:35.9482281Z",
           "feed": "default",
           "integrity": "sha384-baN\u002BEswaaTRsD7xFpc3Bb5EPIBHj6kUDdK\u002B2zkh9bCqX/4HPABilqvebPyWxE0vn",
           "capabilities": {
@@ -288,12 +310,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.5.1",
+          "sdk": "^3",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-10-16T18:00:39.0152284Z",
+          "feed": "default",
+          "integrity": "sha384-grNAGc34ap/B4mU5P4aHllRnY9nL4UXqCxLI5RansVl3YMdpRr/O6AQTtcRVOFvD",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Reads each pipeline\u0027s CI-job status from the graph and attaches references to pipelines."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^3",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
           "version": "2.5.0",
           "sdk": "^3",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.1575815Z",
+          "published": "2026-10-16T18:00:38.9109997Z",
           "feed": "default",
           "integrity": "sha384-yS9HX65mC5yRXGE9ytsA5DkkoU8c0YaV3zSd6XP9IX1t\u002BpCp/K2ejagP426b/4Ju",
           "capabilities": {
@@ -316,7 +361,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.0620830Z",
+          "published": "2026-10-16T18:00:38.7944985Z",
           "feed": "default",
           "integrity": "sha384-ABKXTa4D/K1RaFzT3V2Mpq5B5IY55xeqx9p\u002BJgB1NX5Qqh6mbSlFloD15X\u002BnxqVi",
           "capabilities": {
@@ -339,7 +384,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.9291462Z",
+          "published": "2026-10-16T18:00:38.6320063Z",
           "feed": "default",
           "integrity": "sha384-S/\u002BHX5rjJq0OhSrzUp4VCG6Rd4n6mNnKBkN1sSe84i4/p1/AH3D7RvLXyS6J7\u002Bce",
           "capabilities": {
@@ -362,7 +407,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.7731717Z",
+          "published": "2026-10-16T18:00:38.4936333Z",
           "feed": "default",
           "integrity": "sha384-ZN6BzsnRJjF3litBjUn\u002B33tBGusiMAaTQd28oX7RPyXWWVTV3uHeJuALChPCh1Qf",
           "capabilities": {
@@ -385,7 +430,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.6494167Z",
+          "published": "2026-10-16T18:00:38.3786593Z",
           "feed": "default",
           "integrity": "sha384-4HQthG8idiQromG8kWzix2mpxi6CEfxfXczbSUqxThN6S1m1PPMtXns09XQm4oU9",
           "capabilities": {
@@ -408,7 +453,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.4899834Z",
+          "published": "2026-10-16T18:00:38.2613728Z",
           "feed": "default",
           "integrity": "sha384-ED8ToOwEMv40CzALRd19CkSW1Vfa/o1U77gmhcRNxsZWI16/r0JmRQp38qs8P7K4",
           "capabilities": {
@@ -431,7 +476,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.3638144Z",
+          "published": "2026-10-16T18:00:38.1368912Z",
           "feed": "default",
           "integrity": "sha384-pT6Bwc2L1DDMWNzqatNiok3ZZQtx85cuTtw20cCvB\u002BG8FmQrO1GhR5JXxE6oPMyf",
           "capabilities": {
@@ -454,7 +499,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.2056423Z",
+          "published": "2026-10-16T18:00:38.0048145Z",
           "feed": "default",
           "integrity": "sha384-o\u002BYndd79s6iSy5W1d\u002BoWseC57\u002BxPOR6SJY1f0twXvM6xYSWOhhzYBaIL\u002BMUE1Mdx",
           "capabilities": {
@@ -477,7 +522,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:28.0633687Z",
+          "published": "2026-10-16T18:00:37.8712528Z",
           "feed": "default",
           "integrity": "sha384-hl7tOZyjz8FQnw9vGy9e0OE16wRPf50d5/fhIaa7WWU3CLcdMESD\u002B764SKaU87BN",
           "capabilities": {
@@ -500,7 +545,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.9374455Z",
+          "published": "2026-10-16T18:00:37.7196831Z",
           "feed": "default",
           "integrity": "sha384-YSXGNrHQQPOotVUVFjtt\u002Byr5z0eNR3CoKaGE1/IBUvQBgMY2e57Rnj4g18WPHYKf",
           "capabilities": {
@@ -523,7 +568,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.8170400Z",
+          "published": "2026-10-16T18:00:37.5746326Z",
           "feed": "default",
           "integrity": "sha384-fmrY6cofrPZeHgvlwzlClWwx0I3wUfeKDycAAK3E6V8AHAWMYcO6rrBVyJWFgz3F",
           "capabilities": {
@@ -546,7 +591,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:27.7193604Z",
+          "published": "2026-10-16T18:00:37.4562163Z",
           "feed": "default",
           "integrity": "sha384-1j3pdD4LDr6iQpuFUE5v7bRng2tYXnAOvGJ/TDTozX3Tkb6sipF48iG6WHCzD33j",
           "capabilities": {
@@ -578,7 +623,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.5399494Z",
+          "published": "2026-10-16T18:00:39.4324292Z",
           "feed": "default",
           "integrity": "sha384-aYi1jNXHDz1OF6Bf8wJZacsMBzu5IJ\u002BfMaEdI01f5FEyXKc6N67FEHzxieIiO1w1",
           "capabilities": {
@@ -598,7 +643,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.4741045Z",
+          "published": "2026-10-16T18:00:39.3889759Z",
           "feed": "default",
           "integrity": "sha384-rPFtZHDdu5JO5PWBRRKGePTR4zccBvBMODywREv2Wt6OwGP2FHP0UgF6nlucBVMT",
           "capabilities": {
@@ -618,7 +663,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.4355635Z",
+          "published": "2026-10-16T18:00:39.3443613Z",
           "feed": "default",
           "integrity": "sha384-HxudyT\u002BXm7vaHvcGygfxmOfMVFiK3DgSopp/90HT/SIN7mF/4/q9iGdLWUJ89dvk",
           "capabilities": {
@@ -638,7 +683,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.3974962Z",
+          "published": "2026-10-16T18:00:39.2960009Z",
           "feed": "default",
           "integrity": "sha384-yWFCB/epyI\u002BEi5z0FeDcbA9\u002BzrbxgGg4Spkywqc34Ny7cmR1YH5l18CYU2greujP",
           "capabilities": {
@@ -658,7 +703,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.3610992Z",
+          "published": "2026-10-16T18:00:39.2501845Z",
           "feed": "default",
           "integrity": "sha384-70ZV2nDBXxmptXvVdm8v9AEtBd77tVt4mDAt7DLQ1th31UHswZeAgGZFcWBlTEL1",
           "capabilities": {
@@ -678,7 +723,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.3275393Z",
+          "published": "2026-10-16T18:00:39.2112923Z",
           "feed": "default",
           "integrity": "sha384-7RBdXbxVh441K3iN4\u002BQym0BweTxdtEo\u002BuUftxF0\u002Bcq44M4kX4SZqVsJ4Qr\u002BBAzo\u002B",
           "capabilities": {
@@ -698,7 +743,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.2926714Z",
+          "published": "2026-10-16T18:00:39.1661846Z",
           "feed": "default",
           "integrity": "sha384-KPVb703CEdFRN3xQce5VI8nqwm\u002BT1/khaArqc8xbrU8V8jQioAgHJ7\u002Bz8WfqcuBt",
           "capabilities": {
@@ -718,7 +763,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.2574603Z",
+          "published": "2026-10-16T18:00:39.1122091Z",
           "feed": "default",
           "integrity": "sha384-Nw1mouroO1m1gxpRIqIPXoBkH7Dqs\u002BaBvaQD0mJUS5fDeuNDs/AhDLXVbQsofU2D",
           "capabilities": {
@@ -738,7 +783,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.2123861Z",
+          "published": "2026-10-16T18:00:39.0695891Z",
           "feed": "default",
           "integrity": "sha384-wIS81177uVwyg25nqmJhROG2KsvR9CH0eBD9aVzgWer8Pp1VnLCqnrRohu1dE5OE",
           "capabilities": {
@@ -762,12 +807,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.5.1",
+          "sdk": "^3",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-10-16T18:00:40.6018938Z",
+          "feed": "default",
+          "integrity": "sha384-O/pwZ\u002B6yoJxsNud4IGN78aJpDvOIBn9fCB8IW5CqAkxDv4Tskz9B\u002BFO3uap/1rZa",
+          "capabilities": {
+            "required": [
+              "workitems:read",
+              "workitems:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Shows the task being estimated and writes the agreed story points to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^3",
+          "ownsTables": true,
+          "deprecated": false
+        },
+        {
           "version": "2.5.0",
           "sdk": "^3",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.8496092Z",
+          "published": "2026-10-16T18:00:40.5138965Z",
           "feed": "default",
           "integrity": "sha384-mK569dXME6Wko\u002B28oxLte2Ach795KdiqksmIMA2pt2R0kS\u002BzfqvKRDuQ7YWKTXra",
           "capabilities": {
@@ -790,7 +858,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.7405333Z",
+          "published": "2026-10-16T18:00:40.4186524Z",
           "feed": "default",
           "integrity": "sha384-yYEecEdC3IYMe2rw1i8dJj41k3RTMMiNtGSQREgrikLufaRYSyQPuxupGtHPfluX",
           "capabilities": {
@@ -813,7 +881,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.5939261Z",
+          "published": "2026-10-16T18:00:40.3284835Z",
           "feed": "default",
           "integrity": "sha384-FcJ789/VyUvuThUkzOHwhyrKvpTcPjv0Ma31Zqq1B3dR5gVDO4Nw80fNfElM33xf",
           "capabilities": {
@@ -836,7 +904,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.5005819Z",
+          "published": "2026-10-16T18:00:40.2354904Z",
           "feed": "default",
           "integrity": "sha384-s0drLCGqgm71v\u002BQMLLGOZQDFzGxNJBqCwnjnbxjiAsMihlWHNvUH4zDEoeE1ILno",
           "capabilities": {
@@ -859,7 +927,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.4035401Z",
+          "published": "2026-10-16T18:00:40.1457708Z",
           "feed": "default",
           "integrity": "sha384-n0HjEjCLqREYnQnzXR7kSCLsRZwHcZFlqD9RDKIfViSl7ZSOIb8rfo0bL2qfchwA",
           "capabilities": {
@@ -882,7 +950,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.2702034Z",
+          "published": "2026-10-16T18:00:40.0693502Z",
           "feed": "default",
           "integrity": "sha384-WfE8xbcgonAyp2Vu9By16jp1tMXJnj3aD0d4etUWmUWMOJq3K/kqEEO6S9qVRzTC",
           "capabilities": {
@@ -905,7 +973,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.1650067Z",
+          "published": "2026-10-16T18:00:39.9968144Z",
           "feed": "default",
           "integrity": "sha384-EEGiNEiw3AwyHQuOPCFBKcZXVzTo7WKubUaA/gD5ptZU1QTKO9YlGq7u7brMo5/D",
           "capabilities": {
@@ -928,7 +996,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.0844244Z",
+          "published": "2026-10-16T18:00:39.9001822Z",
           "feed": "default",
           "integrity": "sha384-sxEO59RtoVW3/SUREwohoc\u002BrQU2/\u002BFrmT1sNEntipw5JWj34NwtkZCHYdRabphQ3",
           "capabilities": {
@@ -951,7 +1019,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.9714071Z",
+          "published": "2026-10-16T18:00:39.8026981Z",
           "feed": "default",
           "integrity": "sha384-riGXb2seA3dMNBX6195ZMznQ87VJO7UuY6oz95rBMGYi4mo0Wokszb84zrwhUJrP",
           "capabilities": {
@@ -974,7 +1042,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.8701430Z",
+          "published": "2026-10-16T18:00:39.7080849Z",
           "feed": "default",
           "integrity": "sha384-UvLjYNALt5KHsFuogiEFbcUJ7frzRVZadP5Bqw2I2Mz72se8FGWoyIzCB0xU8Mg8",
           "capabilities": {
@@ -997,7 +1065,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.7399691Z",
+          "published": "2026-10-16T18:00:39.6068784Z",
           "feed": "default",
           "integrity": "sha384-Vskbmbd2NxrNszv/Ddob3mXaIsrMQJ/vwrqqCfvW2s5zVcxpUbsnqRfmJJgpmtxo",
           "capabilities": {
@@ -1020,7 +1088,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:29.6222506Z",
+          "published": "2026-10-16T18:00:39.5128842Z",
           "feed": "default",
           "integrity": "sha384-9QEo//5W8UbS6\u002B5Ku9VhlQeIWArHpFvUDsNzrsXFGL\u002BjU3aQJpN2YwMUHioKZrCa",
           "capabilities": {
@@ -1047,12 +1115,32 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.5.1",
+          "sdk": "^3",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-10-16T18:00:41.0057994Z",
+          "feed": "default",
+          "integrity": "sha384-l4K6pHAWoylwSrq/19L697mXIyWtN2zsLrWHo3oRcmi5TRJhwGqATymaHq9bT\u002BEJ",
+          "capabilities": {
+            "required": [],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Adds fields to work items and stamps a triage deadline; reads no data."
+          },
+          "hasFrontend": false,
+          "frontendSdk": null,
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "2.5.0",
           "sdk": "^3",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.2174900Z",
+          "published": "2026-10-16T18:00:40.9832673Z",
           "feed": "default",
           "integrity": "sha384-BIxgPSAN4QF6QGg55fw\u002BBgpKPURBmb77CcmeJGBp5zvux6RrFBFvilCSTZQxiGCw",
           "capabilities": {
@@ -1072,7 +1160,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.1801347Z",
+          "published": "2026-10-16T18:00:40.9567734Z",
           "feed": "default",
           "integrity": "sha384-fZwVxeP1oK6VC5mHTz/E7qqLZeNFxSTqLJts9NEfBRhProUGv0Iex/dO8qFBjbnl",
           "capabilities": {
@@ -1092,7 +1180,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.1531222Z",
+          "published": "2026-10-16T18:00:40.9241616Z",
           "feed": "default",
           "integrity": "sha384-S9TKaBF586sfVurkwXKlPkVdodvVvmUZDUdyEE3NRda3Tp8D1EilfhTAIa4yoXpW",
           "capabilities": {
@@ -1112,7 +1200,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.1236716Z",
+          "published": "2026-10-16T18:00:40.8991683Z",
           "feed": "default",
           "integrity": "sha384-VTttOsLhkRJ\u002BpDkowekCaQUa42zBqV/PYMsJT9yQ1/NSd/DPghTiCn/RRcWc86MP",
           "capabilities": {
@@ -1132,7 +1220,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.0963137Z",
+          "published": "2026-10-16T18:00:40.8737429Z",
           "feed": "default",
           "integrity": "sha384-7YyjaD20qEaN5mzQVBTCJnCVDwbLjKST4rALR4DRLH3ujykeSgWgNlCuW1PzrUTO",
           "capabilities": {
@@ -1152,7 +1240,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.0660251Z",
+          "published": "2026-10-16T18:00:40.8379413Z",
           "feed": "default",
           "integrity": "sha384-9edtqvP23Co\u002B62l1FD2cHcqVLm69AaI4Ksnnn7MZ7ctILBxyXYE4OofORU8Jxgc9",
           "capabilities": {
@@ -1172,7 +1260,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.0320054Z",
+          "published": "2026-10-16T18:00:40.7998185Z",
           "feed": "default",
           "integrity": "sha384-VW0x6PnvdqOdfKYH9Xo29KqH9lhL7\u002BVzyR/6rSNpSLBxjseFjvswnldrwjxPQPVW",
           "capabilities": {
@@ -1192,7 +1280,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.0039387Z",
+          "published": "2026-10-16T18:00:40.7597720Z",
           "feed": "default",
           "integrity": "sha384-z43ttYQx0Qg9PAW8hHsxMH7eapQnllFVzFYF4xsJhi5rTvfYEpjFWJpQyLiVAJVr",
           "capabilities": {
@@ -1212,7 +1300,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.9693162Z",
+          "published": "2026-10-16T18:00:40.7193882Z",
           "feed": "default",
           "integrity": "sha384-Z7wpZYXhNXpjU2BgaRK37B\u002BUpwDWteMBd82amVbwKf4IoSlOG/iSHW1ltThz0FOX",
           "capabilities": {
@@ -1232,7 +1320,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.9301505Z",
+          "published": "2026-10-16T18:00:40.6807800Z",
           "feed": "default",
           "integrity": "sha384-IEObtMZ8pngqWakYn7aa/vFVdMtuEJ\u002BRhim9sBbukW8uIn\u002BnB8/9yGnGhnbs/0dZ",
           "capabilities": {
@@ -1252,7 +1340,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:30.8931992Z",
+          "published": "2026-10-16T18:00:40.6407043Z",
           "feed": "default",
           "integrity": "sha384-Wp\u002BbC3TR0jP7Qj4fqtpcPVx4dtrQW8UO9i3K0xKP4\u002BzU7SvisWpEqKZgMKjQ9Huc",
           "capabilities": {
@@ -1276,12 +1364,35 @@
       "source": "https://github.com/agileplanner/AgilePlanner.Plugins",
       "versions": [
         {
+          "version": "2.5.1",
+          "sdk": "^3",
+          "license": {
+            "expression": "Apache-2.0"
+          },
+          "published": "2026-10-16T18:00:42.0457362Z",
+          "feed": "default",
+          "integrity": "sha384-57sEehNomkKAUsiiyx2GNXkQFlcn1x0XTYy7xxzDKpOUHKn4DPUiRYutHLBskHb4",
+          "capabilities": {
+            "required": [
+              "graph:read",
+              "graph:write"
+            ],
+            "optional": [],
+            "requiresSystemActor": false,
+            "rationale": "Checks the requirement exists, then links its wiki page back to it."
+          },
+          "hasFrontend": true,
+          "frontendSdk": "^3",
+          "ownsTables": false,
+          "deprecated": false
+        },
+        {
           "version": "2.5.0",
           "sdk": "^3",
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:32.2193962Z",
+          "published": "2026-10-16T18:00:41.9723618Z",
           "feed": "default",
           "integrity": "sha384-nP8OW0YTcNmNFxXpjJg91x5pln04KRAJnqln8UdbF0Wq3MJEV7t/6m\u002BYX7fQ6ME1",
           "capabilities": {
@@ -1304,7 +1415,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:32.1357371Z",
+          "published": "2026-10-16T18:00:41.8940116Z",
           "feed": "default",
           "integrity": "sha384-bzpHS/1/4BcV70JTnrmOTuRKRq4zuvpko\u002B/IWkSZz6S00mn/W4GXkpPY4wzC8zID",
           "capabilities": {
@@ -1327,7 +1438,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:32.0538214Z",
+          "published": "2026-10-16T18:00:41.8094640Z",
           "feed": "default",
           "integrity": "sha384-Kxhz3e\u002B8pX/SmswZJX5JN2IWBRVr5ZUId347kIet9aJDopAHCT1DBMtY67QIgVNt",
           "capabilities": {
@@ -1350,7 +1461,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.9691386Z",
+          "published": "2026-10-16T18:00:41.7260675Z",
           "feed": "default",
           "integrity": "sha384-R/Xoo31WnmVmAg1ltHLpvnL7WkT1GcSPTxcCeHnfyGZNymupKshoQqeGmCMbUCHa",
           "capabilities": {
@@ -1373,7 +1484,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.8878696Z",
+          "published": "2026-10-16T18:00:41.6214292Z",
           "feed": "default",
           "integrity": "sha384-oYVQiKqfsMD06\u002BjsjXNH4DFk9\u002Bu/KLByhUh2GbJNU5P\u002BxUgFR4slnex27/EUpEYZ",
           "capabilities": {
@@ -1396,7 +1507,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.8043845Z",
+          "published": "2026-10-16T18:00:41.5357191Z",
           "feed": "default",
           "integrity": "sha384-OVOlwgaaCnxanC6inEs6e5fsrsUA7WPLu9mA/5muJPmtYN4F2wgekFQBO\u002BGmBQwW",
           "capabilities": {
@@ -1419,7 +1530,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.7251313Z",
+          "published": "2026-10-16T18:00:41.4592034Z",
           "feed": "default",
           "integrity": "sha384-M82WaIw0obe6XXoavDVMHjV1n4pFEbmPMTxK2HDgceBKSVXSsliUUfy\u002BUd7crncm",
           "capabilities": {
@@ -1442,7 +1553,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.6506055Z",
+          "published": "2026-10-16T18:00:41.3819818Z",
           "feed": "default",
           "integrity": "sha384-13TGVCXeSIabsaRbuCR40DlN6wlBOoChhrsZqYj\u002BR7gRdCkarRmGU8\u002Bdg\u002B1Nvf6r",
           "capabilities": {
@@ -1465,7 +1576,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.5515269Z",
+          "published": "2026-10-16T18:00:41.3221701Z",
           "feed": "default",
           "integrity": "sha384-gdRHoHN2suG0VE/ZWWEBmECYs2GuILTVt9fqR95cNpDOx0iQtf9I2q9phkef3Y9h",
           "capabilities": {
@@ -1488,7 +1599,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.4661728Z",
+          "published": "2026-10-16T18:00:41.2355517Z",
           "feed": "default",
           "integrity": "sha384-kSyn93F7YOnP/8bW2yqcRjZf1TpbT38K61AcqN4TYwE4IsPj3QNmsMAEs3NTVMxV",
           "capabilities": {
@@ -1511,7 +1622,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.3871600Z",
+          "published": "2026-10-16T18:00:41.1573331Z",
           "feed": "default",
           "integrity": "sha384-AJPlWsi4kHHI7qkbtrltH5NLWBk85oVl5oITQdRmA4uL74kSm\u002BpV02LWjtmDhe\u002BR",
           "capabilities": {
@@ -1534,7 +1645,7 @@
           "license": {
             "expression": "Apache-2.0"
           },
-          "published": "2026-10-16T13:51:31.3002039Z",
+          "published": "2026-10-16T18:00:41.0817033Z",
           "feed": "default",
           "integrity": "sha384-p67own2YJrywXZGir2DPDhb\u002BiJYxK\u002BJGcqw7to0aLNQhAe1hOw/l9gwjQUJ1FXxe",
           "capabilities": {
