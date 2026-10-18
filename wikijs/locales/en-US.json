@@ -1,0 +1,50 @@
+{
+  "edit": {
+    "button": "Edit on Wiki.js",
+    "opening": "Opening…",
+    "openTooltip": "Open this requirement's wiki page in the Wiki.js editor",
+    "createTooltip": "Create this page in Wiki.js from the requirement's markdown, link it, and open the editor",
+    "unreachable": "The wiki couldn't be reached."
+  },
+  "tab": {
+    "label": "Wiki page"
+  },
+  "page": {
+    "live": "Live from Wiki.js",
+    "liveUpdated": "Live from Wiki.js · updated {{when}}",
+    "viewMode": "Wiki view mode",
+    "rendered": "Rendered",
+    "embed": "Page",
+    "resync": "Re-sync the cached page title",
+    "open": "Open on wiki",
+    "frameTitle": "Wiki.js page",
+    "noUrl": "This page has no wiki URL to embed.",
+    "loading": "Loading wiki page…",
+    "unavailable": "The wiki page couldn't be loaded - is the wiki running?"
+  },
+  "settings": {
+    "baseUrl": {
+      "label": "Base URL",
+      "help": "Where the API reaches the service. Pasted links are matched against it."
+    },
+    "publicUrl": {
+      "label": "Public URL",
+      "help": "Browser-facing address, if it differs from the one above."
+    },
+    "token": {
+      "label": "API token"
+    },
+    "username": {
+      "label": "Service account"
+    },
+    "password": {
+      "label": "Service account password"
+    }
+  },
+  "errors": {
+    "disabledForProject": "The Wiki.js plugin is disabled for this project.",
+    "requirementRefShape": "RequirementRef must look like REQ-7.",
+    "requirementNotFound": "No requirement {{ref}} in this project.",
+    "wikiUnreachable": "The Wiki.js integration is not configured or the wiki is unreachable."
+  }
+}
