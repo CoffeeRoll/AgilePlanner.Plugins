@@ -258,12 +258,14 @@ Each one is shown to fail before it is trusted, as `Specs/CodeStandards.md` 1.4 
 
 | Phase | What | Repository |
 | --- | --- | --- |
-| 0 | Publish contract 3.1 to the feed and build this repository against it. Prerequisite for the coded refusals. | core and this repo |
 | 1 | The mechanism: the SDK additions in section 3, the host serving, loading and pseudoizing plugin catalogs, plugin codes in `apiErrorMessage`, and the host showing plugin labels from their keys. The SDK's `ApiError` documentation changes too: its example code (`triage.queueFull`) predates section 2.4. Contract 3.2, proven on a test plugin inside core's tests. | core |
-| 2 | Wiki.js first, as the proof: the smallest frontend (17 strings, 3 refusals), its settings labels, and every guard in section 4. | this repo |
+| 2 | Publish the 3.2 packages and build this repository against them, then Wiki.js first, as the proof: the smallest frontend (17 strings, 3 refusals), its settings labels, and every guard in section 4. | this repo |
 | 3 | The rest, one commit per plugin: Gitea, Planning poker, Triage (its card-field section), then Jenkins, the largest, as two commits (its pages, then the runner's messages). One PR, the way core's phase 4 finished. | this repo |
 | 4 | The template: every new plugin starts with a catalog, `useTranslation`, and the guards. | `AgilePlanner.Plugin.Template` |
 | 5 | Optional: the catalog's name, summary and permission reasons in other languages (section 2.5). | this repo |
+
+Contract 3.1 is not published on its own. Phase 1 moves the contract to 3.2 anyway, so the
+packages are published once, at the start of phase 2, with everything plugins need.
 
 Phases 2 and 3 fix the problems in section 1.5 as they go, in the files they are already changing.
 
