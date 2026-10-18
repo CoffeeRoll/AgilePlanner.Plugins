@@ -7,6 +7,7 @@ import type { FrontendPluginFactory } from "@agileplanner/plugin-sdk";
  * (`PlanningPokerPlugin.PluginName`) - it is the key the per-project plugin switch stores in
  * `Project.DisabledPlugins`, which replaced the old core `EnablePoker` feature flag.
  */
+// i18n-exempt: the backend plugin's name, which is stored data rather than a label
 export const PLANNING_POKER_PLUGIN = "Planning poker";
 
 /**
@@ -15,14 +16,15 @@ export const PLANNING_POKER_PLUGIN = "Planning poker";
  * shell. Visibility follows the project's plugin switch - turning "Planning poker" off for a
  * project hides the menu item, and the backend refuses its endpoints for the same reason.
  */
-const planningPokerPlugin: FrontendPluginFactory = () => ({
+const planningPokerPlugin: FrontendPluginFactory = (host) => ({
   key: "planningpoker",
   // The page behind the nav item below. Lazy so poker's bundle only loads for a project
   // that actually opens it, which is what core's route did before this moved.
   routes: [{ path: "/poker", Component: lazy(() => import("./PokerPage")) }],
   navItems: [
     {
-      label: "Poker",
+      // A function, so the menu follows a change of language.
+      label: () => host.t("nav.label"),
       icon: <StyleIcon fontSize="small" />,
       path: "/poker",
       // Where Poker has always sat: between Reports (70) and Test plans (90).
