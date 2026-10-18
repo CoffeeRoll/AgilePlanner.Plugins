@@ -1,0 +1,66 @@
+{
+  "repo": {
+    "repository": "Repository",
+    "loading": "Loading repositories…",
+    "none": "No repositories are visible in Gitea.",
+    "branchFrom": "Branch from"
+  },
+  "branch": {
+    "create": "Create branch",
+    "creating": "Creating…",
+    "title": "Create branch for {{ref}}",
+    "name": "Branch name",
+    "failed": "The branch couldn't be created.",
+    "created": "Branch {{name}} created",
+    "createdLink": "Branch <name/> created - <a>view in Gitea</a>"
+  },
+  "clone": {
+    "button": "Clone from Gitea",
+    "title": "Clone a Gitea repository",
+    "intro": "Adds a step that checks the repository out on the build agent.",
+    "add": "Add step"
+  },
+  "dialog": {
+    "cancel": "Cancel"
+  },
+  "settings": {
+    "baseUrl": {
+      "label": "Base URL",
+      "help": "Where the API reaches Gitea. Pasted links are matched against it."
+    },
+    "publicUrl": {
+      "label": "Public URL",
+      "help": "Browser-facing address, if it differs from the one above."
+    },
+    "cloneUrlBase": {
+      "label": "Clone URL base",
+      "help": "Address CI agents clone from, when they cannot reach the public one."
+    },
+    "token": {
+      "label": "API token",
+      "help": "Used for enrichment and branch creation. An alternative to the credentials below."
+    },
+    "username": {
+      "label": "Service account"
+    },
+    "password": {
+      "label": "Service account password"
+    },
+    "defaultOrg": {
+      "label": "Default organization",
+      "help": "Suggested first when creating a branch for a task in this project."
+    }
+  },
+  "errors": {
+    "providerNotEnabled": "No such repository provider is enabled for this project.",
+    "branchNameRequired": "A branch name and a source branch are required.",
+    "branchNotCreated": "The branch couldn't be created.",
+    "repositoryNameShape": "The repository name must look like owner/repo.",
+    "notConfigured": "The Gitea integration is not configured.",
+    "credentialsRejected": "Gitea rejected the request: branch creation needs credentials - configure ResourceProviders__Gitea__Token or __Username/__Password.",
+    "repositoryNotFound": "Gitea couldn't find {{repository}} (or the configured credentials can't see it).",
+    "branchExists": "A branch named \"{{branch}}\" already exists in {{repository}}.",
+    "giteaStatus": "Gitea answered {{status}}.",
+    "unreachable": "Gitea is unreachable."
+  }
+}

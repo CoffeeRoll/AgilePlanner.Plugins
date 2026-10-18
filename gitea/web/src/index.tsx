@@ -15,7 +15,10 @@ import {
 import CallSplitIcon from "@mui/icons-material/CallSplit";
 import SourceIcon from "@mui/icons-material/Source";
 import {
+  apiErrorMessage,
+  Trans,
   useGetResourceProvidersQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { useCreateBranchMutation, useGetRepoBranchesQuery, useGetReposQuery } from "./endpoints";
 import {
@@ -65,6 +68,7 @@ function RepoBranchFields({
   branch: string;
   setBranch: (b: string) => void;
 }) {
+  const { t } = useTranslation();
   const { data: repos = [], isLoading } = useGetReposQuery(projectId, { skip: !open });
   const giteaRepos = useMemo(() => repos.filter((r) => r.provider === "gitea"), [repos]);
   const { data: branches = [] } = useGetRepoBranchesQuery(
@@ -89,16 +93,14 @@ function RepoBranchFields({
         select
         fullWidth
         size="small"
-        label="Repository"
+        label={t("repo.repository")}
         value={repo?.fullName ?? ""}
         onChange={(e) => {
           const next = giteaRepos.find((r) => r.fullName === e.target.value) ?? null;
           setRepo(next);
           setBranch(next?.defaultBranch ?? "");
         }}
-        helperText={
-          isLoading ? "Loading repositories…" : giteaRepos.length === 0 ? "No repositories are visible in Gitea." : undefined
-        }
+        helperText={isLoading ? t("repo.loading") : giteaRepos.length === 0 ? t("repo.none") : undefined}
       >
         {giteaRepos.map((r) => (
           <MenuItem key={r.fullName} value={r.fullName}>
@@ -110,7 +112,7 @@ function RepoBranchFields({
         select
         fullWidth
         size="small"
-        label="Branch from"
+        label={t("repo.branchFrom")}
         value={branchOptions.includes(branch) ? branch : ""}
         onChange={(e) => setBranch(e.target.value)}
         disabled={!repo}
@@ -132,6 +134,7 @@ function RepoBranchFields({
  * edit it.
  */
 function CreateBranchAction({ card, canEdit }: CardSlotContext) {
+  const { t } = useTranslation();
   const { data: providers = [] } = useGetResourceProvidersQuery(card.projectId);
   const [open, setOpen] = useState(false);
   const [repo, setRepo] = useState<RepositoryDto | null>(null);
@@ -168,19 +171,18 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
       setOpen(false);
       setDone(created);
     } catch (e) {
-      const data = (e as { data?: unknown })?.data;
-      setError(typeof data === "string" ? data : "The branch couldn't be created.");
+      setError(apiErrorMessage(e, t("branch.failed")));
     }
   };
 
   return (
     <>
       <Button startIcon={<CallSplitIcon />} onClick={openDialog}>
-        Create branch
+        {t("branch.create")}
       </Button>
 
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Create branch for {cardRef(card)}</DialogTitle>
+        <DialogTitle>{t("branch.title", { ref: cardRef(card) })}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{
             mt: 0.5
@@ -201,7 +203,7 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
             <TextField
               fullWidth
               size="small"
-              label="Branch name"
+              label={t("branch.name")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: "0.85rem" } } }}
@@ -209,13 +211,13 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => setOpen(false)}>{t("dialog.cancel")}</Button>
           <Button
             variant="contained"
             disabled={creating || !repo || !fromBranch || !name.trim()}
             onClick={() => void create()}
           >
-            {creating ? "Creating…" : "Create branch"}
+            {creating ? t("branch.creating") : t("branch.create")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -228,14 +230,17 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
         message={
           done && (
             <span>
-              Branch {done.name} created
-              {done.url && (
-                <>
-                  {" - "}
-                  <MuiLink href={done.url} target="_blank" rel="noopener" color="inherit" underline="always">
-                    view in Gitea
-                  </MuiLink>
-                </>
+              {done.url ? (
+                // The branch name is data, so it rides in as a tag's children rather than as markup.
+                <Trans
+                  i18nKey="branch.createdLink"
+                  components={{
+                    name: <span>{done.name}</span>,
+                    a: <MuiLink href={done.url} target="_blank" rel="noopener" color="inherit" underline="always" />,
+                  }}
+                />
+              ) : (
+                t("branch.created", { name: done.name })
               )}
             </span>
           )
@@ -251,6 +256,7 @@ function CreateBranchAction({ card, canEdit }: CardSlotContext) {
  * hand-writing the clone line.
  */
 function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
+  const { t } = useTranslation();
   const { data: providers = [] } = useGetResourceProvidersQuery(projectId);
   const [open, setOpen] = useState(false);
   const [repo, setRepo] = useState<RepositoryDto | null>(null);
@@ -264,6 +270,7 @@ function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
   const insert = () => {
     if (!repo) return;
     const url = repo.cloneUrl ?? `${repo.htmlUrl ?? repo.fullName}.git`;
+    // i18n-exempt: a Jenkinsfile step, read by Jenkins rather than by a person
     onInsert([{ type: "custom", text: `git url: ${quote(url)}, branch: ${quote(branch || "main")}` }]);
     setOpen(false);
   };
@@ -279,11 +286,11 @@ function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
           setOpen(true);
         }}
       >
-        Clone from Gitea
+        {t("clone.button")}
       </Button>
 
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Clone a Gitea repository</DialogTitle>
+        <DialogTitle>{t("clone.title")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{
             mt: 0.5
@@ -291,7 +298,7 @@ function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
             <Typography variant="body2" sx={{
               color: "text.secondary"
             }}>
-              Adds a step that checks the repository out on the build agent.
+              {t("clone.intro")}
             </Typography>
             <RepoBranchFields
               projectId={projectId}
@@ -304,9 +311,9 @@ function CloneStepPicker({ projectId, onInsert }: PipelineStepPickerContext) {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => setOpen(false)}>{t("dialog.cancel")}</Button>
           <Button variant="contained" disabled={!repo || !branch} onClick={insert}>
-            Add step
+            {t("clone.add")}
           </Button>
         </DialogActions>
       </Dialog>
