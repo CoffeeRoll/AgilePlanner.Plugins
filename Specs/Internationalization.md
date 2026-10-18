@@ -63,7 +63,7 @@ Some of a plugin's words are rendered by core, not by the plugin:
 | --- | --- | --- |
 | Navigation and tab labels ("Pipelines", "Poker", "Wiki page") | the plugin's frontend, as strings when its factory runs | core's project menu and requirements editor |
 | Settings fields: label, help, options (Gitea 7, Jenkins 5, Wiki.js 5) | the plugin's backend, `PluginSettingField` | core's plugin settings pages |
-| Card fields: label, placeholder, options (Triage: 4 fields, 9 options) | the plugin's backend, `CardFieldDefinition` | core's card editor |
+| Card fields: the section heading, labels, placeholders, options (Triage: the heading "Triage", 4 fields, 9 options) | the plugin's backend, `ICardFieldContributor` | core's card editor |
 | Name, summary, and why each permission is wanted | `catalog.json`, written by `tools/CatalogGenerator` | core's install dialog, before the plugin is installed |
 
 The labels from the frontend are also a staleness trap: a string worked out once, when the factory
@@ -102,48 +102,57 @@ The plugins build against contract 3.0.1 (`AgilePlannerSdkVersion` in `Directory
 
 ## 2. Decisions
 
-### 2.1 One catalog per plugin, in the plugin, under the plugin's id
+### 2.1 One catalog per plugin, in the plugin, under its package id
 
 A plugin owns its words, as core section 7.2 decided: its catalogs ship in its package, never in
 core, so a plugin can be translated without a core release.
 
-- **One file per locale:** `web/locales/en-US.json`. The plugin's build copies it beside the bundle
-  with a content hash in its name and lists it in `plugin.json`, the way it already lists the
-  bundle.
+- **The namespace is the plugin's package id:** `AgilePlanner.Plugins.Gitea`,
+  `AgilePlanner.Plugins.Triage`, and so on. A feed already makes a package id unique across
+  publishers, where a short id such as `gitea` is unique only among the plugins one deployment
+  happens to install. And every plugin has one, with a frontend or without.
+- **One file per locale, at the package's root:** `locales/en-US.json`, beside the plugin's
+  assembly rather than in `web/`. The pack step puts it in the package, and the installer unpacks
+  it with everything else. Out of `web/`, a plugin with no frontend, such as Triage, ships its
+  catalog exactly as the others do.
+- **Served by the host** from a new endpoint beside the frontend assets,
+  `/api/v1/plugins/<package>/locales/<locale>.json`, with the plugin's version in the URL so it can
+  be cached for good, as the bundles are.
 - **Fetched, not bundled** (core 7.2): while the app starts, the host loads each enabled plugin's
-  catalog for the active locale into its own i18next instance, as a namespace named after the
-  plugin's id. That happens before it constructs the plugins, so a plugin's first render already
-  has its words. A change of language loads the other files.
-- **The id is the manifest's id:** `gitea`, `jenkins`, `planningpoker`, `triage`, `wikijs`. It is
-  already unique and already what the host scopes a plugin by.
-- **A backend-only plugin gets a manifest too.** Triage has no frontend, but its card fields have
-  labels. It ships a `web/plugin.json` with an id and its locales and no `entry`. The assets
-  endpoint and the loader learn that a manifest with no entry means "catalog only".
+  catalog for the active locale into its own i18next instance, under the plugin's namespace. That
+  happens before it constructs the plugins, so a plugin's first render already has its words. A
+  change of language loads the other files.
 
 One file then serves all three readers: the plugin's own components, the host showing the plugin's
 labels, and the plugin's server messages. A translator gets one file per plugin per language, and
 a plugin cannot end up translated in one place and English in another.
 
-### 2.2 The SDK speaks for i18next
+### 2.2 Plugins get the same tools as core
 
-Plugins do not import i18next. Sharing `react-i18next` through `SHARED_MODULES` would make a
-third-party library's API part of our contract, so its next major would become ours. The SDK wraps
-it instead:
+A plugin can do with its text whatever core can, with the same tools, so nothing the app does with
+its words is out of a plugin's reach. Its catalog loads into the host's own i18next instance, so
+plurals, nesting, and core's `lowercase` and `day` formatters work in a plugin's sentences exactly
+as they do in core's. The tools come from the SDK, bound to the plugin's namespace:
 
-- **`PluginHost.locale` and `PluginHost.t(key, values)`**, scoped to the plugin's namespace (core
-  7.1), for code that runs outside a component.
-- **`usePluginText()`**, a hook that returns `t` and the locale and re-renders when the language
-  changes. It finds the plugin from a React context the host puts around every component a plugin
-  contributes: routes, slots, card and requirement actions, tabs. So a component never needs telling
-  whose plugin it belongs to.
-- **`PluginTrans`**, for sentences with a link or emphasis inside them. Same rules as core's
-  `Trans`: values go in as children, and no tag is named after an element HTML keeps empty.
+- **`useTranslation()` and `Trans`**: the hook and the component core's own pages use, so a plugin
+  component reads the way a core one does (`const { t } = useTranslation();`), and its rich text
+  follows the rules core learned: values go in as children, and no tag is named after an element
+  HTML keeps empty. The namespace comes from a React context the host puts around every component a
+  plugin contributes (routes, slots, card and requirement actions, tabs), so a component never names
+  its own plugin.
+- **`PluginHost.locale` and `PluginHost.t(key, values)`**, for code that runs outside a component
+  (core 7.1).
 - **Lazy labels:** `label: string | (() => string)` on `ProjectNavItem` and
   `RequirementTabExtension` (core 7.3). The host calls the function when it renders, so the label
   follows the language. This ships in the same release as `t`, for the reason core 7.3 gives: `t` on
   its own invites `label: host.t("...")`, which reads well and can never follow a change.
 - **`formatDate` and `formatList`**, core's locale-aware helpers, so a plugin's dates read the way
   the rest of the app writes them.
+
+They come through the SDK rather than from `react-i18next` itself, which stays out of
+`SHARED_MODULES`. Imported directly, that library's version would become part of the plugin
+contract, and a plugin could reach the host's i18next instance and change the reader's language.
+That is the one thing a plugin does not get: it reads the language, and the reader chooses it.
 
 ### 2.3 The host shows a plugin's labels from conventional keys
 
@@ -154,13 +163,17 @@ already stable:
 | Label | Key in the plugin's catalog |
 | --- | --- |
 | A settings field's label, help, one option | `settings.<field>.label`, `settings.<field>.help`, `settings.<field>.options.<value>` |
+| The heading above a plugin's card fields, from `ICardFieldContributor.DisplayName` | `fields.title` |
 | A card field's label, placeholder, one option | `fields.<field>.label`, `fields.<field>.placeholder`, `fields.<field>.options.<value>` |
+
+For Triage, that is everything the host shows for it: the heading "Triage", the Severity, Triage
+outcome, Triage notes and Triage due by fields, and the options of the first two.
 
 When a key is missing, the host shows the English the backend sent, so nothing a plugin declares
 can show up blank. An option is translated for display only: the value stored is the value
 declared, so translating Triage's "Needs info" never changes what is saved.
 
-To know which catalog to look in, the DTOs that carry these labels gain the plugin's id
+To know which catalog to look in, the DTOs that carry these labels gain the plugin's package id
 (`PluginSettingsDto`, `CardFieldContributorDto`). Additive, so a contract minor.
 
 ### 2.4 Server messages get codes under the plugin's prefix
@@ -168,17 +181,20 @@ To know which catalog to look in, the DTOs that carry these labels gain the plug
 The same rule as core's phase 5: a message a user reads carries a code, its values, and the
 English.
 
-- **Refusals:** plugin controllers answer with `Invalid(ApiError)` (contract 3.1). A code starts
-  with the plugin's id, then a name: `planningpoker.sessionNotOpen`. Each plugin declares its codes
-  next to their English in one factory class, as core does in `AgilePlanner.ApiService/Errors`.
+- **Refusals:** plugin controllers answer with `Invalid(ApiError)` (contract 3.1). A code is the
+  plugin's package id, a colon, and a name: `AgilePlanner.Plugins.PlanningPoker:sessionNotOpen`.
+  The colon is i18next's own separator between a namespace and a key, so a code reads as what it
+  is looked up under, and the dots inside a package id cannot be taken for the code's. Each plugin
+  declares its codes next to their English in one factory class, as core does in
+  `AgilePlanner.ApiService/Errors`.
 - **The 503 while a plugin's database is not ready** becomes a coded refusal too.
 - **The Jenkins runner's results** carry a coded message beside the English one, as core's
   successful responses do (`...Coded` beside the English member). Plugin DTOs belong to the plugin
   rather than to the host's contract, but the same rule keeps a stale frontend working through an
   update.
-- **The client:** `apiErrorMessage` and `apiMessageText` learn that a code beginning with a loaded
-  plugin's id is looked up as `errors.<rest of the code>` in that plugin's namespace. The plugin
-  frontends already use these functions through the SDK, so they gain this without any change.
+- **The client:** `apiErrorMessage` and `apiMessageText` learn that a code with a colon is looked
+  up as `errors.<name>` in the namespace before the colon. The plugin frontends already use these
+  functions through the SDK, so they gain this without any change.
 - **Text from an external tool stays as given.** A message Jenkins or Gitea sent is passed on as an
   argument, the way core passes an exception's text, because it is that tool's diagnostic.
 
@@ -205,10 +221,9 @@ All additive, so a minor: the contract goes from 3.1 to 3.2, and `SDK_MAJOR` sta
 
 | Where | Change |
 | --- | --- |
-| Frontend SDK | `PluginHost.locale`, `PluginHost.t`, `usePluginText`, `PluginTrans`, `formatDate`, `formatList`, and labels that may be functions |
-| Plugin build (core's `plugin-sdk/build.ts`) | copies `locales/*.json` with hashed names and lists them in `plugin.json` |
-| Manifest | gains `locales`, and `entry` becomes optional, for a catalog-only plugin |
-| DTOs | `FrontendPluginDto` gains the locales; `PluginSettingsDto` and `CardFieldContributorDto` gain the plugin's id |
+| Frontend SDK | `PluginHost.locale`, `PluginHost.t`, `useTranslation`, `Trans`, `formatDate`, `formatList`, and labels that may be functions |
+| Plugin package | `locales/<locale>.json` at its root is the plugin's catalog |
+| Host API | an endpoint serving each enabled plugin's catalogs; `FrontendPluginDto`, `PluginSettingsDto` and `CardFieldContributorDto` gain the plugin's package id |
 | Backend SDK | nothing new: `Invalid(ApiError)` came with 3.1 |
 
 **Order of release.** The host's load-time gate refuses a plugin built against a newer minor than
@@ -228,7 +243,7 @@ Core's guards stop at core's own source. This repository gets the same ones, run
 | --- | --- |
 | Untranslated text (core's `findText`, over every plugin's `web/src`) | a literal string is shown to a reader. `i18n-exempt:` with a reason marks the rest, such as Jenkinsfile snippets |
 | Catalogs, per plugin | a key is never used, a plural lacks either English form, or a tag is named after an element HTML keeps empty |
-| Declared labels, per plugin | a settings or card field the backend declares has no label (or help, placeholder, option) in the catalog |
+| Declared labels, per plugin | a settings field, a card field or a card-field heading the backend declares has no entry (label, help, placeholder, option) in the catalog |
 | Codes, per plugin (core's `ApiErrorTests` pattern) | a code has no sentence, a sentence has no code, or a sentence names a value its code does not send |
 | Error reading (core's `errorReading.test.ts`) | a component reads an error by hand instead of through `apiErrorMessage` |
 | Locale formatting (core's `localeFormatting.test.ts`) | a plugin calls `toLocale...` or `Intl` itself |
@@ -244,10 +259,10 @@ Each one is shown to fail before it is trusted, as `Specs/CodeStandards.md` 1.4 
 | Phase | What | Repository |
 | --- | --- | --- |
 | 0 | Publish contract 3.1 to the feed and build this repository against it. Prerequisite for the coded refusals. | core and this repo |
-| 1 | The mechanism: the SDK additions in section 3, the host loading and pseudoizing plugin catalogs, catalog-only manifests, the plugin prefix in `apiErrorMessage`, and the host showing plugin labels from their keys. Contract 3.2, proven on a test plugin inside core's tests. | core |
+| 1 | The mechanism: the SDK additions in section 3, the host serving, loading and pseudoizing plugin catalogs, plugin codes in `apiErrorMessage`, and the host showing plugin labels from their keys. The SDK's `ApiError` documentation changes too: its example code (`triage.queueFull`) predates section 2.4. Contract 3.2, proven on a test plugin inside core's tests. | core |
 | 2 | Wiki.js first, as the proof: the smallest frontend (17 strings, 3 refusals), its settings labels, and every guard in section 4. | this repo |
-| 3 | The rest, one commit per plugin: Gitea, Planning poker, Triage (card fields only), then Jenkins, the largest, as two commits (its pages, then the runner's messages). One PR, the way core's phase 4 finished. | this repo |
-| 4 | The template: every new plugin starts with a catalog, `usePluginText`, and the guards. | `AgilePlanner.Plugin.Template` |
+| 3 | The rest, one commit per plugin: Gitea, Planning poker, Triage (its card-field section), then Jenkins, the largest, as two commits (its pages, then the runner's messages). One PR, the way core's phase 4 finished. | this repo |
+| 4 | The template: every new plugin starts with a catalog, `useTranslation`, and the guards. | `AgilePlanner.Plugin.Template` |
 | 5 | Optional: the catalog's name, summary and permission reasons in other languages (section 2.5). | this repo |
 
 Phases 2 and 3 fix the problems in section 1.5 as they go, in the files they are already changing.
@@ -265,16 +280,14 @@ Each phase is deployed to the dev cluster, and checked there with the pseudo-loc
 
 ---
 
-## 7. Questions
+## 7. Decided
 
-1. **Is the manifest's id right for the namespace?** Recommended over the package id
-   (`AgilePlanner.Plugins.Gitea`), because it is short, has no dots to clash with keys, and is
-   already what the host scopes a plugin by. The catch is that Triage needs a manifest it does not
-   have today (section 2.1).
-2. **Should a backend-only plugin ship its catalog in `web/`, or inside its assembly?** Recommended:
-   `web/`, so every plugin ships its catalog one way and the host serves it with the endpoint it
-   already has. Inside the assembly would spare Triage a `web/` folder, at the price of a second
-   way to do it.
-3. **How much of `Trans` should `PluginTrans` copy?** Recommended: the same component, under our own
-   name, so that the rules core learned (children rather than values, no void tag names) hold for
-   plugins without a second set of rules.
+The three questions the first draft asked, answered on 2026-10-18:
+
+1. **The namespace is the full package id**, not the manifest's short id (sections 2.1 and 2.4).
+2. **Triage translates everything the host shows for it:** the "Triage" heading above its fields,
+   Severity, Triage outcome, Triage notes and Triage due by, and their options (section 2.3). Its
+   catalog sits at the package's root, where every plugin's does, so it needs no `web/` folder
+   (section 2.1).
+3. **Plugins get the same `Trans` as core, and the same `useTranslation`,** so there is no gap
+   between what a plugin can do with its text and what the app can (section 2.2).
