@@ -1,0 +1,31 @@
+{
+  "fields": {
+    "title": "Triage",
+    "severity": {
+      "label": "Severity",
+      "options": {
+        "Critical": "Critical",
+        "High": "High",
+        "Medium": "Medium",
+        "Low": "Low"
+      }
+    },
+    "outcome": {
+      "label": "Triage outcome",
+      "options": {
+        "Pending": "Pending",
+        "Accepted": "Accepted",
+        "Duplicate": "Duplicate",
+        "Needs info": "Needs info",
+        "Rejected": "Rejected"
+      }
+    },
+    "notes": {
+      "label": "Triage notes",
+      "placeholder": "Steps to reproduce, affected customers, why this priority"
+    },
+    "dueBy": {
+      "label": "Triage due by"
+    }
+  }
+}
