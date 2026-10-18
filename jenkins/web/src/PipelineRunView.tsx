@@ -10,6 +10,7 @@ import {
 import { buildRunGraph, parseStageOutline, type GraphNode } from "./runGraph";
 import { StageGraph, StatusChip, statusLabel } from "./StageGraph";
 import { formatDuration } from "./duration";
+import { formatDate, useTranslation } from "@agileplanner/plugin-sdk";
 
 /**
  * A pipeline's current run: the whole pipeline drawn as a graph, with state on each stage.
@@ -28,6 +29,7 @@ import { formatDuration } from "./duration";
  *   unreachable must not make the page look broken.
  */
 export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
+  const { t } = useTranslation();
   const [openStage, setOpenStage] = useState<GraphNode | null>(null);
   // Which run is on screen; null means "whatever is newest", so a new build takes over the view
   // rather than pinning it to the number that happened to be latest when the page opened.
@@ -87,7 +89,7 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
     return (
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 1 }}>
         <CircularProgress size={16} />
-        <Typography variant="body2" sx={{ color: "text.secondary" }}>Checking CI...</Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>{t("runView.checking")}</Typography>
       </Stack>
     );
   }
@@ -95,25 +97,22 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
   // Each of these is a normal state with a different cause, so each says which one it is rather
   // than collapsing into one unhelpful "no runs".
   if (isError) {
-    return <Quiet>The CI service could not be reached. This does not affect editing.</Quiet>;
+    return <Quiet>{t("runView.unreachable")}</Quiet>;
   }
   if (data?.notLinked) {
-    return <Quiet>Not linked to CI. Run this pipeline once to create its job.</Quiet>;
+    return <Quiet>{t("runView.notLinked")}</Quiet>;
   }
   if (data?.unavailable) {
     return <Alert severity="info" variant="outlined" sx={{ my: 1 }}>{data.unavailable}</Alert>;
   }
   if (data?.stageDetailUnavailable) {
-    return <Quiet>
-      This CI server does not expose per-stage detail, so only the overall build status is
-      available.
-    </Quiet>;
+    return <Quiet>{t("runView.noStageDetail")}</Quiet>;
   }
 
   // Nothing has run, but the pipeline still has a shape - which is exactly when showing it is most
   // of the value. Before, this said "No runs yet" and drew nothing.
   if (!latest && graph.columns.length === 0) {
-    return <Quiet>No runs yet.</Quiet>;
+    return <Quiet>{t("runView.noRuns")}</Quiet>;
   }
 
   return (
@@ -121,22 +120,22 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1, flexWrap: "wrap" }}>
         {shown ? (
           <>
-            <Typography variant="subtitle2">Run #{shown.number}</Typography>
+            <Typography variant="subtitle2">{t("runView.run", { number: shown.number })}</Typography>
             <StatusChip status={shown.status} />
             {shown.durationMs > 0 && (
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                {formatDuration(shown.durationMs)}
+                {formatDuration(shown.durationMs, t)}
               </Typography>
             )}
             {shown.startedAt && (
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                {new Date(shown.startedAt).toLocaleString()}
+                {formatDate(shown.startedAt, "dateTime")}
               </Typography>
             )}
           </>
         ) : (
           <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
-            No runs yet - this is what will run.
+            {t("runView.noRunsPreview")}
           </Typography>
         )}
         <Box sx={{ flex: 1 }} />
@@ -148,12 +147,12 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
           disabled={isFetching}
           onClick={() => void refetch()}
         >
-          {isFetching ? "Refreshing…" : "Refresh"}
+          {isFetching ? t("runView.refreshing") : t("runView.refresh")}
         </Link>
         {shown?.url && (
           // Kept, but no longer the first thing anyone reaches for.
           <Link href={shown.url} target="_blank" rel="noopener" variant="caption">
-            Open in Jenkins
+            {t("runView.openJenkins")}
           </Link>
         )}
       </Stack>
@@ -166,7 +165,7 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
 
       {graph.note && (
         <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mt: 0.5 }}>
-          {graph.note}
+          {t(graph.note)}
         </Typography>
       )}
 
@@ -211,10 +210,11 @@ function RunHistory({
   selectedNumber: number | null;
   onSelect: (number: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Box sx={{ mt: 2 }}>
       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-        Recent runs
+        {t("runView.recent")}
       </Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
         {runs.map((run) => (
@@ -225,10 +225,20 @@ function RunHistory({
             variant={run.number === selectedNumber ? "filled" : "outlined"}
             color={CHIP_COLOR[run.status] ?? "default"}
             onClick={() => onSelect(run.number)}
-            label={`#${run.number} · ${run.durationMs > 0 ? formatDuration(run.durationMs) : statusLabel(run.status)}`}
+            label={t("runView.chip", {
+              number: run.number,
+              detail: run.durationMs > 0 ? formatDuration(run.durationMs, t) : statusLabel(run.status, t),
+            })}
             // The state in words as well as colour - the chip colour alone is the same information
             // this page just stopped relying on everywhere else.
-            title={`${statusLabel(run.status)}${run.startedAt ? ` - ${new Date(run.startedAt).toLocaleString()}` : ""}`}
+            title={
+              run.startedAt
+                ? t("runView.chipTitleAt", {
+                    status: statusLabel(run.status, t),
+                    when: formatDate(run.startedAt, "dateTime"),
+                  })
+                : statusLabel(run.status, t)
+            }
           />
         ))}
       </Stack>
@@ -254,6 +264,7 @@ function StageLog({
   name: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { data, isLoading } = useGetPipelineStageLogQuery({ pipelineId, number: runNumber, stageId });
 
   return (
@@ -261,7 +272,7 @@ function StageLog({
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
         <Typography variant="subtitle2">{name}</Typography>
         <Box sx={{ flex: 1 }} />
-        <Link component="button" variant="caption" onClick={onClose}>Close</Link>
+        <Link component="button" variant="caption" onClick={onClose}>{t("common.close")}</Link>
       </Stack>
       {isLoading ? (
         <CircularProgress size={16} />
@@ -273,7 +284,7 @@ function StageLog({
             whiteSpace: "pre-wrap", wordBreak: "break-word",
           }}
         >
-          {data?.text?.trim() || data?.unavailable || "No output for this stage."}
+          {data?.text?.trim() || data?.unavailable || t("runView.noOutput")}
         </Box>
       )}
     </Paper>

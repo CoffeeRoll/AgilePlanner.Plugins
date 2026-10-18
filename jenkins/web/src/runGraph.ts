@@ -52,7 +52,7 @@ export interface RunGraph {
   /** Whether the definition contributed the skeleton. False means this is the run alone - either
    * there was nothing to parse, or the definition was edited after the run started. */
   definitionApplied: boolean;
-  /** Why the definition was not used, when it was not. Shown quietly; never an error. */
+  /** Why the definition was not used, when it was not, as a catalog key. Shown quietly; never an error. */
   note?: string;
 }
 
@@ -188,9 +188,7 @@ export function buildRunGraph(input: {
     return {
       columns: run.stages.map((stage) => ({ kind: "stage", node: fromRunStage(stage) })),
       definitionApplied: false,
-      note: stale
-        ? "This pipeline was edited after the run started, so only the stages it reached are shown."
-        : undefined,
+      note: stale ? "runView.editedSinceRun" : undefined,
     };
   }
 

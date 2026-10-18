@@ -1,0 +1,268 @@
+{
+  "nav": {
+    "pipelines": "Pipelines"
+  },
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "name": "Name",
+    "save": "Save",
+    "saving": "Saving…",
+    "view": "View",
+    "viewRuns": "View runs",
+    "moreActions": "More actions"
+  },
+  "columns": {
+    "ref": "Ref",
+    "name": "Name",
+    "stages": "Stages",
+    "lastRun": "Last CI run",
+    "updated": "Updated",
+    "steps": "Steps",
+    "usedBy": "Used by",
+    "createdBy": "Created by"
+  },
+  "trigger": {
+    "run": "Run",
+    "starting": "Starting…",
+    "tooltip": "Trigger {{job}} on Jenkins",
+    "ownJob": "Runs on its own Jenkins job - created on first run",
+    "queued": "Build queued.",
+    "failed": "The run couldn't be triggered.",
+    "resultOpenJenkins": "<message/> - <a>open Jenkins</a>",
+    "resultOpenCi": "<message/> - <a>open CI</a>"
+  },
+  "deletePipeline": {
+    "title": "Delete pipeline?",
+    "body": "{{ref}} “{{name}}” will be removed. The CI job it references is not affected."
+  },
+  "list": {
+    "title": "Pipelines",
+    "caption": "CI/CD definitions - linked to the Jenkins jobs that run them and the work they deliver.",
+    "tabPipelines": "Pipelines",
+    "tabLibrary": "Stage library",
+    "building": "A build is running - refreshing automatically…",
+    "refreshStatuses": "Refresh statuses",
+    "refresh": "Refresh",
+    "new": "New pipeline",
+    "empty": "No pipelines yet.",
+    "emptyCanCreate": "No pipelines yet. Create the first one to start defining your CI/CD.",
+    "search": "Search pipelines…",
+    "lastRun": "Last CI run",
+    "filters": {
+      "all": "Any",
+      "passing": "Passing",
+      "failing": "Failing",
+      "building": "Building",
+      "unlinked": "Never run"
+    },
+    "sort": "Sort",
+    "sorts": {
+      "updated": "Recently updated",
+      "name": "Name",
+      "lastrun": "Last run",
+      "stages": "Stages"
+    },
+    "viewMode": "View mode",
+    "tableView": "Table view",
+    "cardView": "Card view",
+    "count_one": "{{count}} pipeline",
+    "count_other": "{{count}} pipelines",
+    "failing": "{{count}} failing",
+    "neverRun": "{{count}} never run",
+    "noMatch": "No pipelines match these filters.",
+    "clearFilters": "Clear filters",
+    "stages_one": "{{count}} stage",
+    "stages_other": "{{count}} stages",
+    "synced": "synced {{when}}",
+    "notBuilt": "Not built yet",
+    "notRun": "Not run yet",
+    "openInCi": "Open in CI"
+  },
+  "editorPage": {
+    "notFound": "Pipeline not found."
+  },
+  "runsPage": {
+    "runs": "Runs",
+    "notFound": "Pipeline not found",
+    "caption": "Every stage in this pipeline, and what the selected run did with it."
+  },
+  "editor": {
+    "cantVisualize": "This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel…). Keep editing it as code.",
+    "visual": "Visual",
+    "code": "Code",
+    "codeLabel": "Jenkinsfile (declarative pipeline)",
+    "references": "References",
+    "referencesCaption": "Link the Jenkins job that runs this pipeline, the repository it builds, and the work it delivers.",
+    "created": "Created {{date}} by {{name}} · Work items can reference this as {{ref}}.",
+    "stageName": "Stage name",
+    "library": {
+      "missing": "Linked to {{ref}}, which no longer exists in the library",
+      "differs": "Linked to {{name}} ({{ref}}) - local steps differ",
+      "linked": "Linked to {{name}} ({{ref}})",
+      "pull": "Pull the library version's steps into this stage",
+      "push": "Push these steps to the library - updates {{ref}} everywhere it's used",
+      "detach": "Detach from the library (keeps the steps, drops the link)",
+      "save": "Save this stage to the project's library for reuse in other pipelines"
+    },
+    "agent": "Agent",
+    "agents": {
+      "any": "Any agent",
+      "none": "None (per stage)",
+      "label": "By label…"
+    },
+    "agentLabel": "Agent label",
+    "agentInherit": "(inherit)",
+    "agentHelp": "Leave empty to use the pipeline's agent",
+    "moveStageUp": "Move stage up",
+    "moveStageDown": "Move stage down",
+    "moveGroupUp": "Move group up",
+    "moveGroupDown": "Move group down",
+    "select": "Select {{name}}",
+    "selectStage": "Select stage",
+    "stageNumber": "Stage {{n}}",
+    "branchNumber": "Branch {{n}}",
+    "defaultStage": "Stage {{n}}",
+    "defaultGroup": "Group {{n}}",
+    "defaultBranch": "Branch {{n}}",
+    "moveIntoGroup": "Move this stage into the group beside it, to run at the same time",
+    "deleteStage": "Delete stage",
+    "parallel": "Parallel",
+    "groupName": "Group name",
+    "deleteGroup": "Delete group and its branches",
+    "groupCaption": "Runs its branches at the same time. The group itself runs nothing.",
+    "failFast": "Fail fast - stop the others when one fails",
+    "groupNeedsName": "This group needs a name - it becomes a stage in the Jenkinsfile, and every stage needs one.",
+    "oneBranch": "{{name}} has one branch, so it runs no differently from a normal stage.",
+    "oneBranchUnnamed": "This group has one branch, so it runs no differently from a normal stage.",
+    "duplicateBranches": "Two branches are called “{{name}}”. Jenkins identifies branches by name, and so does the run view - give them different names.",
+    "moveBranchUp": "Move branch up",
+    "moveBranchDown": "Move branch down",
+    "moveBranchOut": "Take this branch out of the group; it runs after the group instead",
+    "deleteBranch": "Delete branch",
+    "addBranch": "Add branch",
+    "fromLibrary": "From library",
+    "runInSequence": "Run in sequence",
+    "noStages": "No stages yet.",
+    "runInParallel": "Run in parallel",
+    "groupSelected_one": "Run {{count}} selected stage at the same time.",
+    "groupSelected_other": "Run {{count}} selected stages at the same time.",
+    "group": {
+      "tooFew": "Select two or more stages to run them at the same time.",
+      "nested": "A parallel group cannot contain another parallel group.",
+      "notAdjacent": "Select stages that are next to each other. Grouping {{first}} and {{last}} would move {{last}} ahead of {{next}}."
+    },
+    "addStage": "Add stage",
+    "addGroup": "Add parallel group",
+    "libraryEmpty": "Save a stage to the library first (bookmark icon on any stage)",
+    "ungroupTitle": "Run these in sequence?",
+    "ungroupBody_one": "{{count}} branch becomes {{count}} stage, in the order shown: {{order}}. Reorder first if that is not what you want.",
+    "ungroupBody_other": "{{count}} branches become {{count}} stages, running one after another in the order shown: {{order}}. Reorder them first if that is not what you want.",
+    "ungroupThen": ", then ",
+    "unnamed": "(unnamed)",
+    "ungroupAgents": "Some branches run on their own agent. Those settings are kept, which is legal but rarely what you want on a sequential stage.",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps"
+  },
+  "steps": {
+    "types": {
+      "sh": "Shell",
+      "echo": "Print",
+      "checkout": "Checkout SCM",
+      "custom": "Custom"
+    },
+    "moveUp": "Move step up",
+    "moveDown": "Move step down",
+    "delete": "Delete step",
+    "none": "No steps - add one below.",
+    "add": "Add step"
+  },
+  "library": {
+    "usedBy_one": "{{count}} pipeline",
+    "usedBy_other": "{{count}} pipelines",
+    "unused": "unused",
+    "copyName": "{{name}} (copy)",
+    "new": "New stage",
+    "empty": "No reusable stages yet.",
+    "emptyCanCreate": "No reusable stages yet. Create one, or save a stage from a pipeline's visual editor.",
+    "search": "Search stages…",
+    "deleteTitle": "Delete stage?",
+    "deleteBody": "{{ref}} “{{name}}” will be removed from the library.",
+    "deleteKeeps_one": "{{count}} pipeline keeps its copy of the steps, but loses the link.",
+    "deleteKeeps_other": "{{count}} pipelines keep their copy of the steps, but lose the link.",
+    "duplicate": "Duplicate",
+    "editTitle": "Edit {{ref}}",
+    "referencedBy_one": "{{count}} pipeline references this stage - it'll show it as changed until pulled.",
+    "referencedBy_other": "{{count}} pipelines reference this stage - they'll show it as changed until pulled.",
+    "nameLabel": "Stage name",
+    "namePlaceholder": "e.g. Docker build & push",
+    "steps": "Steps",
+    "create": "Create stage"
+  },
+  "runView": {
+    "checking": "Checking CI...",
+    "unreachable": "The CI service could not be reached. This does not affect editing.",
+    "notLinked": "Not linked to CI. Run this pipeline once to create its job.",
+    "noStageDetail": "This CI server does not expose per-stage detail, so only the overall build status is available.",
+    "noRuns": "No runs yet.",
+    "run": "Run #{{number}}",
+    "noRunsPreview": "No runs yet - this is what will run.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "openJenkins": "Open in Jenkins",
+    "editedSinceRun": "This pipeline was edited after the run started, so only the stages it reached are shown.",
+    "recent": "Recent runs",
+    "chip": "#{{number}} · {{detail}}",
+    "chipTitleAt": "{{status}} - {{when}}",
+    "noOutput": "No output for this stage."
+  },
+  "status": {
+    "passed": "Passed",
+    "failed": "Failed",
+    "unstable": "Unstable",
+    "running": "Running",
+    "waiting": "Waiting",
+    "aborted": "Aborted",
+    "notRun": "Not run",
+    "notStarted": "Not started",
+    "unknown": "Unknown"
+  },
+  "graph": {
+    "node": "{{name}}: {{status}}",
+    "nodeTimed": "{{name}}: {{status}}, {{duration}}"
+  },
+  "duration": {
+    "hours": "{{h}}h {{m}}m",
+    "minutes": "{{m}}m {{s}}s",
+    "seconds": "{{s}}s"
+  },
+  "settings": {
+    "baseUrl": {
+      "label": "Base URL",
+      "help": "Where the API reaches the service. Pasted links are matched against it."
+    },
+    "publicUrl": {
+      "label": "Public URL",
+      "help": "Browser-facing address, if it differs from the one above."
+    },
+    "token": {
+      "label": "API token"
+    },
+    "username": {
+      "label": "Service account"
+    },
+    "password": {
+      "label": "Service account password"
+    }
+  },
+  "errors": {
+    "disabledForProject": "The Jenkins plugin is disabled for this project.",
+    "nothingResolved": "Nothing could resolve that input. Try a Jenkins/Gitea/Wiki.js URL, a ref like AGP-42 / REQ-7 / PL-3, or any http(s) link.",
+    "storagePreparing": "The Pipelines plugin is still preparing its storage - try again in a moment.",
+    "storageFailed": "The Pipelines plugin is unavailable (schema migration failed): {{error}}"
+  }
+}

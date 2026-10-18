@@ -123,7 +123,7 @@ public class PipelinesController(
         // itself in the runner's result message.
         if (!gate.IsEnabledForProject(this, pipeline.ProjectId))
         {
-            return BadRequest("The Jenkins plugin is disabled for this project.");
+            return Invalid(JenkinsErrors.DisabledForProject());
         }
 
         // All services share the Keycloak SSO, so the caller's own bearer token rides along:

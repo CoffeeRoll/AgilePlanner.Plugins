@@ -1,6 +1,7 @@
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { Box, Breadcrumbs, Link, Stack, Typography } from "@mui/material";
 import { useGetPipelinesQuery } from "./endpoints";
+import { useTranslation } from "@agileplanner/plugin-sdk";
 import { PipelineRunView } from "./PipelineRunView";
 
 /**
@@ -19,6 +20,7 @@ export default function PipelineRunsPage() {
   // these under, not from an SDK hook.
   const projectId = Number(useParams().projectId);
   const pipelineId = Number(useParams().pipelineId);
+  const { t } = useTranslation();
   const { data: pipelines = [], isLoading } = useGetPipelinesQuery(projectId);
   const pipeline = pipelines.find((p) => p.id === pipelineId) ?? null;
 
@@ -29,7 +31,7 @@ export default function PipelineRunsPage() {
     <Box>
       <Breadcrumbs sx={{ mb: 1 }}>
         <Link component={RouterLink} to={`/projects/${projectId}/pipelines`} underline="hover">
-          Pipelines
+          {t("list.title")}
         </Link>
         {pipeline && (
           <Link
@@ -42,15 +44,15 @@ export default function PipelineRunsPage() {
         )}
         <Typography sx={{
           color: "text.primary"
-        }}>Runs</Typography>
+        }}>{t("runsPage.runs")}</Typography>
       </Breadcrumbs>
 
       {/* Matches the other pipeline pages: an h4 title with a caption under it. */}
       <Typography variant="h4">
-        {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? "Loading…" : "Pipeline not found"}
+        {pipeline ? `${pipeline.refCode} ${pipeline.name}` : isLoading ? t("common.loading") : t("runsPage.notFound")}
       </Typography>
       <Typography variant="caption" sx={{ color: "text.secondary" }}>
-        Every stage in this pipeline, and what the selected run did with it.
+        {t("runsPage.caption")}
       </Typography>
 
       <Box sx={{ mt: 2 }}>{pipeline && <PipelineRunView pipeline={pipeline} />}</Box>

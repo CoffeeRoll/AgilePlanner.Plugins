@@ -1,14 +1,17 @@
 import { lazy, useState } from "react";
-import { Button, Link as MuiLink, Snackbar, Tooltip } from "@mui/material";
+import { Button, Snackbar, Tooltip } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import {
+  apiErrorMessage,
   useGetEntityResourcesQuery,
   useGetResourceProvidersQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { useRunPipelineMutation } from "./endpoints";
 import type { FrontendPluginFactory } from "@agileplanner/plugin-sdk";
 import type { PipelineRunResultDto } from "./pipelineTypes";
+import { RunOutcome } from "./RunOutcome";
 import { PIPELINE_ACTION, type PipelineActionContext } from "./slots";
 
 /**
@@ -16,6 +19,7 @@ import { PIPELINE_ACTION, type PipelineActionContext } from "./slots";
  * once a jenkins job reference exists; hidden when the Jenkins plugin is off for the project.
  */
 function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
+  const { t } = useTranslation();
   const { data: providers = [] } = useGetResourceProvidersQuery(pipeline.projectId);
   const { data: references = [] } = useGetEntityResourcesQuery({ subject: "pipelines", id: pipeline.id });
   const [runPipeline, { isLoading: running }] = useRunPipelineMutation();
@@ -32,8 +36,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
       .unwrap()
       .then(setResult)
       .catch((e: unknown) => {
-        const data = (e as { data?: unknown })?.data;
-        setResult({ started: false, message: typeof data === "string" ? data : "The run couldn't be triggered." });
+        setResult({ started: false, message: apiErrorMessage(e, t("trigger.failed")) });
       });
   };
 
@@ -43,9 +46,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
           if it is missing, syncs the definition onto it, then triggers it - so "no job yet" is
           the first-run case, not an error. This button disagreed with the one on the pipeline
           list, which has allowed it all along; the list was right. */}
-      <Tooltip title={job
-        ? `Trigger ${job.resource.title} on Jenkins`
-        : "Runs on its own Jenkins job - created on first run"}>
+      <Tooltip title={job ? t("trigger.tooltip", { job: job.resource.title }) : t("trigger.ownJob")}>
         <span>
           <Button
             size="small"
@@ -55,7 +56,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
             disabled={running}
             onClick={run}
           >
-            {running ? "Starting…" : "Run"}
+            {running ? t("trigger.starting") : t("trigger.run")}
           </Button>
         </span>
       </Tooltip>
@@ -65,21 +66,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
         autoHideDuration={6000}
         onClose={() => setResult(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={
-          result && (
-            <span>
-              {result.message ?? (result.started ? "Build queued." : "The run couldn't be triggered.")}
-              {result.url && (
-                <>
-                  {" - "}
-                  <MuiLink href={result.url} target="_blank" rel="noopener" color="inherit" underline="always">
-                    open Jenkins
-                  </MuiLink>
-                </>
-              )}
-            </span>
-          )
-        }
+        message={result && <RunOutcome result={result} linkKey="trigger.resultOpenJenkins" />}
       />
     </>
   );
@@ -97,7 +84,7 @@ function RunPipelineAction({ pipeline, canEdit }: PipelineActionContext) {
  * consequence is intended: with this plugin disabled, the Pipelines menu entry and pages are
  * gone rather than present and inert.
  */
-const jenkinsPlugin: FrontendPluginFactory = () => ({
+const jenkinsPlugin: FrontendPluginFactory = (host) => ({
   key: "jenkins",
   chipColor: "warning",
   // Contributed to this plugin's OWN slot, exactly as another plugin would. The editor renders
@@ -105,7 +92,8 @@ const jenkinsPlugin: FrontendPluginFactory = () => ({
   slots: [{ slot: PIPELINE_ACTION, Component: RunPipelineAction, order: 10 }],
   navItems: [
     {
-      label: "Pipelines",
+      // A function, so the menu follows a change of language.
+      label: () => host.t("nav.pipelines"),
       icon: <RocketLaunchIcon fontSize="small" />,
       path: "/pipelines",
       // Between Test plans (90) and Archive (110) - where Pipelines sits in the menu order.

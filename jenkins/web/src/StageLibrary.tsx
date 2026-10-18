@@ -27,8 +27,9 @@ import { useCreateStageTemplateMutation, useDeleteStageTemplateMutation, useGetS
 import type { StageTemplateDto } from "./pipelineTypes";
 import { parseStepsJson, type PipelineStep } from "./jenkinsfile";
 import PipelineStepsEditor from "./PipelineStepsEditor";
+import { apiErrorMessage, formatDate, useTranslation, type PluginTranslate } from "@agileplanner/plugin-sdk";
 
-const usedBy = (n: number) => (n > 0 ? `${n} pipeline${n === 1 ? "" : "s"}` : "unused");
+const usedBy = (t: PluginTranslate, n: number) => (n > 0 ? t("library.usedBy", { count: n }) : t("library.unused"));
 
 /**
  * The project's reusable pipeline-stage library: browse, create, edit, duplicate, and delete the
@@ -37,12 +38,13 @@ const usedBy = (n: number) => (n > 0 ? `${n} pipeline${n === 1 ? "" : "s"}` : "u
  * safe - linked pipelines keep their steps and just show the stage as changed.
  */
 export default function StageLibrary({ projectId, canEdit }: { projectId: number; canEdit: boolean }) {
+  const { t } = useTranslation();
   const { data: stages = [], isLoading } = useGetStageTemplatesQuery(projectId);
   const [createStage] = useCreateStageTemplateMutation();
   const [deleteStage] = useDeleteStageTemplateMutation();
 
   const [error, setError] = useState<string | null>(null);
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong.");
+  const fail = (e: unknown) => setError(apiErrorMessage(e));
 
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<{ stage?: StageTemplateDto } | null>(null);
@@ -56,7 +58,7 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
   }, [stages, search]);
 
   const duplicate = (s: StageTemplateDto) => {
-    createStage({ projectId, name: `${s.name} (copy)`, stepsJson: s.stepsJson })
+    createStage({ projectId, name: t("library.copyName", { name: s.name }), stepsJson: s.stepsJson })
       .unwrap()
       .catch(fail);
   };
@@ -79,7 +81,7 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
             mb: 1.5
           }}>
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing({})}>
-            New stage
+            {t("library.new")}
           </Button>
         </Stack>
       )}
@@ -93,20 +95,20 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
       {isLoading ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>Loading…</Typography>
+        }}>{t("common.loading")}</Typography>
       ) : stages.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
           <Typography sx={{
             color: "text.secondary"
           }}>
-            No reusable stages yet.{canEdit ? " Create one, or save a stage from a pipeline's visual editor." : ""}
+            {canEdit ? t("library.emptyCanCreate") : t("library.empty")}
           </Typography>
         </Paper>
       ) : (
         <>
           <TextField
             size="small"
-            placeholder="Search stages…"
+            placeholder={t("library.search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             sx={{ minWidth: 220, mb: 1.5 }}
@@ -115,12 +117,12 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
             <Table size="small" sx={{ minWidth: 680 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Ref</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell align="right">Steps</TableCell>
-                  <TableCell>Used by</TableCell>
-                  <TableCell>Updated</TableCell>
-                  <TableCell>Created by</TableCell>
+                  <TableCell>{t("columns.ref")}</TableCell>
+                  <TableCell>{t("columns.name")}</TableCell>
+                  <TableCell align="right">{t("columns.steps")}</TableCell>
+                  <TableCell>{t("columns.usedBy")}</TableCell>
+                  <TableCell>{t("columns.updated")}</TableCell>
+                  <TableCell>{t("columns.createdBy")}</TableCell>
                   {canEdit && <TableCell />}
                 </TableRow>
               </TableHead>
@@ -152,19 +154,24 @@ export default function StageLibrary({ projectId, canEdit }: { projectId: number
       />
 
       <Dialog open={confirmDelete != null} onClose={() => setConfirmDelete(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Delete stage?</DialogTitle>
+        <DialogTitle>{t("library.deleteTitle")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {confirmDelete?.refCode} “{confirmDelete?.name}” will be removed from the library.
-            {confirmDelete && confirmDelete.usedByPipelineCount > 0
-              ? ` ${usedBy(confirmDelete.usedByPipelineCount)} keep their copy of the steps, but lose the link.`
-              : ""}
+            {confirmDelete &&
+              [
+                t("library.deleteBody", { ref: confirmDelete.refCode, name: confirmDelete.name }),
+                confirmDelete.usedByPipelineCount > 0
+                  ? t("library.deleteKeeps", { count: confirmDelete.usedByPipelineCount })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmDelete(null)}>Cancel</Button>
+          <Button onClick={() => setConfirmDelete(null)}>{t("common.cancel")}</Button>
           <Button color="error" variant="contained" onClick={doDelete}>
-            Delete
+            {t("common.delete")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -185,6 +192,7 @@ function StageRow({
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const closeMenu = () => setMenuAnchor(null);
   const count = parseStepsJson(stage.stepsJson).length;
@@ -198,14 +206,14 @@ function StageRow({
       <TableCell align="right">{count}</TableCell>
       <TableCell sx={{ whiteSpace: "nowrap" }}>
         <Typography variant="body2" color={stage.usedByPipelineCount > 0 ? "text.primary" : "text.secondary"}>
-          {usedBy(stage.usedByPipelineCount)}
+          {usedBy(t, stage.usedByPipelineCount)}
         </Typography>
       </TableCell>
-      <TableCell sx={{ whiteSpace: "nowrap" }}>{new Date(stage.updatedAt).toLocaleDateString()}</TableCell>
+      <TableCell sx={{ whiteSpace: "nowrap" }}>{formatDate(stage.updatedAt)}</TableCell>
       <TableCell>{stage.createdByName}</TableCell>
       {canEdit && (
         <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-          <IconButton size="small" aria-label="More actions" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+          <IconButton size="small" aria-label={t("common.moreActions")} onClick={(e) => setMenuAnchor(e.currentTarget)}>
             <MoreVertIcon fontSize="small" />
           </IconButton>
           <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
@@ -215,7 +223,7 @@ function StageRow({
                 onOpen();
               }}
             >
-              Edit
+              {t("common.edit")}
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -223,7 +231,7 @@ function StageRow({
                 onDuplicate();
               }}
             >
-              Duplicate
+              {t("library.duplicate")}
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -232,7 +240,7 @@ function StageRow({
               }}
               sx={{ color: "error.main" }}
             >
-              Delete
+              {t("common.delete")}
             </MenuItem>
           </Menu>
         </TableCell>
@@ -259,6 +267,7 @@ function StageEditorDialog({
   onClose: () => void;
   onError: (e: unknown) => void;
 }) {
+  const { t } = useTranslation();
   const [createStage, { isLoading: creating }] = useCreateStageTemplateMutation();
   const [updateStage, { isLoading: updating }] = useUpdateStageTemplateMutation();
 
@@ -282,21 +291,21 @@ function StageEditorDialog({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{stage ? `Edit ${stage.refCode}` : "New stage"}</DialogTitle>
+      <DialogTitle>{stage ? t("library.editTitle", { ref: stage.refCode }) : t("library.new")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{
           mt: 0.5
         }}>
           {stage && stage.usedByPipelineCount > 0 && (
             <Alert severity="info">
-              {usedBy(stage.usedByPipelineCount)} reference this stage - they'll show it as changed until pulled.
+              {t("library.referencedBy", { count: stage.usedByPipelineCount })}
             </Alert>
           )}
           <TextField
             autoFocus
             size="small"
-            label="Stage name"
-            placeholder="e.g. Docker build & push"
+            label={t("library.nameLabel")}
+            placeholder={t("library.namePlaceholder")}
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -304,17 +313,17 @@ function StageEditorDialog({
           />
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Steps
+              {t("library.steps")}
             </Typography>
             <PipelineStepsEditor steps={steps} onChange={setSteps} canEdit={canEdit} projectId={projectId} />
           </Box>
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>{canEdit ? "Cancel" : "Close"}</Button>
+        <Button onClick={onClose}>{canEdit ? t("common.cancel") : t("common.close")}</Button>
         {canEdit && (
           <Button variant="contained" disabled={!name.trim() || creating || updating} onClick={save}>
-            {stage ? "Save" : "Create stage"}
+            {stage ? t("common.save") : t("library.create")}
           </Button>
         )}
       </DialogActions>

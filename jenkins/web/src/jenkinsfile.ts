@@ -61,11 +61,12 @@ export function leafStages(model: PipelineModel): PipelineStage[] {
     node.kind === "stage" ? [node.stage] : node.branches);
 }
 
-export const STEP_TYPES: { value: StepType; label: string; placeholder: string }[] = [
-  { value: "sh", label: "Shell", placeholder: "make build" },
-  { value: "echo", label: "Print", placeholder: "Building…" },
-  { value: "checkout", label: "Checkout SCM", placeholder: "" },
-  { value: "custom", label: "Custom", placeholder: "junit 'reports/**/*.xml'" },
+/** The steps the visual editor offers: a catalog key for each label, a Jenkinsfile example for each placeholder. */
+export const STEP_TYPES: { value: StepType; labelKey: string; placeholder: string }[] = [
+  { value: "sh", labelKey: "steps.types.sh", placeholder: "make build" }, // i18n-exempt: a Jenkinsfile snippet
+  { value: "echo", labelKey: "steps.types.echo", placeholder: "Building…" }, // i18n-exempt: a Jenkinsfile snippet
+  { value: "checkout", labelKey: "steps.types.checkout", placeholder: "" },
+  { value: "custom", labelKey: "steps.types.custom", placeholder: "junit 'reports/**/*.xml'" }, // i18n-exempt: a Jenkinsfile snippet
 ];
 
 /** Steps from a library template's stepsJson; empty when malformed. */

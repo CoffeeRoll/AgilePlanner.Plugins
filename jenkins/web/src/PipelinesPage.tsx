@@ -14,7 +14,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Link,
   Menu,
   MenuItem,
   Paper,
@@ -41,7 +40,9 @@ import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
+  apiErrorMessage,
   useGetProjectQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { useCreatePipelineMutation, useDeletePipelineMutation, useGetPipelinesQuery, useRunPipelineMutation } from "./endpoints";
 import type { PipelineDto, PipelineRunResultDto } from "./pipelineTypes";
@@ -62,6 +63,7 @@ import {
   type PipelineSortKey,
 } from "./pipelineBrowse";
 import StageLibrary from "./StageLibrary";
+import { RunOutcome } from "./RunOutcome";
 import {
   timeAgo,
 } from "@agileplanner/plugin-sdk";
@@ -96,6 +98,7 @@ function stageCount(definition: string): number {
  * on its own route.
  */
 export default function PipelinesPage() {
+  const { t } = useTranslation();
   const projectId = Number(useParams().projectId);
   const navigate = useNavigate();
   const { data: project } = useGetProjectQuery(projectId);
@@ -116,7 +119,7 @@ export default function PipelinesPage() {
   const canEdit = canEditProject(project);
 
   const [error, setError] = useState<string | null>(null);
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong.");
+  const fail = (e: unknown) => setError(apiErrorMessage(e));
 
   const [search, setSearch] = useState("");
   const [lastRunFilter, setLastRunFilter] = useState<LastRunFilter>("all");
@@ -233,8 +236,7 @@ export default function PipelinesPage() {
         if (res.started) setRunningSince((s) => ({ ...s, [p.id]: Date.now() }));
       })
       .catch((e: unknown) => {
-        const data = (e as { data?: unknown })?.data;
-        setRunResult({ started: false, message: typeof data === "string" ? data : "The run couldn't be triggered." });
+        setRunResult({ started: false, message: apiErrorMessage(e, t("trigger.failed")) });
       });
   };
 
@@ -249,22 +251,22 @@ export default function PipelinesPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>{t("common.loading")}</Typography>
   );
 
   const filtered = pipelines.length > 0 && shown.length === 0;
 
   return (
     <Box>
-      <Typography variant="h4">Pipelines</Typography>
+      <Typography variant="h4">{t("list.title")}</Typography>
       <Typography variant="caption" sx={{
         color: "text.secondary"
       }}>
-        CI/CD definitions - linked to the Jenkins jobs that run them and the work they deliver.
+        {t("list.caption")}
       </Typography>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: "divider", mt: 1, mb: 2 }}>
-        <Tab label="Pipelines" />
-        <Tab label="Stage library" />
+        <Tab label={t("list.tabPipelines")} />
+        <Tab label={t("list.tabLibrary")} />
       </Tabs>
 
       {tab === 1 ? (
@@ -286,19 +288,19 @@ export default function PipelinesPage() {
                   color: "text.secondary",
                   mr: "auto"
                 }}>
-                A build is running - refreshing automatically…
+                {t("list.building")}
               </Typography>
             )}
-            <Tooltip title="Refresh statuses">
+            <Tooltip title={t("list.refreshStatuses")}>
               <span>
-                <IconButton onClick={() => refetch()} disabled={isFetching} aria-label="Refresh">
+                <IconButton onClick={() => refetch()} disabled={isFetching} aria-label={t("list.refresh")}>
                   {isFetching ? <CircularProgress size={20} /> : <RefreshIcon />}
                 </IconButton>
               </span>
             </Tooltip>
             {canEdit && (
               <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreatingOpen(true)}>
-                New pipeline
+                {t("list.new")}
               </Button>
             )}
           </Stack>
@@ -312,13 +314,13 @@ export default function PipelinesPage() {
           {isLoading ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>Loading…</Typography>
+        }}>{t("common.loading")}</Typography>
       ) : pipelines.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
           <Typography sx={{
             color: "text.secondary"
           }}>
-            No pipelines yet.{canEdit ? " Create the first one to start defining your CI/CD." : ""}
+            {canEdit ? t("list.emptyCanCreate") : t("list.empty")}
           </Typography>
         </Paper>
       ) : (
@@ -335,7 +337,7 @@ export default function PipelinesPage() {
             }}>
             <TextField
               size="small"
-              placeholder="Search pipelines…"
+              placeholder={t("list.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{ minWidth: 220, flex: 1 }}
@@ -343,32 +345,32 @@ export default function PipelinesPage() {
             <TextField
               select
               size="small"
-              label="Last CI run"
+              label={t("list.lastRun")}
               value={lastRunFilter}
               onChange={(e) => setLastRunFilter(e.target.value as LastRunFilter)}
               sx={{ minWidth: 150 }}
             >
-              <MenuItem value="all">Any</MenuItem>
-              <MenuItem value="passing">Passing</MenuItem>
-              <MenuItem value="failing">Failing</MenuItem>
-              <MenuItem value="building">Building</MenuItem>
-              <MenuItem value="unlinked">Never run</MenuItem>
+              <MenuItem value="all">{t("list.filters.all")}</MenuItem>
+              <MenuItem value="passing">{t("list.filters.passing")}</MenuItem>
+              <MenuItem value="failing">{t("list.filters.failing")}</MenuItem>
+              <MenuItem value="building">{t("list.filters.building")}</MenuItem>
+              <MenuItem value="unlinked">{t("list.filters.unlinked")}</MenuItem>
             </TextField>
-            <TextField select size="small" label="Sort" value={sort} onChange={(e) => chooseSort(e.target.value as SortKey)} sx={{ minWidth: 150 }}>
-              <MenuItem value="updated">Recently updated</MenuItem>
-              <MenuItem value="name">Name</MenuItem>
-              <MenuItem value="lastrun">Last run</MenuItem>
-              <MenuItem value="stages">Stages</MenuItem>
+            <TextField select size="small" label={t("list.sort")} value={sort} onChange={(e) => chooseSort(e.target.value as SortKey)} sx={{ minWidth: 150 }}>
+              <MenuItem value="updated">{t("list.sorts.updated")}</MenuItem>
+              <MenuItem value="name">{t("list.sorts.name")}</MenuItem>
+              <MenuItem value="lastrun">{t("list.sorts.lastrun")}</MenuItem>
+              <MenuItem value="stages">{t("list.sorts.stages")}</MenuItem>
             </TextField>
             <Box sx={{ flexGrow: 1 }} />
-            <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setViewMode(v)} aria-label="View mode">
-              <ToggleButton value="table" aria-label="Table view">
-                <Tooltip title="Table view">
+            <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setViewMode(v)} aria-label={t("list.viewMode")}>
+              <ToggleButton value="table" aria-label={t("list.tableView")}>
+                <Tooltip title={t("list.tableView")}>
                   <ViewListIcon fontSize="small" />
                 </Tooltip>
               </ToggleButton>
-              <ToggleButton value="cards" aria-label="Card view">
-                <Tooltip title="Card view">
+              <ToggleButton value="cards" aria-label={t("list.cardView")}>
+                <Tooltip title={t("list.cardView")}>
                   <ViewModuleIcon fontSize="small" />
                 </Tooltip>
               </ToggleButton>
@@ -387,7 +389,7 @@ export default function PipelinesPage() {
             <Typography variant="body2" sx={{
               color: "text.secondary"
             }}>
-              {pipelines.length} pipeline{pipelines.length === 1 ? "" : "s"}
+              {t("list.count", { count: pipelines.length })}
             </Typography>
             <Typography
               variant="body2"
@@ -395,7 +397,7 @@ export default function PipelinesPage() {
               sx={{ cursor: "pointer" }}
               onClick={() => setLastRunFilter(lastRunFilter === "failing" ? "all" : "failing")}
             >
-              {failingCount} failing
+              {t("list.failing", { count: failingCount })}
             </Typography>
             <Typography
               variant="body2"
@@ -404,7 +406,7 @@ export default function PipelinesPage() {
                 color: "text.secondary",
                 cursor: "pointer"
               }}>
-              {unlinkedCount} never run
+              {t("list.neverRun", { count: unlinkedCount })}
             </Typography>
           </Stack>
 
@@ -413,7 +415,7 @@ export default function PipelinesPage() {
               <Typography gutterBottom sx={{
                 color: "text.secondary"
               }}>
-                No pipelines match these filters.
+                {t("list.noMatch")}
               </Typography>
               <Button
                 size="small"
@@ -422,7 +424,7 @@ export default function PipelinesPage() {
                   setLastRunFilter("all");
                 }}
               >
-                Clear filters
+                {t("list.clearFilters")}
               </Button>
             </Paper>
           ) : view === "cards" ? (
@@ -445,11 +447,11 @@ export default function PipelinesPage() {
               <Table size="small" sx={{ minWidth: 760 }}>
                 <TableHead>
                   <TableRow>
-                    {sortHeader("ref", "Ref")}
-                    {sortHeader("name", "Name")}
-                    {sortHeader("stages", "Stages", "right")}
-                    {sortHeader("lastrun", "Last CI run")}
-                    {sortHeader("updated", "Updated")}
+                    {sortHeader("ref", t("columns.ref"))}
+                    {sortHeader("name", t("columns.name"))}
+                    {sortHeader("stages", t("columns.stages"), "right")}
+                    {sortHeader("lastrun", t("columns.lastRun"))}
+                    {sortHeader("updated", t("columns.updated"))}
                     {canEdit && <TableCell />}
                   </TableRow>
                 </TableHead>
@@ -476,17 +478,16 @@ export default function PipelinesPage() {
       <CreatePipelineDialog open={creatingOpen} busy={creating} onClose={() => setCreatingOpen(false)} onCreate={create} />
 
       <Dialog open={confirmDelete != null} onClose={() => setConfirmDelete(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>Delete pipeline?</DialogTitle>
+        <DialogTitle>{t("deletePipeline.title")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {confirmDelete?.refCode} “{confirmDelete?.name}” will be removed. The CI job it references
-            is not affected.
+            {confirmDelete && t("deletePipeline.body", { ref: confirmDelete.refCode, name: confirmDelete.name })}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmDelete(null)}>Cancel</Button>
+          <Button onClick={() => setConfirmDelete(null)}>{t("common.cancel")}</Button>
           <Button color="error" variant="contained" onClick={doDelete}>
-            Delete
+            {t("common.delete")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -496,21 +497,7 @@ export default function PipelinesPage() {
         autoHideDuration={6000}
         onClose={() => setRunResult(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={
-          runResult && (
-            <span>
-              {runResult.message ?? (runResult.started ? "Build queued." : "The run couldn't be triggered.")}
-              {runResult.url && (
-                <>
-                  {" - "}
-                  <Link href={runResult.url} target="_blank" rel="noopener" color="inherit" underline="always">
-                    open CI
-                  </Link>
-                </>
-              )}
-            </span>
-          )
-        }
+        message={runResult && <RunOutcome result={runResult} linkKey="trigger.resultOpenCi" />}
       />
         </>
       )}
@@ -535,6 +522,7 @@ function PipelineCard({
   onRun: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const closeMenu = () => setMenuAnchor(null);
   const linked = isLinked(pipeline);
@@ -563,7 +551,7 @@ function PipelineCard({
             display: "block",
             mb: 0.75
           }}>
-          {stages} stage{stages === 1 ? "" : "s"}
+          {t("list.stages", { count: stages })}
         </Typography>
         {pipeline.lastRunStatus ? (
           <Stack
@@ -579,7 +567,7 @@ function PipelineCard({
               <Typography variant="caption" sx={{
                 color: "text.secondary"
               }}>
-                synced {timeAgo(pipeline.lastRunSyncedAt)}
+                {t("list.synced", { when: timeAgo(pipeline.lastRunSyncedAt) })}
               </Typography>
             )}
           </Stack>
@@ -587,27 +575,27 @@ function PipelineCard({
           <Typography variant="caption" sx={{
             color: "text.secondary"
           }}>
-            {linked ? "Not built yet" : "Not run yet"}
+            {linked ? t("list.notBuilt") : t("list.notRun")}
           </Typography>
         )}
       </CardContent>
       <CardActions sx={{ justifyContent: "space-between" }}>
         {canEdit ? (
-          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job - created on first run"}>
+          <Tooltip title={linked ? t("trigger.run") : t("trigger.ownJob")}>
             <span>
               <Button size="small" color="success" startIcon={<PlayArrowIcon />} onClick={onRun}>
-                Run
+                {t("trigger.run")}
               </Button>
             </span>
           </Tooltip>
         ) : (
           <Button size="small" onClick={onOpen}>
-            View
+            {t("common.view")}
           </Button>
         )}
         {canEdit && (
           <>
-            <IconButton size="small" aria-label="More actions" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+            <IconButton size="small" aria-label={t("common.moreActions")} onClick={(e) => setMenuAnchor(e.currentTarget)}>
               <MoreVertIcon fontSize="small" />
             </IconButton>
             <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
@@ -617,7 +605,7 @@ function PipelineCard({
                   onOpen();
                 }}
               >
-                Edit
+                {t("common.edit")}
               </MenuItem>
               {/* Straight to the run graph, without going through the editor first. */}
               <MenuItem
@@ -626,7 +614,7 @@ function PipelineCard({
                   onViewRuns();
                 }}
               >
-                View runs
+                {t("common.viewRuns")}
               </MenuItem>
               {pipeline.lastRunUrl && (
                 <MenuItem
@@ -636,7 +624,7 @@ function PipelineCard({
                   rel="noopener"
                   onClick={closeMenu}
                 >
-                  Open in CI
+                  {t("list.openInCi")}
                 </MenuItem>
               )}
               <MenuItem
@@ -646,7 +634,7 @@ function PipelineCard({
                 }}
                 sx={{ color: "error.main" }}
               >
-                Delete
+                {t("common.delete")}
               </MenuItem>
             </Menu>
           </>
@@ -673,6 +661,7 @@ function PipelineTableRow({
   onRun: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const closeMenu = () => setMenuAnchor(null);
   const linked = isLinked(pipeline);
@@ -702,7 +691,7 @@ function PipelineTableRow({
           <Typography variant="caption" sx={{
             color: "text.secondary"
           }}>
-            {linked ? "Not built yet" : "Not run yet"}
+            {linked ? t("list.notBuilt") : t("list.notRun")}
           </Typography>
         )}
       </TableCell>
@@ -715,14 +704,14 @@ function PipelineTableRow({
       </TableCell>
       {canEdit && (
         <TableCell align="right" sx={{ whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
-          <Tooltip title={linked ? "Run" : "Runs on its own Jenkins job - created on first run"}>
+          <Tooltip title={linked ? t("trigger.run") : t("trigger.ownJob")}>
             <span>
-              <IconButton size="small" color="success" onClick={onRun} aria-label="Run">
+              <IconButton size="small" color="success" onClick={onRun} aria-label={t("trigger.run")}>
                 <PlayArrowIcon fontSize="small" />
               </IconButton>
             </span>
           </Tooltip>
-          <IconButton size="small" aria-label="More actions" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+          <IconButton size="small" aria-label={t("common.moreActions")} onClick={(e) => setMenuAnchor(e.currentTarget)}>
             <MoreVertIcon fontSize="small" />
           </IconButton>
           <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
@@ -732,7 +721,7 @@ function PipelineTableRow({
                 onOpen();
               }}
             >
-              Edit
+              {t("common.edit")}
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -740,11 +729,11 @@ function PipelineTableRow({
                 onViewRuns();
               }}
             >
-              View runs
+              {t("common.viewRuns")}
             </MenuItem>
             {pipeline.lastRunUrl && (
               <MenuItem component="a" href={pipeline.lastRunUrl} target="_blank" rel="noopener" onClick={closeMenu}>
-                Open in CI
+                {t("list.openInCi")}
               </MenuItem>
             )}
             <MenuItem
@@ -754,7 +743,7 @@ function PipelineTableRow({
               }}
               sx={{ color: "error.main" }}
             >
-              Delete
+              {t("common.delete")}
             </MenuItem>
           </Menu>
         </TableCell>
@@ -774,6 +763,7 @@ function CreatePipelineDialog({
   onClose: () => void;
   onCreate: (name: string) => void;
 }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -782,13 +772,13 @@ function CreatePipelineDialog({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>New pipeline</DialogTitle>
+      <DialogTitle>{t("list.new")}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
           fullWidth
           size="small"
-          label="Name"
+          label={t("common.name")}
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -799,9 +789,9 @@ function CreatePipelineDialog({
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t("common.cancel")}</Button>
         <Button variant="contained" disabled={busy || !name.trim()} onClick={() => onCreate(name)}>
-          Create
+          {t("common.create")}
         </Button>
       </DialogActions>
     </Dialog>
