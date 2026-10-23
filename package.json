@@ -3,7 +3,8 @@
   "private": true,
   "description": "First-party AgilePlanner plugins. Each directory is one plugin, built against the published SDK exactly as a third-party plugin is.",
   "workspaces": [
-    "*/web"
+    "*/web",
+    "tests"
   ],
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

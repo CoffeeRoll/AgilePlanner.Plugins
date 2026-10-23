@@ -1,0 +1,8 @@
+{
+  "name": "agileplanner-plugins-tests",
+  "private": true,
+  "description": "The checks that span every plugin. A workspace of its own so the text guard (i18n/findText.ts) gets TypeScript 6, whose parser API TypeScript 7 does not have, installed here rather than over the repository's own tsc.",
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
