@@ -92,6 +92,12 @@ for (const [dir, assembly] of Object.entries(plugins)) {
   const webDist = join(source, "web", "dist");
   if (existsSync(webDist)) cpSync(webDist, join(stage, "web"), { recursive: true });
 
+  // The plugin's catalogs, at the package's root where the host looks for them. Every plugin has
+  // them, the ones without a frontend included: the host shows their labels.
+  const locales = join(source, "locales");
+  if (!existsSync(join(locales, "en-US.json"))) throw new Error(`${assembly} has no locales/en-US.json.`);
+  cpSync(locales, join(stage, "locales"), { recursive: true });
+
   // `**` under a single `plugin` target keeps the directory shape, which is what makes unpacking
   // the install rather than a reassembly job.
   const nuspec = join(source, "obj", `${assembly}.nuspec`);
