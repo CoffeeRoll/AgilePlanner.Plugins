@@ -10,7 +10,7 @@ import {
 import { buildRunGraph, parseStageOutline, type GraphNode } from "./runGraph";
 import { StageGraph, StatusChip, statusLabel } from "./StageGraph";
 import { formatDuration } from "./duration";
-import { formatDate, useTranslation } from "@agileplanner/plugin-sdk";
+import { apiMessageText, formatDate, useTranslation } from "@agileplanner/plugin-sdk";
 
 /**
  * A pipeline's current run: the whole pipeline drawn as a graph, with state on each stage.
@@ -102,8 +102,12 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
   if (data?.notLinked) {
     return <Quiet>{t("runView.notLinked")}</Quiet>;
   }
-  if (data?.unavailable) {
-    return <Alert severity="info" variant="outlined" sx={{ my: 1 }}>{data.unavailable}</Alert>;
+  if (data?.unavailable || data?.unavailableCoded) {
+    return (
+      <Alert severity="info" variant="outlined" sx={{ my: 1 }}>
+        {data.unavailableCoded ? apiMessageText(data.unavailableCoded) : data.unavailable}
+      </Alert>
+    );
   }
   if (data?.stageDetailUnavailable) {
     return <Quiet>{t("runView.noStageDetail")}</Quiet>;
@@ -284,7 +288,9 @@ function StageLog({
             whiteSpace: "pre-wrap", wordBreak: "break-word",
           }}
         >
-          {data?.text?.trim() || data?.unavailable || t("runView.noOutput")}
+          {data?.text?.trim() ||
+            (data?.unavailableCoded ? apiMessageText(data.unavailableCoded) : data?.unavailable) ||
+            t("runView.noOutput")}
         </Box>
       )}
     </Paper>

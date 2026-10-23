@@ -1,3 +1,4 @@
+using AgilePlanner.PluginSdk;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,9 +48,10 @@ public sealed class PipelineRunResult
     public bool Started { get; init; }
 
     /// <summary>
-    /// Human-readable outcome ("Build queued", "Jenkins rejected the request...").
+    /// The outcome a user reads ("Build queued as joe.", "Jenkins rejected every identity..."),
+    /// coded so the web client can write it in the reader's language (<see cref="JenkinsRunMessages"/>).
     /// </summary>
-    public string? Message { get; init; }
+    public ApiError? Message { get; init; }
 
     /// <summary>
     /// Browser URL to watch the run/queue item, when known.

@@ -10,6 +10,8 @@
  * fetch them is the point: a change to the wire format is now a change in one project.
  */
 
+import type { MessageDto } from "@agileplanner/plugin-sdk";
+
 /** A CI/CD pipeline definition (Jenkinsfile), linked via the reference graph to the Jenkins
  * job that runs it and the repo/work it builds. */
 export interface PipelineDto {
@@ -47,7 +49,10 @@ export interface UpdatePipelineDto {
 /** Outcome of triggering a pipeline's linked CI job. */
 export interface PipelineRunResultDto {
   started: boolean;
+  /** What the run reported, in English. */
   message?: string | null;
+  /** The same with its code, for the reader's language. */
+  messageCoded?: MessageDto | null;
   url?: string | null;
 }
 

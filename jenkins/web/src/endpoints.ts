@@ -1,4 +1,5 @@
 import { api } from "@agileplanner/plugin-sdk";
+import type { MessageDto } from "@agileplanner/plugin-sdk";
 import type { CreatePipelineDto, CreateStageTemplateDto, PipelineDto, PipelineRunResultDto, StageTemplateDto, UpdatePipelineDto, UpdateStageTemplateDto } from "./pipelineTypes";
 
 /**
@@ -51,6 +52,8 @@ export interface PipelineRuns {
   notLinked?: boolean;
   /** Linked, but could not be read. Names what failed. */
   unavailable?: string | null;
+  /** The same with its code, for the reader's language. */
+  unavailableCoded?: MessageDto | null;
   /** Jenkins answered but has no Workflow API, so only build-level status exists. */
   stageDetailUnavailable?: boolean;
 }
@@ -79,7 +82,7 @@ const jenkinsApi = api
       query: ({ pipelineId, number }) => `pipelines/${pipelineId}/runs/${number}`,
     }),
     getPipelineStageLog: build.query<
-      { text: string; unavailable?: string | null },
+      { text: string; unavailable?: string | null; unavailableCoded?: MessageDto | null },
       { pipelineId: number; number: number; stageId: string }
     >({
       query: ({ pipelineId, number, stageId }) =>

@@ -1,5 +1,5 @@
 import { Link } from "@mui/material";
-import { Trans, useTranslation } from "@agileplanner/plugin-sdk";
+import { apiMessageText, Trans, useTranslation } from "@agileplanner/plugin-sdk";
 import type { PipelineRunResultDto } from "./pipelineTypes";
 
 /**
@@ -17,7 +17,9 @@ export function RunOutcome({
   linkKey: "trigger.resultOpenJenkins" | "trigger.resultOpenCi";
 }) {
   const { t } = useTranslation();
-  const message = result.message ?? (result.started ? t("trigger.queued") : t("trigger.failed"));
+  const message = result.messageCoded
+    ? apiMessageText(result.messageCoded)
+    : result.message ?? (result.started ? t("trigger.queued") : t("trigger.failed"));
 
   if (!result.url) {
     return <span>{message}</span>;

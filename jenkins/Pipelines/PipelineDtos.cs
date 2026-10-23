@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AgilePlanner.Dtos;
+using System;
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines
 {
@@ -69,7 +70,18 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
     public class PipelineRunResultDto
     {
         public bool Started { get; set; }
+
+        /// <summary>
+        /// What the run reported, in English.
+        /// </summary>
         public string? Message { get; set; }
+
+        /// <summary>
+        /// <see cref="Message"/> with its code, for the reader's language. Beside the English rather
+        /// than instead of it, so a frontend from before the code keeps working.
+        /// </summary>
+        public MessageDto? MessageCoded { get; set; }
+
         public string? Url { get; set; }
     }
 

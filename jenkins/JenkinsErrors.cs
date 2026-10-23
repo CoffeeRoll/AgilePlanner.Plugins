@@ -8,7 +8,8 @@ namespace AgilePlanner.Plugins.Jenkins;
 /// <remarks>
 /// A code is this plugin's package id, a colon, and a name. The web client reads the sentence from
 /// the plugin's own catalog, <c>errors.&lt;name&gt;</c> in <c>locales/en-US.json</c>, and shows the
-/// English here when it has none (Specs/Internationalization.md 2.4).
+/// English here when it has none (Specs/Internationalization.md 2.4). What a run reports is in
+/// <see cref="JenkinsRunMessages"/>.
 /// </remarks>
 public static class JenkinsErrors
 {

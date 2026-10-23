@@ -154,7 +154,13 @@ public class PipelinesController(
             await svc.SetJobUrlAsync(id, link?.Resource.Url ?? result.Url);
         }
 
-        return Ok(new PipelineRunResultDto { Started = result.Started, Message = result.Message, Url = result.Url });
+        return Ok(new PipelineRunResultDto
+        {
+            Started = result.Started,
+            Message = result.Message?.Detail,
+            MessageCoded = result.Message is { } message ? JenkinsRunMessages.ToDto(message) : null,
+            Url = result.Url,
+        });
     }
 
     [HttpDelete("{id:long}")]
