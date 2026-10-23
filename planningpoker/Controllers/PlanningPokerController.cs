@@ -1,6 +1,7 @@
 using AgilePlanner.Plugins.PlanningPoker.Data;
 using AgilePlanner.PluginSdk;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,9 +30,8 @@ public class PlanningPokerController(
     /// </summary>
     private IActionResult? Unready => readiness.Ready
         ? null
-        : StatusCode(503, readiness.Error is null
-            ? "Planning poker is still preparing its storage - try again in a moment."
-            : $"Planning poker is unavailable (schema migration failed): {readiness.Error}");
+        : Problem(readiness.Error is null ? PokerErrors.StoragePreparing() : PokerErrors.StorageFailed(readiness.Error),
+            StatusCodes.Status503ServiceUnavailable);
 
     /// <summary>
     /// Whether the caller initiated the session (steering rights).
@@ -119,7 +119,7 @@ public class PlanningPokerController(
             return Forbid();
         }
         var ok = await svc.SelectCardAsync(id, dto.CardId, User, ct);
-        return ok ? NoContent() : BadRequest("The task must exist in this project and the session must be open.");
+        return ok ? NoContent() : Invalid(PokerErrors.TaskNotSelectable());
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class PlanningPokerController(
             return Forbid();
         }
         var ok = await svc.CastAsync(id, userId.Value, dto.Value);
-        return ok ? NoContent() : BadRequest("Voting needs an open session with a selected task and a value from the deck.");
+        return ok ? NoContent() : Invalid(PokerErrors.VoteNotAccepted());
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public class PlanningPokerController(
             return Forbid();
         }
         var ok = await svc.ApplyPointsAsync(id, dto.Points, User, ct);
-        return ok ? NoContent() : BadRequest("The session must be open with a task selected.");
+        return ok ? NoContent() : Invalid(PokerErrors.NothingToApply());
     }
 
     /// <summary>

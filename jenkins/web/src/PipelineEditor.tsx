@@ -34,7 +34,7 @@ import SyncIcon from "@mui/icons-material/Sync";
 import UploadIcon from "@mui/icons-material/Upload";
 import { useCreateStageTemplateMutation, useGetStageTemplatesQuery, useUpdateStageTemplateMutation } from "./endpoints";
 import type { PipelineDto, StageTemplateDto } from "./pipelineTypes";
-import { slotContributions } from "@agileplanner/plugin-sdk";
+import { formatDate, slotContributions, useTranslation } from "@agileplanner/plugin-sdk";
 import {
   PIPELINE_ACTION,
   PIPELINE_STEP_PICKER,
@@ -68,6 +68,7 @@ import {
   setBranch,
   ungroup,
   ungroupOrder,
+  type DefaultNames,
 } from "./pipelineNodes";
 
 /**
@@ -89,6 +90,7 @@ export default function PipelineEditor({
   onSave: (name: string, definition: string) => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(pipeline.name);
   const [definition, setDefinition] = useState(pipeline.definition);
 
@@ -140,7 +142,7 @@ export default function PipelineEditor({
     }
     const parsed = parseJenkinsfile(definition);
     if (!parsed) {
-      setViewError("This Jenkinsfile uses constructs the visual editor can't represent (script blocks, environment, parallel…). Keep editing it as code.");
+      setViewError(t("editor.cantVisualize"));
       return;
     }
     setModel(parsed);
@@ -164,7 +166,7 @@ export default function PipelineEditor({
           <TextField
             fullWidth
             size="small"
-            label="Name"
+            label={t("common.name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={!canEdit}
@@ -177,10 +179,10 @@ export default function PipelineEditor({
           ))}
           <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => switchView(v)}>
             <ToggleButton value="visual" sx={{ px: 1.5, textTransform: "none" }}>
-              Visual
+              {t("editor.visual")}
             </ToggleButton>
             <ToggleButton value="code" sx={{ px: 1.5, textTransform: "none" }}>
-              Code
+              {t("editor.code")}
             </ToggleButton>
           </ToggleButtonGroup>
         </Stack>
@@ -210,7 +212,7 @@ export default function PipelineEditor({
             fullWidth
             multiline
             minRows={14}
-            label="Jenkinsfile (declarative pipeline)"
+            label={t("editor.codeLabel")}
             value={definition}
             onChange={(e) => setDefinition(e.target.value)}
             disabled={!canEdit}
@@ -223,27 +225,27 @@ export default function PipelineEditor({
             justifyContent: "space-between"
           }}>
             <Button color="error" size="small" startIcon={<DeleteOutlineIcon />} onClick={() => setConfirmingDelete(true)}>
-              Delete
+              {t("common.delete")}
             </Button>
             <Button
               variant="contained"
               disabled={saving || !dirty || !name.trim()}
               onClick={() => onSave(name.trim(), effectiveDefinition)}
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? t("common.saving") : t("common.save")}
             </Button>
           </Stack>
         )}
 
         <Divider />
-        <Typography variant="subtitle1">References</Typography>
+        <Typography variant="subtitle1">{t("editor.references")}</Typography>
         <Typography
           variant="caption"
           sx={{
             color: "text.secondary",
             mt: -1.5
           }}>
-          Link the Jenkins job that runs this pipeline, the repository it builds, and the work it delivers.
+          {t("editor.referencesCaption")}
         </Typography>
         <ReferencesPanel
           subject="pipelines"
@@ -255,20 +257,23 @@ export default function PipelineEditor({
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          Created {new Date(pipeline.createdAt).toLocaleDateString()} by {pipeline.createdByName} · Work items can
-          reference this as {pipeline.refCode}.
+          {t("editor.created", {
+            date: formatDate(pipeline.createdAt),
+            name: pipeline.createdByName,
+            ref: pipeline.refCode,
+          })}
         </Typography>
       </Stack>
 
       <Dialog open={confirmingDelete} onClose={() => setConfirmingDelete(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Delete pipeline?</DialogTitle>
+        <DialogTitle>{t("deletePipeline.title")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {pipeline.refCode} “{name}” will be removed. The CI job it references is not affected.
+            {t("deletePipeline.body", { ref: pipeline.refCode, name })}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+          <Button onClick={() => setConfirmingDelete(false)}>{t("common.cancel")}</Button>
           <Button
             color="error"
             variant="contained"
@@ -277,7 +282,7 @@ export default function PipelineEditor({
               onDelete();
             }}
           >
-            Delete
+            {t("common.delete")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -317,9 +322,10 @@ function StageCard({
   onCreateTemplate: (name: string, steps: PipelineStep[]) => Promise<StageTemplateDto>;
   onUpdateTemplate: (id: number, name: string, steps: PipelineStep[]) => void;
 }) {
+  const { t } = useTranslation();
   const library = (() => {
     if (!stage.templateRef) return null;
-    const template = templates.find((t) => t.refCode === stage.templateRef) ?? null;
+    const template = templates.find((candidate) => candidate.refCode === stage.templateRef) ?? null;
     return {
       template,
       differs: template != null && stepsKey(parseStepsJson(template.stepsJson)) !== stepsKey(stage.steps),
@@ -334,7 +340,7 @@ function StageCard({
           <TextField
             size="small"
             fullWidth
-            placeholder="Stage name"
+            placeholder={t("editor.stageName")}
             value={stage.name}
             onChange={(e) => onChange({ ...stage, name: e.target.value })}
             disabled={!canEdit}
@@ -343,10 +349,10 @@ function StageCard({
             <Tooltip
               title={
                 !library.template
-                  ? `Linked to ${stage.templateRef}, which no longer exists in the library`
+                  ? t("editor.library.missing", { ref: stage.templateRef })
                   : library.differs
-                    ? `Linked to ${library.template.name} (${stage.templateRef}) - local steps differ`
-                    : `Linked to ${library.template.name} (${stage.templateRef})`
+                    ? t("editor.library.differs", { name: library.template.name, ref: stage.templateRef })
+                    : t("editor.library.linked", { name: library.template.name, ref: stage.templateRef })
               }
             >
               <Chip
@@ -359,13 +365,13 @@ function StageCard({
           )}
           {canEdit && library?.template && library.differs && (
             <>
-              <Tooltip title="Pull the library version's steps into this stage">
+              <Tooltip title={t("editor.library.pull")}>
                 <IconButton size="small"
                   onClick={() => onChange({ ...stage, steps: parseStepsJson(library.template!.stepsJson) })}>
                   <SyncIcon fontSize="inherit" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title={`Push these steps to the library - updates ${stage.templateRef} everywhere it's used`}>
+              <Tooltip title={t("editor.library.push", { ref: stage.templateRef })}>
                 <IconButton size="small"
                   onClick={() => onUpdateTemplate(library.template!.id, library.template!.name, stage.steps)}>
                   <UploadIcon fontSize="inherit" />
@@ -374,18 +380,18 @@ function StageCard({
             </>
           )}
           {canEdit && library && (
-            <Tooltip title="Detach from the library (keeps the steps, drops the link)">
+            <Tooltip title={t("editor.library.detach")}>
               <IconButton size="small" onClick={() => onChange({ name: stage.name, steps: stage.steps })}>
                 <LinkOffIcon fontSize="inherit" />
               </IconButton>
             </Tooltip>
           )}
           {canEdit && !library && (
-            <Tooltip title="Save this stage to the project's library for reuse in other pipelines">
+            <Tooltip title={t("editor.library.save")}>
               <IconButton size="small"
                 onClick={() => {
-                  void onCreateTemplate(stage.name, stage.steps).then((t) =>
-                    onChange({ ...stage, templateRef: t.refCode }));
+                  void onCreateTemplate(stage.name, stage.steps).then((created) =>
+                    onChange({ ...stage, templateRef: created.refCode }));
                 }}>
                 <BookmarkAddIcon fontSize="inherit" />
               </IconButton>
@@ -397,9 +403,9 @@ function StageCard({
         {showAgent && (
           <TextField
             size="small"
-            label="Agent label"
-            placeholder="(inherit)"
-            helperText="Leave empty to use the pipeline's agent"
+            label={t("editor.agentLabel")}
+            placeholder={t("editor.agentInherit")}
+            helperText={t("editor.agentHelp")}
             value={stage.agent ?? ""}
             onChange={(e) => {
               const agent = e.target.value.trim();
@@ -418,7 +424,7 @@ function StageCard({
         {/* Steps */}
         <Stack spacing={0.75}>
           {stage.steps.map((step, pi) => {
-            const meta = STEP_TYPES.find((t) => t.value === step.type);
+            const meta = STEP_TYPES.find((option) => option.value === step.type);
             return (
               <Stack key={pi} direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <TextField
@@ -436,9 +442,9 @@ function StageCard({
                   disabled={!canEdit}
                   sx={{ minWidth: 140 }}
                 >
-                  {STEP_TYPES.map((t) => (
-                    <MenuItem key={t.value} value={t.value}>
-                      {t.label}
+                  {STEP_TYPES.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {t(option.labelKey)}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -458,15 +464,15 @@ function StageCard({
                 />
                 {canEdit && (
                   <>
-                    <IconButton size="small" title="Move step up" disabled={pi === 0}
+                    <IconButton size="small" title={t("steps.moveUp")} disabled={pi === 0}
                       onClick={() => onChange({ ...stage, steps: moved(stage.steps, pi, pi - 1) })}>
                       <ArrowUpwardIcon fontSize="inherit" />
                     </IconButton>
-                    <IconButton size="small" title="Move step down" disabled={pi === stage.steps.length - 1}
+                    <IconButton size="small" title={t("steps.moveDown")} disabled={pi === stage.steps.length - 1}
                       onClick={() => onChange({ ...stage, steps: moved(stage.steps, pi, pi + 1) })}>
                       <ArrowDownwardIcon fontSize="inherit" />
                     </IconButton>
-                    <IconButton size="small" title="Delete step"
+                    <IconButton size="small" title={t("steps.delete")}
                       onClick={() => onChange({ ...stage, steps: stage.steps.filter((_, i) => i !== pi) })}>
                       <DeleteOutlineIcon fontSize="inherit" />
                     </IconButton>
@@ -477,7 +483,7 @@ function StageCard({
           })}
           {stage.steps.length === 0 && (
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              No steps - add one below.
+              {t("steps.none")}
             </Typography>
           )}
         </Stack>
@@ -489,7 +495,7 @@ function StageCard({
               startIcon={<AddIcon />}
               onClick={() => onChange({ ...stage, steps: [...stage.steps, { type: "sh", text: "" }] })}
             >
-              Add step
+              {t("steps.add")}
             </Button>
             {/* Step pickers contributed by other plugins (e.g. gitea's "Clone from Gitea"). */}
             {slotContributions<PipelineStepPickerContext>(PIPELINE_STEP_PICKER).map(({ key, Component }) => (
@@ -532,6 +538,12 @@ function VisualPipelineEditor({
   onCreateTemplate: (name: string, steps: PipelineStep[]) => Promise<StageTemplateDto>;
   onUpdateTemplate: (id: number, name: string, steps: PipelineStep[]) => void;
 }) {
+  const { t } = useTranslation();
+  // New groups and branches are named in the reader's words; they are stage names from then on.
+  const names: DefaultNames = {
+    group: (n) => t("editor.defaultGroup", { n }),
+    branch: (n) => t("editor.defaultBranch", { n }),
+  };
   const agentChoice = model.agent === "any" || model.agent === "none" ? model.agent : "label";
   const [libraryAnchor, setLibraryAnchor] = useState<HTMLElement | null>(null);
   const [branchLibrary, setBranchLibrary] = useState<{ anchor: HTMLElement; group: number } | null>(null);
@@ -556,7 +568,7 @@ function VisualPipelineEditor({
         <TextField
           select
           size="small"
-          label="Agent"
+          label={t("editor.agent")}
           value={agentChoice}
           onChange={(e) =>
             onChange((m) => ({ ...m, agent: e.target.value === "label" ? "linux" : e.target.value }))
@@ -564,14 +576,14 @@ function VisualPipelineEditor({
           disabled={!canEdit}
           sx={{ minWidth: 160 }}
         >
-          <MenuItem value="any">Any agent</MenuItem>
-          <MenuItem value="none">None (per stage)</MenuItem>
-          <MenuItem value="label">By label…</MenuItem>
+          <MenuItem value="any">{t("editor.agents.any")}</MenuItem>
+          <MenuItem value="none">{t("editor.agents.none")}</MenuItem>
+          <MenuItem value="label">{t("editor.agents.label")}</MenuItem>
         </TextField>
         {agentChoice === "label" && (
           <TextField
             size="small"
-            label="Agent label"
+            label={t("editor.agentLabel")}
             value={model.agent}
             onChange={(e) => onChange((m) => ({ ...m, agent: e.target.value }))}
             disabled={!canEdit}
@@ -581,13 +593,13 @@ function VisualPipelineEditor({
       </Stack>
 
       {model.nodes.map((node, ni) => {
-        const moveButtons = (title: string) => (
+        const moveButtons = (up: string, down: string) => (
           <>
-            <IconButton size="small" title={`Move ${title} up`} disabled={ni === 0}
+            <IconButton size="small" title={up} disabled={ni === 0}
               onClick={() => restructure((m) => ({ ...m, nodes: moved(m.nodes, ni, ni - 1) }))}>
               <ArrowUpwardIcon fontSize="inherit" />
             </IconButton>
-            <IconButton size="small" title={`Move ${title} down`} disabled={ni === model.nodes.length - 1}
+            <IconButton size="small" title={down} disabled={ni === model.nodes.length - 1}
               onClick={() => restructure((m) => ({ ...m, nodes: moved(m.nodes, ni, ni + 1) }))}>
               <ArrowDownwardIcon fontSize="inherit" />
             </IconButton>
@@ -609,13 +621,19 @@ function VisualPipelineEditor({
                   onChange={(e) =>
                     setSelected((s) => (e.target.checked ? [...s, ni] : s.filter((i) => i !== ni)))
                   }
-                  slotProps={{ input: { "aria-label": `Select ${node.stage.name || "stage"}` } }}
+                  slotProps={{
+                    input: {
+                      "aria-label": node.stage.name
+                        ? t("editor.select", { name: node.stage.name })
+                        : t("editor.selectStage"),
+                    },
+                  }}
                 />
               )}
               <Box sx={{ flex: 1 }}>
                 <StageCard
                   stage={node.stage}
-                  label={`Stage ${ni + 1}`}
+                  label={t("editor.stageNumber", { n: ni + 1 })}
                   canEdit={canEdit}
                   projectId={projectId}
                   templates={templates}
@@ -626,15 +644,15 @@ function VisualPipelineEditor({
                   actions={canEdit && (
                     <>
                       {neighbourGroup !== null && (
-                        <Tooltip title="Move this stage into the group beside it, to run at the same time">
+                        <Tooltip title={t("editor.moveIntoGroup")}>
                           <IconButton size="small"
                             onClick={() => restructure((m) => moveIntoGroup(m, ni, neighbourGroup))}>
                             <CallMergeIcon fontSize="inherit" />
                           </IconButton>
                         </Tooltip>
                       )}
-                      {moveButtons("stage")}
-                      <IconButton size="small" title="Delete stage"
+                      {moveButtons(t("editor.moveStageUp"), t("editor.moveStageDown"))}
+                      <IconButton size="small" title={t("editor.deleteStage")}
                         onClick={() => restructure((m) => ({ ...m, nodes: m.nodes.filter((_, i) => i !== ni) }))}>
                         <DeleteOutlineIcon fontSize="inherit" />
                       </IconButton>
@@ -651,19 +669,19 @@ function VisualPipelineEditor({
           <Paper key={ni} variant="outlined" sx={{ p: 1.5, borderStyle: "dashed" }}>
             <Stack spacing={1}>
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                <Chip size="small" color="secondary" label="Parallel" />
+                <Chip size="small" color="secondary" label={t("editor.parallel")} />
                 <TextField
                   size="small"
                   fullWidth
-                  placeholder="Group name"
+                  placeholder={t("editor.groupName")}
                   value={node.name}
                   onChange={(e) => setNode(ni, { ...node, name: e.target.value })}
                   disabled={!canEdit}
                 />
                 {canEdit && (
                   <>
-                    {moveButtons("group")}
-                    <IconButton size="small" title="Delete group and its branches"
+                    {moveButtons(t("editor.moveGroupUp"), t("editor.moveGroupDown"))}
+                    <IconButton size="small" title={t("editor.deleteGroup")}
                       onClick={() => restructure((m) => ({ ...m, nodes: m.nodes.filter((_, i) => i !== ni) }))}>
                       <DeleteOutlineIcon fontSize="inherit" />
                     </IconButton>
@@ -672,7 +690,7 @@ function VisualPipelineEditor({
               </Stack>
 
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                Runs its branches at the same time. The group itself runs nothing.
+                {t("editor.groupCaption")}
               </Typography>
 
               {canEdit && (
@@ -684,7 +702,7 @@ function VisualPipelineEditor({
                       onChange={(e) => setNode(ni, { ...node, failFast: e.target.checked })}
                     />
                   }
-                  label={<Typography variant="body2">Fail fast - stop the others when one fails</Typography>}
+                  label={<Typography variant="body2">{t("editor.failFast")}</Typography>}
                 />
               )}
 
@@ -693,19 +711,17 @@ function VisualPipelineEditor({
                 // with no name is not something Jenkins will run. New groups are named for you, so
                 // this only appears when somebody clears the field.
                 <Alert severity="warning" variant="outlined">
-                  This group needs a name - it becomes a stage in the Jenkinsfile, and every stage
-                  needs one.
+                  {t("editor.groupNeedsName")}
                 </Alert>
               )}
               {node.branches.length === 1 && (
                 <Alert severity="info" variant="outlined">
-                  {node.name || "This group"} has one branch, so it runs no differently from a normal stage.
+                  {node.name ? t("editor.oneBranch", { name: node.name }) : t("editor.oneBranchUnnamed")}
                 </Alert>
               )}
               {duplicates.length > 0 && (
                 <Alert severity="warning" variant="outlined">
-                  Two branches are called “{duplicates[0]}”. Jenkins identifies branches by name, and so
-                  does the run view - give them different names.
+                  {t("editor.duplicateBranches", { name: duplicates[0] })}
                 </Alert>
               )}
 
@@ -714,7 +730,7 @@ function VisualPipelineEditor({
                   <StageCard
                     key={bi}
                     stage={branch}
-                    label={`Branch ${bi + 1}`}
+                    label={t("editor.branchNumber", { n: bi + 1 })}
                     canEdit={canEdit}
                     projectId={projectId}
                     templates={templates}
@@ -724,22 +740,22 @@ function VisualPipelineEditor({
                     onUpdateTemplate={onUpdateTemplate}
                     actions={canEdit && (
                       <>
-                        <IconButton size="small" title="Move branch up" disabled={bi === 0}
+                        <IconButton size="small" title={t("editor.moveBranchUp")} disabled={bi === 0}
                           onClick={() => onChange((m) => moveBranch(m, ni, bi, bi - 1))}>
                           <ArrowUpwardIcon fontSize="inherit" />
                         </IconButton>
-                        <IconButton size="small" title="Move branch down"
+                        <IconButton size="small" title={t("editor.moveBranchDown")}
                           disabled={bi === node.branches.length - 1}
                           onClick={() => onChange((m) => moveBranch(m, ni, bi, bi + 1))}>
                           <ArrowDownwardIcon fontSize="inherit" />
                         </IconButton>
-                        <Tooltip title="Take this branch out of the group; it runs after the group instead">
+                        <Tooltip title={t("editor.moveBranchOut")}>
                           <IconButton size="small"
                             onClick={() => restructure((m) => moveBranchOut(m, ni, bi))}>
                             <CallSplitIcon fontSize="inherit" />
                           </IconButton>
                         </Tooltip>
-                        <IconButton size="small" title="Delete branch"
+                        <IconButton size="small" title={t("editor.deleteBranch")}
                           onClick={() => restructure((m) => deleteBranch(m, ni, bi))}>
                           <DeleteOutlineIcon fontSize="inherit" />
                         </IconButton>
@@ -753,16 +769,16 @@ function VisualPipelineEditor({
                 <Stack direction="row" spacing={1} sx={{ alignSelf: "flex-start", flexWrap: "wrap" }}>
                   <Button size="small" startIcon={<AddIcon />}
                     onClick={() => onChange((m) => addBranch(m, ni, {
-                      name: `Branch ${node.branches.length + 1}`, steps: [{ type: "sh", text: "" }],
+                      name: names.branch(node.branches.length + 1), steps: [{ type: "sh", text: "" }],
                     }))}>
-                    Add branch
+                    {t("editor.addBranch")}
                   </Button>
                   <Button size="small" startIcon={<BookmarkAddIcon />} disabled={templates.length === 0}
                     onClick={(e) => setBranchLibrary({ anchor: e.currentTarget, group: ni })}>
-                    From library
+                    {t("editor.fromLibrary")}
                   </Button>
                   <Button size="small" onClick={() => setUngrouping(ni)}>
-                    Run in sequence
+                    {t("editor.runInSequence")}
                   </Button>
                 </Stack>
               )}
@@ -773,7 +789,7 @@ function VisualPipelineEditor({
 
       {model.nodes.length === 0 && (
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
-          No stages yet.
+          {t("editor.noStages")}
         </Typography>
       )}
 
@@ -785,14 +801,14 @@ function VisualPipelineEditor({
           severity={groupVerdict.ok ? "info" : "warning"}
           variant="outlined"
           action={groupVerdict.ok && (
-            <Button size="small" onClick={() => restructure((m) => group(m, selected))}>
-              Run in parallel
+            <Button size="small" onClick={() => restructure((m) => group(m, selected, names))}>
+              {t("editor.runInParallel")}
             </Button>
           )}
         >
           {groupVerdict.ok
-            ? `Run ${selected.length} selected stages at the same time.`
-            : groupVerdict.reason}
+            ? t("editor.groupSelected", { count: selected.length })
+            : t(groupVerdict.reason.key, groupVerdict.reason.values)}
         </Alert>
       )}
 
@@ -807,18 +823,18 @@ function VisualPipelineEditor({
                 ...m,
                 nodes: [...m.nodes, {
                   kind: "stage",
-                  stage: { name: `Stage ${m.nodes.length + 1}`, steps: [{ type: "sh", text: "" }] },
+                  stage: { name: t("editor.defaultStage", { n: m.nodes.length + 1 }), steps: [{ type: "sh", text: "" }] },
                 }],
               }))
             }
           >
-            Add stage
+            {t("editor.addStage")}
           </Button>
           <Button size="small" variant="outlined" startIcon={<AddIcon />}
-            onClick={() => restructure(addGroup)}>
-            Add parallel group
+            onClick={() => restructure((m) => addGroup(m, names))}>
+            {t("editor.addGroup")}
           </Button>
-          <Tooltip title={templates.length === 0 ? "Save a stage to the library first (bookmark icon on any stage)" : ""}>
+          <Tooltip title={templates.length === 0 ? t("editor.libraryEmpty") : ""}>
             <span>
               <Button
                 size="small"
@@ -827,26 +843,26 @@ function VisualPipelineEditor({
                 disabled={templates.length === 0}
                 onClick={(e) => setLibraryAnchor(e.currentTarget)}
               >
-                From library
+                {t("editor.fromLibrary")}
               </Button>
             </span>
           </Tooltip>
           <Menu anchorEl={libraryAnchor} open={Boolean(libraryAnchor)} onClose={() => setLibraryAnchor(null)}>
-            {templates.map((t) => (
+            {templates.map((template) => (
               <MenuItem
-                key={t.id}
+                key={template.id}
                 onClick={() => {
                   setLibraryAnchor(null);
                   restructure((m) => ({
                     ...m,
                     nodes: [...m.nodes, {
                       kind: "stage",
-                      stage: { name: t.name, steps: parseStepsJson(t.stepsJson), templateRef: t.refCode },
+                      stage: { name: template.name, steps: parseStepsJson(template.stepsJson), templateRef: template.refCode },
                     }],
                   }));
                 }}
               >
-                <TemplateRow template={t} />
+                <TemplateRow template={template} />
               </MenuItem>
             ))}
           </Menu>
@@ -859,20 +875,20 @@ function VisualPipelineEditor({
         open={Boolean(branchLibrary)}
         onClose={() => setBranchLibrary(null)}
       >
-        {templates.map((t) => (
+        {templates.map((template) => (
           <MenuItem
-            key={t.id}
+            key={template.id}
             onClick={() => {
               const target = branchLibrary?.group;
               setBranchLibrary(null);
               if (target != null) {
                 onChange((m) => addBranch(m, target, {
-                  name: t.name, steps: parseStepsJson(t.stepsJson), templateRef: t.refCode,
+                  name: template.name, steps: parseStepsJson(template.stepsJson), templateRef: template.refCode,
                 }));
               }
             }}
           >
-            <TemplateRow template={t} />
+            <TemplateRow template={template} />
           </MenuItem>
         ))}
       </Menu>
@@ -880,25 +896,24 @@ function VisualPipelineEditor({
       {/* Ungrouping is the one lossy direction - parallel has no order, sequence does - so it names
           the order it is about to invent rather than just doing it. */}
       <Dialog open={ungrouping !== null} onClose={() => setUngrouping(null)}>
-        <DialogTitle>Run these in sequence?</DialogTitle>
+        <DialogTitle>{t("editor.ungroupTitle")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
             {ungrouping !== null && (() => {
-              const names = ungroupOrder(model, ungrouping).map((n) => n || "(unnamed)");
-              return `${names.length} branches become ${names.length} stages, running one after another in the order shown: ${names.join(", then ")}. Reorder them first if that is not what you want.`;
+              const order = ungroupOrder(model, ungrouping).map((n) => n || t("editor.unnamed"));
+              return t("editor.ungroupBody", { count: order.length, order: order.join(t("editor.ungroupThen")) });
             })()}
           </Typography>
           {ungrouping !== null
             && (model.nodes[ungrouping] as Extract<PipelineNode, { kind: "parallel" }> | undefined)
               ?.branches.some((b) => b.agent) && (
             <Alert severity="info" variant="outlined" sx={{ mt: 1.5 }}>
-              Some branches run on their own agent. Those settings are kept, which is legal but rarely
-              what you want on a sequential stage.
+              {t("editor.ungroupAgents")}
             </Alert>
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setUngrouping(null)}>Cancel</Button>
+          <Button onClick={() => setUngrouping(null)}>{t("common.cancel")}</Button>
           <Button
             variant="contained"
             onClick={() => {
@@ -907,7 +922,7 @@ function VisualPipelineEditor({
               if (target !== null) restructure((m) => ungroup(m, target));
             }}
           >
-            Run in sequence
+            {t("editor.runInSequence")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -917,13 +932,14 @@ function VisualPipelineEditor({
 
 /** One row in a stage-library menu. Shared by the pipeline-level and branch-level menus. */
 function TemplateRow({ template }: { template: StageTemplateDto }) {
+  const { t } = useTranslation();
   const steps = parseStepsJson(template.stepsJson);
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
       <Chip size="small" variant="outlined" color="secondary" label={template.refCode} />
       <Typography variant="body2">{template.name}</Typography>
       <Typography variant="caption" sx={{ color: "text.secondary" }}>
-        {steps.length} step{steps.length === 1 ? "" : "s"}
+        {t("editor.steps", { count: steps.length })}
       </Typography>
     </Stack>
   );

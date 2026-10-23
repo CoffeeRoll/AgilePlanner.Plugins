@@ -24,6 +24,21 @@ export function moved<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
+/** Why a selection cannot be grouped: a catalog key, and the positions its sentence names. */
+export interface GroupRefusal {
+  key: string;
+  values?: Record<string, number>;
+}
+
+/**
+ * How a new group and its new branches are named. The editor passes them in the reader's
+ * language; once made, they are stage names in the Jenkinsfile like any other.
+ */
+export interface DefaultNames {
+  group: (n: number) => string;
+  branch: (n: number) => string;
+}
+
 /**
  * Whether the selected positions can become one parallel group, and why not when they cannot.
  *
@@ -34,22 +49,20 @@ export function moved<T>(list: T[], from: number, to: number): T[] {
 export function canGroup(
   model: PipelineModel,
   indices: number[],
-): { ok: true } | { ok: false; reason: string } {
+): { ok: true } | { ok: false; reason: GroupRefusal } {
   const sorted = [...indices].sort((a, b) => a - b);
   if (sorted.length < 2) {
-    return { ok: false, reason: "Select two or more stages to run them at the same time." };
+    return { ok: false, reason: { key: "editor.group.tooFew" } };
   }
   if (sorted.some((i) => model.nodes[i]?.kind !== "stage")) {
-    return { ok: false, reason: "A parallel group cannot contain another parallel group." };
+    return { ok: false, reason: { key: "editor.group.nested" } };
   }
   for (let i = 1; i < sorted.length; i++) {
     if (sorted[i] !== sorted[i - 1] + 1) {
+      const last = sorted[sorted.length - 1] + 1;
       return {
         ok: false,
-        reason:
-          `Select stages that are next to each other. Grouping ${sorted[0] + 1} and ` +
-          `${sorted[sorted.length - 1] + 1} would move ${sorted[sorted.length - 1] + 1} ahead of ` +
-          `${sorted[0] + 2}.`,
+        reason: { key: "editor.group.notAdjacent", values: { first: sorted[0] + 1, last, next: sorted[0] + 2 } },
       };
     }
   }
@@ -71,17 +84,17 @@ function takenNames(model: PipelineModel): Set<string> {
 }
 
 /**
- * A default name for a new group: "Group 1", "Group 2", and so on.
+ * A default name for a new group: "Group 1", "Group 2", and so on, in the reader's words.
  *
  * Matches the editor's existing "Stage N" and "Branch N", and skips any number already in use
  * rather than counting groups. Counting is what makes `Stage ${length + 1}` produce a duplicate
  * after a delete, and a duplicate matters more here: this name ends up on the container stage, and
  * two containers with one name are ambiguous to the run graph, which matches by name.
  */
-export function nextGroupName(model: PipelineModel): string {
+export function nextGroupName(model: PipelineModel, names: DefaultNames): string {
   const taken = takenNames(model);
   for (let n = 1; ; n++) {
-    const candidate = `Group ${n}`;
+    const candidate = names.group(n);
     if (!taken.has(candidate.toLowerCase())) {
       return candidate;
     }
@@ -99,14 +112,14 @@ export function nextGroupName(model: PipelineModel): string {
 export function group(
   model: PipelineModel,
   indices: number[],
-  name = nextGroupName(model),
+  names: DefaultNames,
 ): PipelineModel {
   if (!canGroup(model, indices).ok) return model;
 
   const sorted = [...indices].sort((a, b) => a - b);
   const first = sorted[0];
   const branches = sorted.map((i) => (model.nodes[i] as { kind: "stage"; stage: PipelineStage }).stage);
-  const groupNode: PipelineNode = { kind: "parallel", name, failFast: false, branches };
+  const groupNode: PipelineNode = { kind: "parallel", name: nextGroupName(model, names), failFast: false, branches };
 
   const nodes = model.nodes.filter((_, i) => !sorted.includes(i));
   nodes.splice(first, 0, groupNode);
@@ -135,14 +148,14 @@ export function ungroupOrder(model: PipelineModel, index: number): string[] {
 }
 
 /** A new group with two empty branches - one branch is a sequential stage with extra words. */
-export function addGroup(model: PipelineModel): PipelineModel {
+export function addGroup(model: PipelineModel, names: DefaultNames): PipelineModel {
   const node: PipelineNode = {
     kind: "parallel",
-    name: nextGroupName(model),
+    name: nextGroupName(model, names),
     failFast: false,
     branches: [
-      { name: "Branch 1", steps: [{ type: "sh", text: "" }] },
-      { name: "Branch 2", steps: [{ type: "sh", text: "" }] },
+      { name: names.branch(1), steps: [{ type: "sh", text: "" }] },
+      { name: names.branch(2), steps: [{ type: "sh", text: "" }] },
     ],
   };
   return { ...model, nodes: [...model.nodes, node] };

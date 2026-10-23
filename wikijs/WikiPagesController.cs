@@ -1,6 +1,7 @@
 using AgilePlanner.Dtos.Planner;
 using AgilePlanner.PluginSdk;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -73,18 +74,18 @@ public sealed partial class WikiPagesController(
         }
         if (!_gate.IsEnabledForProject(this, dto.ProjectId))
         {
-            return BadRequest("The Wiki.js plugin is disabled for this project.");
+            return Invalid(WikiJsErrors.DisabledForProject());
         }
         // The ref becomes part of the wiki path - validate its shape, then resolve it through the
         // graph so a typo can't mint a page for a requirement that doesn't exist.
         if (!RequirementRefPattern().IsMatch(dto.RequirementRef))
         {
-            return BadRequest("RequirementRef must look like REQ-7.");
+            return Invalid(WikiJsErrors.RequirementRefShape());
         }
         var graph = _data.AsUser(User).Graph;
         if (await graph.ResolveAsync(dto.ProjectId, dto.RequirementRef, ct) is null)
         {
-            return NotFound($"No requirement {dto.RequirementRef} in this project.");
+            return Problem(WikiJsErrors.RequirementNotFound(dto.RequirementRef), StatusCodes.Status404NotFound);
         }
 
         // Pages live under a per-project root node so each project's requirements tree stays
@@ -97,7 +98,7 @@ public sealed partial class WikiPagesController(
             path, $"{dto.RequirementRef.ToUpperInvariant()} {dto.Title}", dto.Markdown, ct);
         if (page is null)
         {
-            return BadRequest("The Wiki.js integration is not configured or the wiki is unreachable.");
+            return Invalid(WikiJsErrors.WikiUnreachable());
         }
 
         // Keep the graph linked; idempotent on repeat clicks. The subject resolves through the

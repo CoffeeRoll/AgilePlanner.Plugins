@@ -1,3 +1,4 @@
+using AgilePlanner.Dtos;
 using System;
 using System.Collections.Generic;
 
@@ -83,6 +84,12 @@ public sealed class PipelineRunsDto
     /// state rather than a spinner.
     /// </summary>
     public string? Unavailable { get; init; }
+
+    /// <summary>
+    /// <see cref="Unavailable"/> with its code, for the reader's language. Beside the English rather
+    /// than instead of it, so a frontend from before the code keeps working.
+    /// </summary>
+    public MessageDto? UnavailableCoded { get; init; }
 
     /// <summary>
     /// True when the CI server answered but does not expose the Workflow API, so only

@@ -1,6 +1,7 @@
 # Translating the plugins
 
-**Status:** Design. Nothing here is built.
+**Status:** Phases 1 to 3 are built: the mechanism in core as contract 3.2, and all five plugins
+translated in release 2.6.0. Phase 4, the template, is next; phase 5 is optional.
 
 **Scope:** the plugin half of AP-26. Core has built the mechanism and moved all of its own text
 into catalogs (core `Specs/Internationalization.md`, phases 1 to 5), and it deferred the plugins
@@ -17,6 +18,8 @@ served and versioned), and `Specs/DtoContractPackaging.md` (what a contract chan
 ---
 
 ## 1. What is true today
+
+As surveyed before phase 1, and kept as the record of what the work started from.
 
 ### 1.1 A plugin has no way to translate
 
@@ -72,13 +75,15 @@ runs, cannot follow a change of language without a reload (core section 7.3).
 ### 1.4 Server messages
 
 The plugin backends answer a refusal the way core did before it moved to ProblemDetails: with a
-bare string. There are 14 of them: `BadRequest("...")`, `NotFound("...")`, and
+bare string. There are 15 of them: `BadRequest("...")`, `NotFound("...")`, and
 `StatusCode(503, ...)` while a plugin's database is not ready yet. Gitea has 4, Planning poker 4,
-Jenkins 3 and Wiki.js 3.
+Wiki.js 4 and Jenkins 3. (The first count said 14 and missed Wiki.js's 404.)
 
 The Jenkins runner also returns English inside successful responses, from 13 places, as
 `PipelineRunResult.Message` ("Jenkins is not configured.", "Build queued by ..."), and the pipelines
-page shows them as they come.
+page shows them as they come. So does its Workflow API client, from 3 more, which this survey
+missed: why the run view has nothing to show (no access, a status, unreachable). Phase 3 coded
+them with the runner's.
 
 ### 1.5 Problems core already fixed, still here
 
@@ -181,7 +186,8 @@ To know which catalog to look in, the DTOs that carry these labels gain the plug
 The same rule as core's phase 5: a message a user reads carries a code, its values, and the
 English.
 
-- **Refusals:** plugin controllers answer with `Invalid(ApiError)` (contract 3.1). A code is the
+- **Refusals:** plugin controllers answer with `Invalid(ApiError)` (contract 3.1), or with
+  `Problem(ApiError, status)` for a 404 or the 503, which 3.2 adds. A code is the
   plugin's package id, a colon, and a name: `AgilePlanner.Plugins.PlanningPoker:sessionNotOpen`.
   The colon is i18next's own separator between a namespace and a key, so a code reads as what it
   is looked up under, and the dots inside a package id cannot be taken for the code's. Each plugin
@@ -193,8 +199,8 @@ English.
   rather than to the host's contract, but the same rule keeps a stale frontend working through an
   update.
 - **The client:** `apiErrorMessage` and `apiMessageText` learn that a code with a colon is looked
-  up as `errors.<name>` in the namespace before the colon. The plugin frontends already use these
-  functions through the SDK, so they gain this without any change.
+  up as `errors.<name>` in the namespace before the colon. `apiErrorMessage` was already in the
+  SDK; 3.2 exports `apiMessageText` beside it, which the first draft wrongly took to be there.
 - **Text from an external tool stays as given.** A message Jenkins or Gitea sent is passed on as an
   argument, the way core passes an exception's text, because it is that tool's diagnostic.
 
@@ -221,10 +227,10 @@ All additive, so a minor: the contract goes from 3.1 to 3.2, and `SDK_MAJOR` sta
 
 | Where | Change |
 | --- | --- |
-| Frontend SDK | `PluginHost.locale`, `PluginHost.t`, `useTranslation`, `Trans`, `formatDate`, `formatList`, and labels that may be functions |
+| Frontend SDK | `PluginHost.locale`, `PluginHost.t`, `useTranslation`, `Trans`, `formatDate`, `formatList`, `apiMessageText`, and labels that may be functions |
 | Plugin package | `locales/<locale>.json` at its root is the plugin's catalog |
 | Host API | an endpoint serving each enabled plugin's catalogs; `FrontendPluginDto`, `PluginSettingsDto` and `CardFieldContributorDto` gain the plugin's package id |
-| Backend SDK | nothing new: `Invalid(ApiError)` came with 3.1 |
+| Backend SDK | `PluginControllerBase.Problem(ApiError, status)`, for a coded 404 or 503 (`Invalid(ApiError)` came with 3.1) |
 
 **Order of release.** The host's load-time gate refuses a plugin built against a newer minor than
 the host has, so core ships 3.2 first. A 3.2 host still loads plugins built against 3.0 and 3.1:
@@ -237,7 +243,10 @@ they just stay in English. Then the 3.2 packages are published, this repository 
 ## 4. Guards in this repository
 
 Core's guards stop at core's own source. This repository gets the same ones, run by the same
-`npm test` and `dotnet test` that already run here:
+`npm test` and `dotnet test` that already run here. They are built in `tests/i18n` and
+`tests/PluginTextTests.cs`, and each was shown to fail with a mutant. Core's detector reads with
+the TypeScript parser, which TypeScript 7 does not have, so `tests/` is a workspace of its own with
+TypeScript 6:
 
 | Guard | Fails when |
 | --- | --- |
@@ -270,6 +279,10 @@ packages are published once, at the start of phase 2, with everything plugins ne
 Phases 2 and 3 fix the problems in section 1.5 as they go, in the files they are already changing.
 
 Each phase is deployed to the dev cluster, and checked there with the pseudo-locale on.
+
+Phases 2 and 3 went as one PR, a commit per plugin, with Jenkins as two. The 3.2 packages are
+published once core's last 3.2 addition (`Problem(ApiError, status)` and `apiMessageText`) is in
+dev, rather than at the start, so nothing found while translating the plugins needs a 3.3.
 
 ---
 

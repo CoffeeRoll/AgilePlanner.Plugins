@@ -18,6 +18,7 @@ import {
   useGetProjectCardsQuery,
   useGetProjectQuery,
   useGetSprintsQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import {
   CardType,
@@ -51,6 +52,7 @@ export default function PokerBacklog({
   canSelect: boolean;
   onSelect: (card: CardDto) => void;
 }) {
+  const { t } = useTranslation();
   const { data: project } = useGetProjectQuery(projectId);
   const { data: cards = [] } = useGetProjectCardsQuery(projectId);
   const features = projectFeatures(project);
@@ -89,32 +91,31 @@ export default function PokerBacklog({
   return (
     <Paper variant="outlined" sx={{ p: 1.5, display: "flex", flexDirection: "column", maxHeight: { md: "calc(100vh - 220px)" } }}>
       <Typography variant="subtitle2" gutterBottom>
-        Backlog
+        {t("backlog.title")}
       </Typography>
 
       <Stack spacing={1} sx={{ flexShrink: 0 }}>
         <TextField
           size="small"
-          placeholder="Search tasks…"
+          placeholder={t("backlog.search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         {features.sprints && (
-          <TextField select size="small" label="Sprint" value={sprintFilter} onChange={(e) => setSprintFilter(e.target.value)}>
-            <MenuItem value="">Any sprint</MenuItem>
-            <MenuItem value="none">Backlog (no sprint)</MenuItem>
+          <TextField select size="small" label={t("backlog.sprint")} value={sprintFilter} onChange={(e) => setSprintFilter(e.target.value)}>
+            <MenuItem value="">{t("backlog.anySprint")}</MenuItem>
+            <MenuItem value="none">{t("backlog.noSprint")}</MenuItem>
             {openSprints.map((s) => (
               <MenuItem key={s.id} value={String(s.id)}>
-                {s.name}
-                {s.isActive ? " (active)" : ""}
+                {s.isActive ? t("backlog.activeSprint", { name: s.name }) : s.name}
               </MenuItem>
             ))}
           </TextField>
         )}
         {features.epics && epics.length > 0 && (
-          <TextField select size="small" label="Epic" value={epicFilter} onChange={(e) => setEpicFilter(e.target.value)}>
-            <MenuItem value="">Any epic</MenuItem>
-            <MenuItem value="none">No epic</MenuItem>
+          <TextField select size="small" label={t("backlog.epic")} value={epicFilter} onChange={(e) => setEpicFilter(e.target.value)}>
+            <MenuItem value="">{t("backlog.anyEpic")}</MenuItem>
+            <MenuItem value="none">{t("backlog.noEpic")}</MenuItem>
             {epics.map((e) => (
               <MenuItem key={e.id} value={String(e.id)}>
                 {cardRef(e)} · {e.title}
@@ -127,7 +128,7 @@ export default function PokerBacklog({
           control={
             <Checkbox size="small" checked={unestimatedOnly} onChange={(e) => setUnestimatedOnly(e.target.checked)} />
           }
-          label={<Typography variant="body2">Unestimated only</Typography>}
+          label={<Typography variant="body2">{t("backlog.unestimatedOnly")}</Typography>}
         />
       </Stack>
 
@@ -138,7 +139,7 @@ export default function PokerBacklog({
           mt: 0.5,
           flexShrink: 0
         }}>
-        {shown.length} item{shown.length === 1 ? "" : "s"}
+        {t("backlog.items", { count: shown.length })}
       </Typography>
 
       <Box sx={{ overflowY: "auto", minHeight: 0, mt: 0.5 }}>
@@ -149,7 +150,7 @@ export default function PokerBacklog({
               color: "text.secondary",
               p: 1
             }}>
-            Nothing matches these filters.
+            {t("backlog.noMatch")}
           </Typography>
         ) : (
           <List dense disablePadding>
@@ -178,7 +179,9 @@ export default function PokerBacklog({
                       }}>
                         {cardRef(c)}
                       </Typography>
-                      {c.storyPoints != null && <Chip size="small" variant="outlined" label={`${c.storyPoints} pt`} />}
+                      {c.storyPoints != null && (
+                        <Chip size="small" variant="outlined" label={t("backlog.points", { count: c.storyPoints })} />
+                      )}
                     </Stack>
                   }
                   secondary={

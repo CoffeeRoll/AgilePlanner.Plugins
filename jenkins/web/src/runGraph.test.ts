@@ -187,7 +187,7 @@ pipeline {
 
     expect(shape(graph.columns)).toEqual(["Build:Succeeded"]);
     expect(graph.definitionApplied).toBe(false);
-    expect(graph.note).toContain("edited after the run started");
+    expect(graph.note).toBe("runView.editedSinceRun");
   });
 
   it("uses the definition when it was saved BEFORE the run started", () => {

@@ -1,5 +1,6 @@
 using AgilePlanner.Plugins.Jenkins.Pipelines.Data;
 using AgilePlanner.PluginSdk;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
@@ -18,7 +19,6 @@ public abstract class PipelinesPluginController(PluginReadiness<PipelinesDbConte
     /// </summary>
     protected IActionResult? Unready => _readiness.Ready
         ? null
-        : StatusCode(503, _readiness.Error is null
-            ? "The Pipelines plugin is still preparing its storage - try again in a moment."
-            : $"The Pipelines plugin is unavailable (schema migration failed): {_readiness.Error}");
+        : Problem(_readiness.Error is null ? JenkinsErrors.StoragePreparing() : JenkinsErrors.StorageFailed(_readiness.Error),
+            StatusCodes.Status503ServiceUnavailable);
 }

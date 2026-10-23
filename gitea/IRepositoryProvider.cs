@@ -1,3 +1,4 @@
+using AgilePlanner.PluginSdk;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,21 +42,21 @@ public sealed class CreatedBranch
 }
 
 /// <summary>
-/// Outcome of a branch-creation attempt: the branch, or a human-readable reason it
-/// failed (conflict, auth, unreachable) - so callers never have to guess at a generic error.
+/// Outcome of a branch-creation attempt: the branch, or the reason it failed (conflict, auth,
+/// unreachable) - so callers never have to guess at a generic error.
 /// </summary>
 public sealed class BranchCreationResult
 {
     public CreatedBranch? Branch { get; init; }
 
     /// <summary>
-    /// Set when creation failed; suitable to show the user as-is.
+    /// Set when creation failed: a coded reason the controller refuses with as it is.
     /// </summary>
-    public string? Error { get; init; }
+    public ApiError? Error { get; init; }
 
     public static BranchCreationResult Ok(CreatedBranch branch) => new() { Branch = branch };
 
-    public static BranchCreationResult Fail(string error) => new() { Error = error };
+    public static BranchCreationResult Fail(ApiError error) => new() { Error = error };
 }
 
 /// <summary>
@@ -85,7 +86,7 @@ public interface IRepositoryProvider
 
     /// <summary>
     /// Creates a branch from an existing one. Never throws - failures come back as
-    /// <see cref="BranchCreationResult.Error"/> with a user-presentable reason.
+    /// <see cref="BranchCreationResult.Error"/>, with a code for the reason.
     /// </summary>
     Task<BranchCreationResult> CreateBranchAsync(string repoFullName, string newBranch, string fromBranch, CancellationToken ct);
 }

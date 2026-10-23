@@ -52,7 +52,7 @@ public sealed class PipelineRunsController(
         }
         if (fetch.Body is null)
         {
-            return Ok(new PipelineRunsDto { Unavailable = fetch.Unavailable });
+            return Ok(Unavailable(fetch));
         }
 
         return Ok(new PipelineRunsDto
@@ -85,7 +85,7 @@ public sealed class PipelineRunsController(
         }
         if (fetch.Body is null)
         {
-            return Ok(new PipelineRunsDto { Unavailable = fetch.Unavailable });
+            return Ok(Unavailable(fetch));
         }
 
         var run = WorkflowApiReader.ReadRun(fetch.Body, jobUrl);
@@ -116,10 +116,15 @@ public sealed class PipelineRunsController(
         {
             // A missing log is an ordinary outcome mid-run, so it reads as empty rather than as
             // an error the user has to interpret.
-            return Ok(new { text = "", unavailable = fetch.Unavailable });
+            return Ok(new
+            {
+                text = "",
+                unavailable = fetch.Unavailable?.Detail,
+                unavailableCoded = fetch.Unavailable is { } reason ? JenkinsRunMessages.ToDto(reason) : null,
+            });
         }
 
-        return Ok(new { text = fetch.Body, unavailable = (string?)null });
+        return Ok(new { text = fetch.Body, unavailable = (string?)null, unavailableCoded = (AgilePlanner.Dtos.MessageDto?)null });
     }
 
     /// <summary>
@@ -145,6 +150,15 @@ public sealed class PipelineRunsController(
     /// </summary>
     private async Task<IActionResult> Denied(long id) =>
         await _pipelines.GetDtoAsync(id) is null ? NotFound() : Forbid();
+
+    /// <summary>
+    /// The stated empty state when CI could not be read: why, in English and coded.
+    /// </summary>
+    private static PipelineRunsDto Unavailable(WorkflowApiClient.Fetch fetch) => new()
+    {
+        Unavailable = fetch.Unavailable?.Detail,
+        UnavailableCoded = fetch.Unavailable is { } reason ? JenkinsRunMessages.ToDto(reason) : null,
+    };
 
     /// <summary>
     /// The caller's own bearer token, forwarded so Jenkins answers as them.

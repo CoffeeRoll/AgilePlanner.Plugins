@@ -39,7 +39,9 @@
          tested before it is ever packed. -->
     <ProjectReference Include="..\gitea\AgilePlanner.Plugins.Gitea.csproj" />
     <ProjectReference Include="..\jenkins\AgilePlanner.Plugins.Jenkins.csproj" />
+    <ProjectReference Include="..\planningpoker\AgilePlanner.Plugins.PlanningPoker.csproj" />
     <ProjectReference Include="..\triage\AgilePlanner.Plugins.Triage.csproj" />
+    <ProjectReference Include="..\wikijs\AgilePlanner.Plugins.WikiJs.csproj" />
   </ItemGroup>
 
 </Project>

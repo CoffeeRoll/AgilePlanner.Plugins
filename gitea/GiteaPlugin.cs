@@ -60,7 +60,7 @@ public sealed class GiteaPlugin
                 ConfigurationKey: $"{GiteaOptions.SectionName}:Username"),
             new("password", "Service account password", PluginSettingKind.Secret, PluginSettingScope.System,
                 ConfigurationKey: $"{GiteaOptions.SectionName}:Password"),
-            new("defaultOrg", "Default organisation", PluginSettingKind.Text, PluginSettingScope.Project,
+            new("defaultOrg", "Default organization", PluginSettingKind.Text, PluginSettingScope.Project,
                 Help: "Suggested first when creating a branch for a task in this project."),
         ],
     };

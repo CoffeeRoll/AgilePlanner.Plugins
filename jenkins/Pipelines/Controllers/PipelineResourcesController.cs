@@ -50,7 +50,7 @@ public class PipelineResourcesController(
         }
         var created = await svc.AttachReferenceAsync(pipelineId, dto, User, ct);
         return created is null
-            ? BadRequest("Nothing could resolve that input. Try a Jenkins/Gitea/Wiki.js URL, a ref like AGP-42 / REQ-7 / PL-3, or any http(s) link.")
+            ? Invalid(JenkinsErrors.NothingResolved())
             : Ok(created);
     }
 }

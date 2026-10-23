@@ -4,7 +4,9 @@ import { Alert, Box, Button, Link, Stack, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import {
+  apiErrorMessage,
   useGetProjectQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { useDeletePipelineMutation, useGetPipelinesQuery, useUpdatePipelineMutation } from "./endpoints";
 import {
@@ -18,6 +20,7 @@ export default function PipelineEditorPage() {
   const projectId = Number(useParams().projectId);
   const pipelineId = Number(useParams().pipelineId);
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const { data: project } = useGetProjectQuery(projectId);
   const { data: pipelines = [], isLoading } = useGetPipelinesQuery(projectId, { skip: !projectId });
@@ -27,21 +30,21 @@ export default function PipelineEditorPage() {
   const [deletePipeline] = useDeletePipelineMutation();
 
   const [error, setError] = useState<string | null>(null);
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong.");
+  const fail = (e: unknown) => setError(apiErrorMessage(e));
   const canEdit = canEditProject(project);
   const back = () => navigate(`/projects/${projectId}/pipelines`);
 
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>{t("common.loading")}</Typography>
   );
 
   return (
     <Box>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
         <Button size="small" startIcon={<ArrowBackIcon />} onClick={back}>
-          Pipelines
+          {t("list.title")}
         </Button>
         <Box sx={{ flex: 1 }} />
         {/* Up here as well as at the bottom: the run view is the thing people come back for, and
@@ -54,7 +57,7 @@ export default function PipelineEditorPage() {
             component={RouterLink}
             to="runs"
           >
-            View runs
+            {t("common.viewRuns")}
           </Button>
         )}
       </Stack>
@@ -68,7 +71,7 @@ export default function PipelineEditorPage() {
       {isLoading || !pipeline ? (
         <Typography sx={{
           color: "text.secondary"
-        }}>{isLoading ? "Loading…" : "Pipeline not found."}</Typography>
+        }}>{isLoading ? t("common.loading") : t("editorPage.notFound")}</Typography>
       ) : (
         <PipelineEditor
           pipeline={pipeline}
@@ -90,7 +93,7 @@ export default function PipelineEditorPage() {
       {pipeline && (
         <Box sx={{ mt: 2 }}>
           <Link component={RouterLink} to={`runs`} underline="hover">
-            View runs
+            {t("common.viewRuns")}
           </Link>
         </Box>
       )}

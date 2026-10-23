@@ -3,7 +3,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
-import { slotContributions } from "@agileplanner/plugin-sdk";
+import { slotContributions, useTranslation } from "@agileplanner/plugin-sdk";
 import { PIPELINE_STEP_PICKER, type PipelineStepPickerContext } from "./slots";
 import { STEP_TYPES, type PipelineStep, type StepType } from "./jenkinsfile";
 
@@ -32,13 +32,14 @@ export default function PipelineStepsEditor({
   canEdit: boolean;
   projectId: number;
 }) {
+  const { t } = useTranslation();
   const setStep = (index: number, patch: Partial<PipelineStep>) =>
     onChange(steps.map((s, i) => (i === index ? { ...s, ...patch } : s)));
 
   return (
     <Stack spacing={0.75}>
       {steps.map((step, pi) => {
-        const meta = STEP_TYPES.find((t) => t.value === step.type);
+        const meta = STEP_TYPES.find((option) => option.value === step.type);
         return (
           <Stack key={pi} direction="row" spacing={1} sx={{
             alignItems: "center"
@@ -54,9 +55,9 @@ export default function PipelineStepsEditor({
               disabled={!canEdit}
               sx={{ minWidth: 140 }}
             >
-              {STEP_TYPES.map((t) => (
-                <MenuItem key={t.value} value={t.value}>
-                  {t.label}
+              {STEP_TYPES.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {t(option.labelKey)}
                 </MenuItem>
               ))}
             </TextField>
@@ -71,13 +72,13 @@ export default function PipelineStepsEditor({
             />
             {canEdit && (
               <>
-                <IconButton size="small" title="Move step up" disabled={pi === 0} onClick={() => onChange(moved(steps, pi, pi - 1))}>
+                <IconButton size="small" title={t("steps.moveUp")} disabled={pi === 0} onClick={() => onChange(moved(steps, pi, pi - 1))}>
                   <ArrowUpwardIcon fontSize="inherit" />
                 </IconButton>
-                <IconButton size="small" title="Move step down" disabled={pi === steps.length - 1} onClick={() => onChange(moved(steps, pi, pi + 1))}>
+                <IconButton size="small" title={t("steps.moveDown")} disabled={pi === steps.length - 1} onClick={() => onChange(moved(steps, pi, pi + 1))}>
                   <ArrowDownwardIcon fontSize="inherit" />
                 </IconButton>
-                <IconButton size="small" title="Delete step" onClick={() => onChange(steps.filter((_, i) => i !== pi))}>
+                <IconButton size="small" title={t("steps.delete")} onClick={() => onChange(steps.filter((_, i) => i !== pi))}>
                   <DeleteOutlineIcon fontSize="inherit" />
                 </IconButton>
               </>
@@ -89,13 +90,13 @@ export default function PipelineStepsEditor({
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          No steps - add one below.
+          {t("steps.none")}
         </Typography>
       )}
       {canEdit && (
         <Stack direction="row" spacing={1} sx={{ alignSelf: "flex-start", mt: 0.5 }}>
           <Button size="small" startIcon={<AddIcon />} onClick={() => onChange([...steps, { type: "sh", text: "" }])}>
-            Add step
+            {t("steps.add")}
           </Button>
           {slotContributions<PipelineStepPickerContext>(PIPELINE_STEP_PICKER).map(({ key, Component }) => (
             <Component key={key} projectId={projectId} onInsert={(inserted) => onChange([...steps, ...inserted])} />

@@ -46,7 +46,7 @@ public class ProviderUrlParsingTests
         var result = await Runner(baseUrl: "").TriggerAsync(
             "http://localhost:8090/job/x/", new PipelineRunContext(), CancellationToken.None);
         Assert.False(result.Started);
-        Assert.Contains("not configured", result.Message);
+        Assert.Equal(JenkinsRunMessages.NotConfigured().Code, result.Message?.Code);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class ProviderUrlParsingTests
         var result = await Runner(baseUrl: "").ProvisionAndRunAsync(
             new PipelineRunContext { ProjectId = 1, PipelineNumber = 2 }, CancellationToken.None);
         Assert.False(result.Started);
-        Assert.Contains("not configured", result.Message);
+        Assert.Equal(JenkinsRunMessages.NotConfigured().Code, result.Message?.Code);
     }
 
     private static GiteaResourceProvider Gitea() =>

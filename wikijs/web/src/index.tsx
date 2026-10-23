@@ -14,12 +14,15 @@ import {
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import SyncIcon from "@mui/icons-material/Sync";
 import {
+  apiErrorMessage,
+  formatDate,
   MarkdownView,
   useGetEntityResourcesQuery,
   useGetProjectQuery,
   useGetResourceContentQuery,
   useGetResourceProvidersQuery,
   useRefreshResourceMutation,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { usePublishRequirementWikiMutation } from "./endpoints";
 import type { FrontendPluginFactory, RequirementSlotContext } from "@agileplanner/plugin-sdk";
@@ -36,6 +39,7 @@ function useWikiRef(requirementId: number) {
  * Hidden entirely when no wiki provider advertises a public base URL.
  */
 function EditOnWikiAction({ requirement }: RequirementSlotContext) {
+  const { t } = useTranslation();
   const { data: providers = [] } = useGetResourceProvidersQuery(requirement.projectId);
   const { data: project } = useGetProjectQuery(requirement.projectId);
   const wikiRef = useWikiRef(requirement.id);
@@ -64,8 +68,7 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
       })
       .catch((e: unknown) => {
         wikiTab?.close();
-        const data = (e as { data?: unknown })?.data;
-        setError(typeof data === "string" ? data : "The wiki couldn't be reached.");
+        setError(apiErrorMessage(e, t("edit.unreachable")));
       });
   };
 
@@ -78,15 +81,9 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
           {error}
         </Typography>
       )}
-      <Tooltip
-        title={
-          wikiRef
-            ? "Open this requirement's wiki page in the Wiki.js editor"
-            : "Create this page in Wiki.js from the requirement's markdown, link it, and open the editor"
-        }
-      >
+      <Tooltip title={wikiRef ? t("edit.openTooltip") : t("edit.createTooltip")}>
         <Button size="small" variant="outlined" startIcon={<MenuBookIcon />} disabled={publishing} onClick={editOnWiki}>
-          {publishing ? "Opening…" : "Edit on Wiki.js"}
+          {publishing ? t("edit.opening") : t("edit.button")}
         </Button>
       </Tooltip>
     </Stack>
@@ -101,6 +98,7 @@ function EditOnWikiAction({ requirement }: RequirementSlotContext) {
  * the real page, so nothing is re-rendered.
  */
 function WikiPageView({ requirement }: RequirementSlotContext) {
+  const { t } = useTranslation();
   const wikiRef = useWikiRef(requirement.id);
   const [refresh] = useRefreshResourceMutation();
   const [view, setView] = useState<"rendered" | "embed">("rendered");
@@ -124,8 +122,9 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
         <Typography variant="caption" sx={{
           color: "text.secondary"
         }}>
-          Live from Wiki.js
-          {view === "rendered" && content?.updatedAt ? ` · updated ${new Date(content.updatedAt).toLocaleString()}` : ""}
+          {view === "rendered" && content?.updatedAt
+            ? t("page.liveUpdated", { when: formatDate(content.updatedAt, "dateTime") })
+            : t("page.live")}
         </Typography>
         <Stack direction="row" spacing={1} sx={{
           alignItems: "center"
@@ -137,17 +136,17 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
             onChange={(_, v: "rendered" | "embed" | null) => {
               if (v) setView(v);
             }}
-            aria-label="Wiki view mode"
+            aria-label={t("page.viewMode")}
           >
             <ToggleButton value="rendered" sx={{ px: 1.25, py: 0.25, textTransform: "none" }}>
-              Rendered
+              {t("page.rendered")}
             </ToggleButton>
             <ToggleButton value="embed" disabled={!pageUrl} sx={{ px: 1.25, py: 0.25, textTransform: "none" }}>
-              Page
+              {t("page.embed")}
             </ToggleButton>
           </ToggleButtonGroup>
           {wikiRef && (
-            <Tooltip title="Re-sync the cached page title">
+            <Tooltip title={t("page.resync")}>
               <IconButton size="small" onClick={() => void refresh(wikiRef.resource.id)}>
                 <SyncIcon fontSize="inherit" />
               </IconButton>
@@ -155,7 +154,7 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
           )}
           {pageUrl && (
             <MuiLink href={pageUrl} target="_blank" rel="noopener noreferrer" variant="caption">
-              Open on wiki
+              {t("page.open")}
             </MuiLink>
           )}
         </Stack>
@@ -166,21 +165,21 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
           <Box
             component="iframe"
             src={pageUrl}
-            title="Wiki.js page"
+            title={t("page.frameTitle")}
             sx={{ width: "100%", height: "70vh", minHeight: 360, border: 0, borderRadius: 1, bgcolor: "background.paper" }}
           />
         ) : (
           <Typography variant="body2" sx={{
             color: "text.secondary"
           }}>
-            This page has no wiki URL to embed.
+            {t("page.noUrl")}
           </Typography>
         )
       ) : isFetching ? (
         <Typography variant="body2" sx={{
           color: "text.secondary"
         }}>
-          Loading wiki page…
+          {t("page.loading")}
         </Typography>
       ) : content ? (
         // Wide wiki content (tables, diagrams) scrolls inside this box instead of widening the page.
@@ -191,20 +190,21 @@ function WikiPageView({ requirement }: RequirementSlotContext) {
         <Typography variant="body2" sx={{
           color: "text.secondary"
         }}>
-          The wiki page couldn't be loaded - is the wiki running?
+          {t("page.unavailable")}
         </Typography>
       )}
     </Paper>
   );
 }
 
-const wikijsPlugin: FrontendPluginFactory = () => ({
+const wikijsPlugin: FrontendPluginFactory = (host) => ({
   key: "wikijs",
   chipColor: "info",
   RequirementAction: EditOnWikiAction,
   requirementTab: {
     id: "wiki",
-    label: "Wiki page",
+    // A function, so the tab follows a change of language.
+    label: () => host.t("tab.label"),
     usePresence: ({ requirement }) => {
       // Requires both a linked page AND the backend plugin being enabled for this
       // project (a disabled wikijs plugin disappears from the providers list).

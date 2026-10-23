@@ -123,7 +123,7 @@ public class PipelinesController(
         // itself in the runner's result message.
         if (!gate.IsEnabledForProject(this, pipeline.ProjectId))
         {
-            return BadRequest("The Jenkins plugin is disabled for this project.");
+            return Invalid(JenkinsErrors.DisabledForProject());
         }
 
         // All services share the Keycloak SSO, so the caller's own bearer token rides along:
@@ -154,7 +154,13 @@ public class PipelinesController(
             await svc.SetJobUrlAsync(id, link?.Resource.Url ?? result.Url);
         }
 
-        return Ok(new PipelineRunResultDto { Started = result.Started, Message = result.Message, Url = result.Url });
+        return Ok(new PipelineRunResultDto
+        {
+            Started = result.Started,
+            Message = result.Message?.Detail,
+            MessageCoded = result.Message is { } message ? JenkinsRunMessages.ToDto(message) : null,
+            Url = result.Url,
+        });
     }
 
     [HttpDelete("{id:long}")]

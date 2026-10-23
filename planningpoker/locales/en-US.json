@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "label": "Poker"
+  },
+  "page": {
+    "loading": "Loading…"
+  },
+  "lobby": {
+    "title": "Planning poker",
+    "intro": "Join an open room, or open your own - as facilitator you pick the task, reveal the votes, and apply the estimate.",
+    "startFailed": "Couldn't start the room.",
+    "create": "Create room",
+    "openRooms": "Open rooms",
+    "noRoomsCanCreate": "No open rooms. Create one above.",
+    "noRooms": "No open rooms. A project member can start one.",
+    "voted": "{{count}} voted",
+    "pointing": "Pointing {{ref}}",
+    "started": "Started {{when}}"
+  },
+  "room": {
+    "title": "{{name}}'s room",
+    "back": "Back to rooms",
+    "gone": "This room has ended or is no longer available.",
+    "rooms": "Rooms",
+    "youFacilitate": "You facilitate",
+    "end": "End session",
+    "facilitator": "Facilitator: {{name}}",
+    "pickTask": "Pick a task from the backlog to start estimating.",
+    "waiting": "Waiting for the facilitator to pick a task…"
+  },
+  "deck": {
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "coffee": "Needs more discussion",
+    "unsure": "Not enough information"
+  },
+  "vote": {
+    "yours": "Your vote",
+    "votes": "Votes ({{count}})",
+    "none": "No votes yet.",
+    "hidden": "Voted (hidden)",
+    "average": "Average {{average}}",
+    "noNumeric": "No numeric votes",
+    "flagged": "{{count}} flagged for discussion / more info",
+    "reveal": "Reveal votes",
+    "apply": "Apply {{count}} pts",
+    "newRound": "New round"
+  },
+  "backlog": {
+    "title": "Backlog",
+    "search": "Search tasks…",
+    "sprint": "Sprint",
+    "anySprint": "Any sprint",
+    "noSprint": "Backlog (no sprint)",
+    "activeSprint": "{{name}} (active)",
+    "epic": "Epic",
+    "anyEpic": "Any epic",
+    "noEpic": "No epic",
+    "unestimatedOnly": "Unestimated only",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "noMatch": "Nothing matches these filters.",
+    "points": "{{count}} pt"
+  },
+  "errors": {
+    "storagePreparing": "Planning poker is still preparing its storage - try again in a moment.",
+    "storageFailed": "Planning poker is unavailable (schema migration failed): {{error}}",
+    "taskNotSelectable": "The task must exist in this project and the session must be open.",
+    "voteNotAccepted": "Voting needs an open session with a selected task and a value from the deck.",
+    "nothingToApply": "The session must be open with a task selected."
+  }
+}

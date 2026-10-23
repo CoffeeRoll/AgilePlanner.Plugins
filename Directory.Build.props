@@ -19,7 +19,7 @@
 
     <!-- One version for the whole repo: first-party plugins track the contract in lockstep, and
          the host refuses a plugin built against a version it does not provide. -->
-    <AgilePlannerSdkVersion>3.0.1</AgilePlannerSdkVersion>
+    <AgilePlannerSdkVersion>3.2.0</AgilePlannerSdkVersion>
 
     <!-- The version every plugin package is published at. One property, read by both MSBuild and
          scripts/pack-plugins.mjs, because a packed version that disagrees with the built one is a
@@ -27,7 +27,7 @@
 
          Bump it for any change to a plugin: a registry treats a published version as immutable
          and answers 409 to a re-push, so "fix and republish 1.0.0" is not a thing that works. -->
-    <PluginVersion>2.5.1</PluginVersion>
+    <PluginVersion>2.6.0</PluginVersion>
     <Version>$(PluginVersion)</Version>
 
     <!-- Every plugin package states its licence. The installer shows it before an administrator
@@ -99,6 +99,20 @@
           SkipUnchangedFiles="true"
           Retries="0"
           Condition="'@(_PluginWeb)' != ''" />
+
+    <!-- The plugin's catalogs, locales/<locale>.json at its root (Specs/Internationalization.md
+         2.1), which the host serves from here. Copied like the bundle rather than declared as
+         content, because content would also flow into the test project's output, where every
+         plugin's en-US.json lands on the same path. pack-plugins.mjs stages them for the package. -->
+    <ItemGroup>
+      <_PluginLocales Include="$(MSBuildProjectDirectory)\locales\*.json" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_HostPluginDir)\locales" />
+    <Copy SourceFiles="@(_PluginLocales)"
+          DestinationFolder="$(_HostPluginDir)\locales"
+          SkipUnchangedFiles="true"
+          Retries="0"
+          Condition="'@(_PluginLocales)' != ''" />
 
     <!-- Said out loud rather than left to be discovered in the browser. -->
     <Warning Condition="Exists('$(MSBuildProjectDirectory)\web') And '@(_PluginWeb)' == ''"

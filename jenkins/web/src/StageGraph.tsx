@@ -7,6 +7,7 @@ import { alpha, Box, CircularProgress, Paper, Stack, Typography, type Theme } fr
 import type { GraphColumn, GraphNode } from "./runGraph";
 import type { RunStatus } from "./endpoints";
 import { formatDuration } from "./duration";
+import { useTranslation, type PluginTranslate } from "@agileplanner/plugin-sdk";
 
 /**
  * The pipeline, left to right, with every stage present from the start
@@ -88,19 +89,19 @@ type Tone = "success" | "error" | "warning" | "info" | "neutral";
  * fails for the ~8% of men with a colour vision deficiency and on a projector; the glyph carries
  * the glance; the word removes any doubt about which of "not run" and "not started" this is.
  */
-const STATUS: Record<RunStatus, { glyph: string; label: string; tone: Tone; done: boolean }> = {
-  Succeeded:     { glyph: "✓", label: "Passed",      tone: "success", done: true },
-  Failed:        { glyph: "✕", label: "Failed",      tone: "error",   done: true },
-  Unstable:      { glyph: "!", label: "Unstable",    tone: "warning", done: true },
-  Running:       { glyph: "",  label: "Running",     tone: "info",    done: false },
-  AwaitingInput: { glyph: "?", label: "Waiting",     tone: "warning", done: false },
-  Aborted:       { glyph: "■", label: "Aborted",     tone: "neutral", done: true },
+const STATUS: Record<RunStatus, { glyph: string; labelKey: string; tone: Tone; done: boolean }> = {
+  Succeeded:     { glyph: "✓", labelKey: "status.passed",     tone: "success", done: true },
+  Failed:        { glyph: "✕", labelKey: "status.failed",     tone: "error",   done: true },
+  Unstable:      { glyph: "!", labelKey: "status.unstable",   tone: "warning", done: true },
+  Running:       { glyph: "",  labelKey: "status.running",    tone: "info",    done: false },
+  AwaitingInput: { glyph: "?", labelKey: "status.waiting",    tone: "warning", done: false },
+  Aborted:       { glyph: "■", labelKey: "status.aborted",    tone: "neutral", done: true },
   // The two that look alike and are not: Skipped will never run (something before it failed, or a
   // `when` excluded it), Pending has not run YET. Saying "Skipped" for both was the old behaviour
   // and it is the difference between a pipeline that is progressing and one that gave up.
-  Skipped:       { glyph: "–", label: "Not run",     tone: "neutral", done: true },
-  Pending:       { glyph: "○", label: "Not started", tone: "neutral", done: false },
-  Unknown:       { glyph: "?", label: "Unknown",     tone: "neutral", done: false },
+  Skipped:       { glyph: "–", labelKey: "status.notRun",     tone: "neutral", done: true },
+  Pending:       { glyph: "○", labelKey: "status.notStarted", tone: "neutral", done: false },
+  Unknown:       { glyph: "?", labelKey: "status.unknown",    tone: "neutral", done: false },
 };
 
 /** Falls back rather than throwing: a status this build does not know is still drawable. */
@@ -114,8 +115,8 @@ function visualFor(status: RunStatus) {
  * Exported so the run history reads "Passed" where the graph reads "Passed". Two tables drift, and
  * a page that calls the same state two different names is a page people stop trusting.
  */
-export function statusLabel(status: RunStatus): string {
-  return visualFor(status).label;
+export function statusLabel(status: RunStatus, t: PluginTranslate): string {
+  return t(visualFor(status).labelKey);
 }
 
 function toneColor(theme: Theme, tone: Tone): string {
@@ -198,6 +199,7 @@ function StageNode({
   scrollTo: boolean;
   selected: boolean;
 }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement | null>(null);
   const scrolled = useRef(false);
   const isRunning = node.status === "Running";
@@ -234,7 +236,15 @@ function StageNode({
       }}
       // The state is announced, not just drawn. A screen reader gets "Build: Passed, 8s" rather
       // than a name and some colour it cannot see.
-      aria-label={`${node.name}: ${visual.label}${node.durationMs > 0 ? `, ${formatDuration(node.durationMs)}` : ""}`}
+      aria-label={
+        node.durationMs > 0
+          ? t("graph.nodeTimed", {
+              name: node.name,
+              status: t(visual.labelKey),
+              duration: formatDuration(node.durationMs, t),
+            })
+          : t("graph.node", { name: node.name, status: t(visual.labelKey) })
+      }
       sx={(theme) => {
         const color = toneColor(theme, visual.tone);
         return {
@@ -317,11 +327,11 @@ function StageNode({
             letterSpacing: 0.2,
           })}
         >
-          {visual.label}
+          {t(visual.labelKey)}
         </Typography>
         {node.durationMs > 0 && (
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            · {formatDuration(node.durationMs)}
+            · {formatDuration(node.durationMs, t)}
           </Typography>
         )}
       </Stack>
@@ -333,6 +343,7 @@ function StageNode({
  * Status as a word, never colour alone. Used by the run header beside the build number.
  */
 export function StatusChip({ status }: { status: RunStatus }) {
+  const { t } = useTranslation();
   const visual = visualFor(status);
 
   return (
@@ -357,7 +368,7 @@ export function StatusChip({ status }: { status: RunStatus }) {
         variant="body2"
         sx={(theme) => ({ color: toneColor(theme, visual.tone), fontWeight: 600 })}
       >
-        {visual.label}
+        {t(visual.labelKey)}
       </Typography>
     </Stack>
   );

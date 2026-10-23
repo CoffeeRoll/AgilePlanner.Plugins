@@ -23,9 +23,12 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import {
   CardEditorDialog,
+  formatDate,
   UserAvatar,
   useGetProjectQuery,
+  useTranslation,
 } from "@agileplanner/plugin-sdk";
+import type { PluginTranslate } from "@agileplanner/plugin-sdk";
 import { useApplyPokerPointsMutation, useCastPokerVoteMutation, useClearPokerVotesMutation, useCreatePokerSessionMutation, useEndPokerSessionMutation, useGetPokerSessionQuery, useGetPokerSessionsQuery, useRevealPokerVotesMutation, useSelectPokerCardMutation } from "./endpoints";
 import type { PokerSessionDto } from "./pokerTypes";
 import {
@@ -37,20 +40,27 @@ import {
 import PokerBacklog from "./PokerBacklog";
 
 /** Deck cards: Fibonacci plus two special cards. Values are the server's vote strings. */
-const DECK: { value: string; label: string; title: string }[] = [
-  { value: "0", label: "0", title: "0 points" },
-  { value: "1", label: "1", title: "1 point" },
-  { value: "2", label: "2", title: "2 points" },
-  { value: "3", label: "3", title: "3 points" },
-  { value: "5", label: "5", title: "5 points" },
-  { value: "8", label: "8", title: "8 points" },
-  { value: "13", label: "13", title: "13 points" },
-  { value: "21", label: "21", title: "21 points" },
-  { value: "coffee", label: "☕", title: "Needs more discussion" },
-  { value: "?", label: "?", title: "Not enough information" },
+const DECK: { value: string; label: string }[] = [
+  { value: "0", label: "0" },
+  { value: "1", label: "1" },
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+  { value: "5", label: "5" },
+  { value: "8", label: "8" },
+  { value: "13", label: "13" },
+  { value: "21", label: "21" },
+  { value: "coffee", label: "☕" },
+  { value: "?", label: "?" },
 ];
 
 const deckLabel = (value: string) => DECK.find((d) => d.value === value)?.label ?? value;
+
+/** What a card means, for its tooltip: a number of points, or one of the two special cards. */
+function deckTitle(t: PluginTranslate, value: string): string {
+  if (value === "coffee") return t("deck.coffee");
+  if (value === "?") return t("deck.unsure");
+  return t("deck.points", { count: Number(value) });
+}
 
 const noop = () => undefined;
 
@@ -62,6 +72,7 @@ const noop = () => undefined;
  * beside the full task view - the same panel you get clicking a card on the planning page.
  */
 export default function PokerPage() {
+  const { t } = useTranslation();
   const projectId = Number(useParams().projectId);
   const [params, setParams] = useSearchParams();
   const sessionId = params.get("session") ? Number(params.get("session")) : null;
@@ -70,7 +81,7 @@ export default function PokerPage() {
   if (!project) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>{t("page.loading")}</Typography>
   );
 
   return sessionId != null ? (
@@ -98,6 +109,7 @@ function PokerLobby({
   canEdit: boolean;
   onJoin: (sessionId: number) => void;
 }) {
+  const { t } = useTranslation();
   // Rooms come and go; poll the lobby so new sessions appear.
   const { data: sessions = [] } = useGetPokerSessionsQuery(projectId, { pollingInterval: 5000 });
   const [createSession, { isLoading: creating }] = useCreatePokerSessionMutation();
@@ -109,7 +121,7 @@ function PokerLobby({
       const created = await createSession({ projectId }).unwrap();
       onJoin(created.id);
     } catch (e) {
-      setError(apiErrorMessage(e, "Couldn't start the room."));
+      setError(apiErrorMessage(e, t("lobby.startFailed")));
     }
   };
 
@@ -118,7 +130,7 @@ function PokerLobby({
       <Typography variant="h4" sx={{
         mb: 0.5
       }}>
-        Planning poker
+        {t("lobby.title")}
       </Typography>
       <Typography
         variant="body2"
@@ -126,7 +138,7 @@ function PokerLobby({
           color: "text.secondary",
           mb: 2
         }}>
-        Join an open room, or open your own - as facilitator you pick the task, reveal the votes, and apply the estimate.
+        {t("lobby.intro")}
       </Typography>
 
       {error && (
@@ -137,20 +149,20 @@ function PokerLobby({
 
       {canEdit && (
         <Button variant="contained" startIcon={<AddIcon />} disabled={creating} onClick={() => void start()} sx={{ mb: 3 }}>
-          Create room
+          {t("lobby.create")}
         </Button>
       )}
 
       <Typography variant="subtitle1" sx={{
         mb: 1
       }}>
-        Open rooms
+        {t("lobby.openRooms")}
       </Typography>
       {sessions.length === 0 ? (
         <Typography variant="body2" sx={{
           color: "text.secondary"
         }}>
-          No open rooms.{canEdit ? " Create one above." : " A project member can start one."}
+          {canEdit ? t("lobby.noRoomsCanCreate") : t("lobby.noRooms")}
         </Typography>
       ) : (
         <Paper variant="outlined" sx={{ maxWidth: 720 }}>
@@ -168,14 +180,19 @@ function PokerLobby({
                       }}>
                       <Typography sx={{
                         fontWeight: 600
-                      }}>{s.facilitatorName}'s room</Typography>
-                      <Chip size="small" variant="outlined" label={`${s.voterCount} voted`} />
+                      }}>{t("room.title", { name: s.facilitatorName })}</Typography>
+                      <Chip size="small" variant="outlined" label={t("lobby.voted", { count: s.voterCount })} />
                       {s.currentCardRef && (
-                        <Chip size="small" color="primary" variant="outlined" label={`Pointing ${s.currentCardRef}`} />
+                        <Chip
+                          size="small"
+                          color="primary"
+                          variant="outlined"
+                          label={t("lobby.pointing", { ref: s.currentCardRef })}
+                        />
                       )}
                     </Stack>
                   }
-                  secondary={`Started ${new Date(s.createdAt).toLocaleString()}`}
+                  secondary={t("lobby.started", { when: formatDate(s.createdAt, "dateTime") })}
                 />
               </ListItemButton>
             ))}
@@ -197,6 +214,7 @@ function PokerRoom({
   canEdit: boolean;
   onLeave: () => void;
 }) {
+  const { t } = useTranslation();
   // Poll so every participant sees selections/votes/reveals arrive without refreshing.
   const { data: session, isError } = useGetPokerSessionQuery(sessionId, { pollingInterval: 3000 });
   const [castVote] = useCastPokerVoteMutation();
@@ -228,10 +246,10 @@ function PokerRoom({
     return (
       <Box>
         <Button size="small" startIcon={<ArrowBackIcon />} onClick={onLeave}>
-          Back to rooms
+          {t("room.back")}
         </Button>
         <Alert severity="info" sx={{ mt: 2 }}>
-          This room has ended or is no longer available.
+          {t("room.gone")}
         </Alert>
       </Box>
     );
@@ -239,7 +257,7 @@ function PokerRoom({
   if (!session) return (
     <Typography sx={{
       color: "text.secondary"
-    }}>Loading…</Typography>
+    }}>{t("page.loading")}</Typography>
   );
 
   const isFacilitator = session.isFacilitator;
@@ -256,17 +274,17 @@ function PokerRoom({
           mb: 0.5
         }}>
         <Button size="small" startIcon={<ArrowBackIcon />} onClick={onLeave}>
-          Rooms
+          {t("room.rooms")}
         </Button>
         <Typography variant="h5" sx={{ overflowWrap: "anywhere" }}>
-          {session.facilitatorName}'s room
+          {t("room.title", { name: session.facilitatorName })}
         </Typography>
-        {isFacilitator && <Chip size="small" color="secondary" label="You facilitate" />}
+        {isFacilitator && <Chip size="small" color="secondary" label={t("room.youFacilitate")} />}
         <Box sx={{ flexGrow: 1 }} />
         {/* Facilitator can end the room at any time, task selected or not. */}
         {isFacilitator && (
           <Button color="error" size="small" startIcon={<LogoutIcon />} onClick={() => void end()}>
-            End session
+            {t("room.end")}
           </Button>
         )}
       </Stack>
@@ -276,7 +294,7 @@ function PokerRoom({
           color: "text.secondary",
           mb: 2
         }}>
-        Facilitator: {session.facilitatorName}
+        {t("room.facilitator", { name: session.facilitatorName })}
       </Typography>
 
       {error && (
@@ -299,9 +317,7 @@ function PokerRoom({
             <Typography sx={{
               color: "text.secondary"
             }}>
-              {isFacilitator
-                ? "Pick a task from the backlog to start estimating."
-                : "Waiting for the facilitator to pick a task…"}
+              {isFacilitator ? t("room.pickTask") : t("room.waiting")}
             </Typography>
           </Paper>
         ) : (
@@ -338,6 +354,7 @@ function VotingColumn({
   onVote: (value: string) => void;
   onError: (m: string) => void;
 }) {
+  const { t } = useTranslation();
   const [reveal] = useRevealPokerVotesMutation();
   const [clear] = useClearPokerVotesMutation();
   const [applyPoints] = useApplyPokerPointsMutation();
@@ -364,7 +381,7 @@ function VotingColumn({
       {canVote && (
         <>
           <Typography variant="subtitle2" gutterBottom>
-            Your vote
+            {t("vote.yours")}
           </Typography>
           <Stack
             direction="row"
@@ -378,7 +395,7 @@ function VotingColumn({
               <Button
                 key={d.value}
                 variant={myVote === d.value ? "contained" : "outlined"}
-                title={d.title}
+                title={deckTitle(t, d.value)}
                 onClick={() => onVote(d.value)}
                 sx={{ minWidth: 52, fontSize: "1.1rem", fontWeight: 700 }}
               >
@@ -391,7 +408,7 @@ function VotingColumn({
 
       {/* Voters */}
       <Typography variant="subtitle2" gutterBottom>
-        Votes ({votes.length})
+        {t("vote.votes", { count: votes.length })}
       </Typography>
       {votes.length === 0 ? (
         <Typography
@@ -400,7 +417,7 @@ function VotingColumn({
             color: "text.secondary",
             mb: 2
           }}>
-          No votes yet.
+          {t("vote.none")}
         </Typography>
       ) : (
         <Stack
@@ -427,7 +444,7 @@ function VotingColumn({
                   <Chip size="small" color="primary" label={deckLabel(v.value)} />
                 )
               ) : (
-                <HourglassEmptyIcon fontSize="small" color="disabled" titleAccess="Voted (hidden)" />
+                <HourglassEmptyIcon fontSize="small" color="disabled" titleAccess={t("vote.hidden")} />
               )}
               <Typography variant="caption" noWrap sx={{ maxWidth: 64 }}>
                 {v.displayName.split(" ")[0]}
@@ -444,8 +461,12 @@ function VotingColumn({
             color: "text.secondary",
             mb: 2
           }}>
-          {average != null ? `Average ${average}` : "No numeric votes"}
-          {specials > 0 ? ` · ${specials} flagged for discussion / more info` : ""}
+          {[
+            average != null ? t("vote.average", { average }) : t("vote.noNumeric"),
+            specials > 0 ? t("vote.flagged", { count: specials }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </Typography>
       )}
 
@@ -458,7 +479,7 @@ function VotingColumn({
           }}>
             {!revealed && votes.length > 0 && (
               <Button variant="contained" startIcon={<VisibilityIcon />} onClick={() => run(() => reveal(session.id).unwrap())}>
-                Reveal votes
+                {t("vote.reveal")}
               </Button>
             )}
             {revealed && average != null && (
@@ -468,12 +489,12 @@ function VotingColumn({
                 startIcon={<CheckCircleIcon />}
                 onClick={() => run(() => applyPoints({ sessionId: session.id, points: Math.round(average) }).unwrap())}
               >
-                Apply {Math.round(average)} pts
+                {t("vote.apply", { count: Math.round(average) })}
               </Button>
             )}
             {votes.length > 0 && (
               <Button startIcon={<RestartAltIcon />} onClick={() => run(() => clear(session.id).unwrap())}>
-                New round
+                {t("vote.newRound")}
               </Button>
             )}
           </Stack>

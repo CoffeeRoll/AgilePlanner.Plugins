@@ -1,3 +1,4 @@
+using AgilePlanner.PluginSdk;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Net;
@@ -30,12 +31,12 @@ public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<Workf
     public const string HttpClientName = "jenkins-workflow";
 
     /// <summary>
-    /// What a fetch produced: the body, or why there isn't one.
+    /// What a fetch produced: the body, or why there isn't one, coded for the reader.
     /// </summary>
-    public sealed record Fetch(string? Body, string? Unavailable, bool NotSupported)
+    public sealed record Fetch(string? Body, ApiError? Unavailable, bool NotSupported)
     {
         public static Fetch Ok(string body) => new(body, null, false);
-        public static Fetch Failed(string reason) => new(null, reason, false);
+        public static Fetch Failed(ApiError reason) => new(null, reason, false);
 
         /// <summary>
         /// Jenkins answered, but has no Workflow API - so no pipeline-stage-view.
@@ -89,12 +90,12 @@ public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<Workf
             {
                 // The caller's own token was refused. Correct behaviour, not a fault: they cannot
                 // see this job in Jenkins, so they do not see its stages here either.
-                return Fetch.Failed("You do not have access to this job in the CI service.");
+                return Fetch.Failed(JenkinsRunMessages.RunsForbidden());
             }
 
             if (!response.IsSuccessStatusCode)
             {
-                return Fetch.Failed($"The CI service answered {(int)response.StatusCode}.");
+                return Fetch.Failed(JenkinsRunMessages.RunsStatus((int)response.StatusCode));
             }
 
             return Fetch.Ok(await response.Content.ReadAsStringAsync(ct));
@@ -108,7 +109,7 @@ public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<Workf
             // Deliberately broad. Everything from DNS to TLS to a proxy closing the socket arrives
             // here, and none of it should reach a user as a stack trace on the pipeline page.
             _logger.LogDebug(ex, "Could not read the Workflow API at {Url}.", url);
-            return Fetch.Failed("The CI service could not be reached.");
+            return Fetch.Failed(JenkinsRunMessages.RunsUnreachable());
         }
     }
 }

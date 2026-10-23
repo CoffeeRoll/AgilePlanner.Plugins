@@ -1,6 +1,7 @@
 using AgilePlanner.Dtos.Planner;
 using AgilePlanner.PluginSdk;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading;
@@ -101,7 +102,7 @@ public sealed class ReposController(
         }
         if (provider != _repos.Key || !_gate.IsEnabledForProject(this, projectId))
         {
-            return NotFound("No such repository provider is enabled for this project.");
+            return Problem(GiteaErrors.ProviderNotEnabled(), StatusCodes.Status404NotFound);
         }
         return Ok(await _repos.ListBranchesAsync(repo, ct));
     }
@@ -115,17 +116,17 @@ public sealed class ReposController(
         }
         if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.FromBranch))
         {
-            return BadRequest("A branch name and a source branch are required.");
+            return Invalid(GiteaErrors.BranchNameRequired());
         }
         if (dto.Provider != _repos.Key || !_gate.IsEnabledForProject(this, dto.ProjectId))
         {
-            return NotFound("No such repository provider is enabled for this project.");
+            return Problem(GiteaErrors.ProviderNotEnabled(), StatusCodes.Status404NotFound);
         }
 
         var result = await _repos.CreateBranchAsync(dto.Repository, dto.Name.Trim(), dto.FromBranch, ct);
         if (result.Branch is null)
         {
-            return BadRequest(result.Error ?? "The branch couldn't be created.");
+            return Invalid(result.Error ?? GiteaErrors.BranchNotCreated());
         }
 
         // Link the branch to the task so it shows up in the card's references. The card ref

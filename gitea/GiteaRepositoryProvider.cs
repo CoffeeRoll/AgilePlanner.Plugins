@@ -72,11 +72,11 @@ public class GiteaRepositoryProvider(
         var (owner, repo) = Split(repoFullName);
         if (owner is null)
         {
-            return BranchCreationResult.Fail("The repository name must look like owner/repo.");
+            return BranchCreationResult.Fail(GiteaErrors.RepositoryNameShape());
         }
         if (string.IsNullOrWhiteSpace(Config.BaseUrl))
         {
-            return BranchCreationResult.Fail("The Gitea integration is not configured.");
+            return BranchCreationResult.Fail(GiteaErrors.NotConfigured());
         }
         try
         {
@@ -98,11 +98,10 @@ public class GiteaRepositoryProvider(
                 _logger.LogInformation("Gitea branch create failed ({Status}) for {Repo}", response.StatusCode, repoFullName);
                 return BranchCreationResult.Fail((int)response.StatusCode switch
                 {
-                    401 or 403 =>
-                        "Gitea rejected the request: branch creation needs credentials - configure ResourceProviders__Gitea__Token or __Username/__Password.",
-                    404 => $"Gitea couldn't find {repoFullName} (or the configured credentials can't see it).",
-                    409 => $"A branch named \"{newBranch}\" already exists in {repoFullName}.",
-                    var code => $"Gitea answered {code}.",
+                    401 or 403 => GiteaErrors.CredentialsRejected(),
+                    404 => GiteaErrors.RepositoryNotFound(repoFullName),
+                    409 => GiteaErrors.BranchExists(newBranch, repoFullName),
+                    var code => GiteaErrors.GiteaStatus(code),
                 });
             }
             var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct));
@@ -118,7 +117,7 @@ public class GiteaRepositoryProvider(
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             _logger.LogInformation("Gitea branch create unavailable: {Message}", ex.Message);
-            return BranchCreationResult.Fail("Gitea is unreachable.");
+            return BranchCreationResult.Fail(GiteaErrors.Unreachable());
         }
     }
 

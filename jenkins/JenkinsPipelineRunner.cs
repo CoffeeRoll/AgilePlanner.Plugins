@@ -1,3 +1,4 @@
+using AgilePlanner.PluginSdk;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -79,9 +80,68 @@ public class JenkinsPipelineRunner(
     }
 
     /// <summary>
+    /// Which identity an attempt presents, for the sentence that says which one Jenkins took.
+    /// </summary>
+    private enum Identity { Sso, ServiceAccount, Anonymous }
+
+    /// <summary>
     /// One way of authenticating the trigger; tried in order until one is accepted.
     /// </summary>
-    private sealed record AuthAttempt(string Label, bool AsUser, Action<HttpRequestMessage> Apply);
+    private sealed record AuthAttempt(string Label, Identity Kind, Action<HttpRequestMessage> Apply)
+    {
+        /// <summary>The clicking user's own SSO token, so Jenkins records the run as them.</summary>
+        public bool AsUser => Kind == Identity.Sso;
+    }
+
+    /// <summary>
+    /// What happened on the job before the build was queued.
+    /// </summary>
+    private enum QueuedAfter { Nothing, JobCreated, StagesSynced, NotSynced }
+
+    /// <summary>
+    /// The sentence for a queued build: what came first, and which identity Jenkins accepted - the
+    /// clicking user by name, or the fallback it used instead. Each is a sentence of its own in the
+    /// catalog (<see cref="JenkinsRunMessages"/>).
+    /// </summary>
+    private static ApiError Queued(QueuedAfter after, AuthAttempt attempt, PipelineRunContext context)
+    {
+        var user = attempt.AsUser ? context.UserName : null;
+        return after switch
+        {
+            QueuedAfter.JobCreated => user is not null
+                ? JenkinsRunMessages.JobCreatedQueuedAs(user)
+                : attempt.Kind switch
+                {
+                    Identity.Sso => JenkinsRunMessages.JobCreatedQueuedWithToken(),
+                    Identity.ServiceAccount => JenkinsRunMessages.JobCreatedQueuedWithServiceAccount(),
+                    _ => JenkinsRunMessages.JobCreatedQueuedAnonymously(),
+                },
+            QueuedAfter.StagesSynced => user is not null
+                ? JenkinsRunMessages.SyncedQueuedAs(user)
+                : attempt.Kind switch
+                {
+                    Identity.Sso => JenkinsRunMessages.SyncedQueuedWithToken(),
+                    Identity.ServiceAccount => JenkinsRunMessages.SyncedQueuedWithServiceAccount(),
+                    _ => JenkinsRunMessages.SyncedQueuedAnonymously(),
+                },
+            QueuedAfter.NotSynced => user is not null
+                ? JenkinsRunMessages.QueuedNotSyncedAs(user)
+                : attempt.Kind switch
+                {
+                    Identity.Sso => JenkinsRunMessages.QueuedNotSyncedWithToken(),
+                    Identity.ServiceAccount => JenkinsRunMessages.QueuedNotSyncedWithServiceAccount(),
+                    _ => JenkinsRunMessages.QueuedNotSyncedAnonymously(),
+                },
+            _ => user is not null
+                ? JenkinsRunMessages.QueuedAs(user)
+                : attempt.Kind switch
+                {
+                    Identity.Sso => JenkinsRunMessages.QueuedWithToken(),
+                    Identity.ServiceAccount => JenkinsRunMessages.QueuedWithServiceAccount(),
+                    _ => JenkinsRunMessages.QueuedAnonymously(),
+                },
+        };
+    }
 
     /// <summary>
     /// A CSRF crumb plus the session cookies it is bound to.
@@ -111,11 +171,11 @@ public class JenkinsPipelineRunner(
     {
         if (string.IsNullOrWhiteSpace(Config.BaseUrl))
         {
-            return new PipelineRunResult { Started = false, Message = "Jenkins is not configured." };
+            return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.NotConfigured() };
         }
         if (!TryCanonicalJobUrl(jobUrl, out var baseUrl))
         {
-            return new PipelineRunResult { Started = false, Message = "That reference isn't a Jenkins job URL." };
+            return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.NotAJobUrl() };
         }
         try
         {
@@ -131,7 +191,7 @@ public class JenkinsPipelineRunner(
                 // Push the pipeline's stages onto the job first - the job runs ITS configured
                 // script, so without this the AgilePlanner definition would never execute.
                 var synced = false;
-                string? syncNote = null;
+                var notSyncable = false;
                 if (!string.IsNullOrWhiteSpace(context.Definition))
                 {
                     var sync = await EnsureDefinitionAsync(client, baseUrl, attempt, crumb, context.Definition, ct);
@@ -146,13 +206,13 @@ public class JenkinsPipelineRunner(
                         return new PipelineRunResult
                         {
                             Started = false,
-                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) - the build was not started so stale stages don't run.",
+                            Message = JenkinsRunMessages.DefinitionRejected((int?)sync.Status),
                         };
                     }
                     synced = sync.Outcome is SyncOutcome.Synced or SyncOutcome.AlreadyCurrent;
                     if (sync.Outcome == SyncOutcome.NotSyncable)
                     {
-                        syncNote = " Note: the job's definition is managed outside AgilePlanner (e.g. from SCM), so the stages here were not synced.";
+                        notSyncable = true;
                     }
                 }
 
@@ -164,13 +224,13 @@ public class JenkinsPipelineRunner(
                 }
                 if (status is HttpStatusCode.Created or HttpStatusCode.OK)
                 {
-                    var who = attempt.AsUser && context.UserName is not null
-                        ? $"as {context.UserName}"
-                        : $"({attempt.Label})";
+                    var after = synced ? QueuedAfter.StagesSynced
+                        : notSyncable ? QueuedAfter.NotSynced
+                        : QueuedAfter.Nothing;
                     return new PipelineRunResult
                     {
                         Started = true,
-                        Message = (synced ? $"Stages synced; build queued {who}." : $"Build queued {who}.") + syncNote,
+                        Message = Queued(after, attempt, context),
                         Url = jobUrl,
                     };
                 }
@@ -189,17 +249,16 @@ public class JenkinsPipelineRunner(
                 Started = false,
                 Message = last switch
                 {
-                    HttpStatusCode.NotFound => "Jenkins couldn't find that job (or this identity may not see it).",
-                    _ when IsAuthProblem(last) =>
-                        "Jenkins rejected every identity - set up Jenkins to accept the SSO bearer token, or configure ResourceProviders__Jenkins__Username and __Token (an API token).",
-                    _ => $"Jenkins answered {(int?)last}.",
+                    HttpStatusCode.NotFound => JenkinsRunMessages.JobNotFound(),
+                    _ when IsAuthProblem(last) => JenkinsRunMessages.EveryIdentityRejected(),
+                    _ => JenkinsRunMessages.JenkinsStatus((int?)last),
                 },
             };
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             _logger.LogInformation("Jenkins trigger unavailable: {Message}", ex.Message);
-            return new PipelineRunResult { Started = false, Message = "Jenkins is unreachable." };
+            return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.Unreachable() };
         }
     }
 
@@ -207,7 +266,7 @@ public class JenkinsPipelineRunner(
     {
         if (string.IsNullOrWhiteSpace(Config.BaseUrl))
         {
-            return new PipelineRunResult { Started = false, Message = "Jenkins is not configured." };
+            return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.NotConfigured() };
         }
 
         // A pipeline's own job lives at {jenkins}/job/agp-p{project}/job/PL-{number}. The folder
@@ -235,7 +294,7 @@ public class JenkinsPipelineRunner(
                 if (folder.Outcome == ProvisionOutcome.AuthRejected) { last = folder.Status; continue; }
                 if (folder.Outcome == ProvisionOutcome.Failed)
                 {
-                    return new PipelineRunResult { Started = false, Message = $"Jenkins wouldn't create the pipelines folder (HTTP {(int?)folder.Status})." };
+                    return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.FolderNotCreated((int?)folder.Status) };
                 }
 
                 // 2) The pipeline's own job (created carrying the current definition).
@@ -243,7 +302,7 @@ public class JenkinsPipelineRunner(
                 if (job.Outcome == ProvisionOutcome.AuthRejected) { last = job.Status; continue; }
                 if (job.Outcome == ProvisionOutcome.Failed)
                 {
-                    return new PipelineRunResult { Started = false, Message = $"Jenkins wouldn't create the pipeline's job (HTTP {(int?)job.Status})." };
+                    return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.JobNotCreated((int?)job.Status) };
                 }
 
                 // 3) Keep an existing job's inline script current (a freshly created one already matches).
@@ -256,7 +315,7 @@ public class JenkinsPipelineRunner(
                         return new PipelineRunResult
                         {
                             Started = false,
-                            Message = $"Jenkins wouldn't accept the updated job definition (HTTP {(int?)sync.Status}) - the build was not started so stale stages don't run.",
+                            Message = JenkinsRunMessages.DefinitionRejected((int?)sync.Status),
                         };
                     }
                 }
@@ -269,9 +328,8 @@ public class JenkinsPipelineRunner(
                 }
                 if (status is HttpStatusCode.Created or HttpStatusCode.OK)
                 {
-                    var who = attempt.AsUser && context.UserName is not null ? $"as {context.UserName}" : $"({attempt.Label})";
-                    var created = job.Outcome == ProvisionOutcome.Created ? "Job created; " : "";
-                    return new PipelineRunResult { Started = true, Message = $"{created}build queued {who}.", Url = jobUrl };
+                    var after = job.Outcome == ProvisionOutcome.Created ? QueuedAfter.JobCreated : QueuedAfter.Nothing;
+                    return new PipelineRunResult { Started = true, Message = Queued(after, attempt, context), Url = jobUrl };
                 }
                 _logger.LogInformation("Jenkins trigger of {Job} via {Label} answered {Status}", jobName, attempt.Label, status);
                 last = status;
@@ -285,14 +343,14 @@ public class JenkinsPipelineRunner(
             {
                 Started = false,
                 Message = IsAuthProblem(last)
-                    ? "Jenkins rejected every identity - the account needs permission to create and build jobs, or configure ResourceProviders__Jenkins__Username and __Token (an API token)."
-                    : $"Jenkins answered {(int?)last}.",
+                    ? JenkinsRunMessages.EveryIdentityRejectedProvisioning()
+                    : JenkinsRunMessages.JenkinsStatus((int?)last),
             };
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             _logger.LogInformation("Jenkins provisioning unavailable: {Message}", ex.Message);
-            return new PipelineRunResult { Started = false, Message = "Jenkins is unreachable." };
+            return new PipelineRunResult { Started = false, Message = JenkinsRunMessages.Unreachable() };
         }
     }
 
@@ -411,18 +469,18 @@ public class JenkinsPipelineRunner(
         if (!string.IsNullOrWhiteSpace(context.UserAccessToken))
         {
             var token = context.UserAccessToken;
-            attempts.Add(new AuthAttempt("SSO user token", AsUser: true, r =>
+            attempts.Add(new AuthAttempt("SSO user token", Identity.Sso, r =>
                 r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token)));
         }
 
         if (!string.IsNullOrWhiteSpace(Config.Username) && !string.IsNullOrWhiteSpace(Config.Token))
         {
             var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Config.Username}:{Config.Token}"));
-            attempts.Add(new AuthAttempt("service account", AsUser: false, r =>
+            attempts.Add(new AuthAttempt("service account", Identity.ServiceAccount, r =>
                 r.Headers.Authorization = new AuthenticationHeaderValue("Basic", basic)));
         }
 
-        attempts.Add(new AuthAttempt("anonymous", AsUser: false, _ => { }));
+        attempts.Add(new AuthAttempt("anonymous", Identity.Anonymous, _ => { }));
         return attempts;
     }
 
