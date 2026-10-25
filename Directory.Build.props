@@ -64,8 +64,12 @@
 
     So it fails the build instead. Stopping the app before rebuilding a plugin is a small
     inconvenience; a half-written plugin directory is a bug hunt.
+
+    Only plugins: a project that turns EnableDynamicLoading off, as the test project and the catalog
+    generator do, is saying it is not one. This keyed on an IsPluginProject property that nothing
+    set, so both were copied into the host's plugins directory as though they were plugins.
   -->
-  <Target Name="CopyToHostPlugins" AfterTargets="Build" Condition="'$(IsPluginProject)' != 'false'">
+  <Target Name="CopyToHostPlugins" AfterTargets="Build" Condition="'$(EnableDynamicLoading)' == 'true'">
     <PropertyGroup>
       <_HostPluginDir>$(MSBuildThisFileDirectory)..\AgilePlanner\AgilePlanner.ApiService\plugins\$(MSBuildProjectName)</_HostPluginDir>
     </PropertyGroup>
