@@ -89,10 +89,9 @@ public sealed partial class WikiPagesController(
         }
 
         // Pages live under a per-project root node so each project's requirements tree stays
-        // organized in the wiki: {project-key}/requirements/req-{n}.
-        var projectRoot = (string.IsNullOrWhiteSpace(dto.ProjectKey) ? $"project-{dto.ProjectId}" : dto.ProjectKey)
-            .ToLowerInvariant();
-        var path = $"{projectRoot}/requirements/{dto.RequirementRef.ToLowerInvariant()}";
+        // organized in the wiki: {project-key}/requirements/req-{n}, with a prefix where the key
+        // alone would be a path Wiki.js will not edit (WikiJsPaths).
+        var path = WikiJsPaths.RequirementPage(dto.ProjectId, dto.ProjectKey, dto.RequirementRef);
 
         var page = await _wiki.EnsurePageAsync(
             path, $"{dto.RequirementRef.ToUpperInvariant()} {dto.Title}", dto.Markdown, ct);
