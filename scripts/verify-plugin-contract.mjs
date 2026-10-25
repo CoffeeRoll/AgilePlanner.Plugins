@@ -7,14 +7,20 @@
 // lived there - the host shipped React exporting five minified internals, and shipped shared
 // entries with no exports at all. Both built cleanly. Both would have failed every plugin.
 //
-// Run after `npm run build && npm run build:plugins`.
+// Run as `npm run verify:contract`, after building both halves: the host with `npm run build` in
+// AgilePlanner/AgilePlanner.WebReact, and the plugins with `npm run build` here. The host's build is
+// read from ../AgilePlanner/AgilePlanner.WebReact/dist, the sibling checkout this repository's dev
+// loop already assumes; pass another directory as the first argument, or in AGILEPLANNER_HOST_DIST.
 import { init, parse } from "es-module-lexer";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
-const hostDist = join(repo, "AgilePlanner.WebReact", "dist");
+// The host lives in its own repository since the split, so its build is outside this one.
+const hostDist = resolve(
+  process.argv[2] ?? process.env.AGILEPLANNER_HOST_DIST ?? join(repo, "..", "AgilePlanner", "AgilePlanner.WebReact", "dist"),
+);
 
 await init;
 
@@ -24,7 +30,7 @@ const fail = (message) => {
 };
 
 if (!existsSync(join(hostDist, "index.html"))) {
-  fail(`No host build at ${hostDist}. Run "npm run build" first.`);
+  fail(`No host build at ${hostDist}. Run "npm run build" in AgilePlanner/AgilePlanner.WebReact first.`);
   process.exit(1);
 }
 
@@ -70,13 +76,15 @@ function importsOf(dist) {
   return wanted;
 }
 
-const plugins = readdirSync(repo)
-  .filter((e) => /^AgilePlanner\.Plugins\./.test(e))
-  .map((e) => ({ name: e, dist: join(repo, e, "web", "dist") }))
-  .filter((p) => existsSync(p.dist));
+// Every plugin folder holding a built frontend: its manifest is what the host reads, so it is what
+// marks a bundle as one. (They were AgilePlanner.Plugins.* folders inside core before the split.)
+const plugins = readdirSync(repo, { withFileTypes: true })
+  .filter((e) => e.isDirectory() && e.name !== "node_modules")
+  .map((e) => ({ name: e.name, dist: join(repo, e.name, "web", "dist") }))
+  .filter((p) => existsSync(join(p.dist, "plugin.json")));
 
 if (plugins.length === 0) {
-  fail('No built plugins found. Run "npm run build:plugins" first.');
+  fail('No built plugins found. Run "npm run build" here first.');
   process.exit(1);
 }
 
