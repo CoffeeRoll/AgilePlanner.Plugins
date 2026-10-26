@@ -3,7 +3,7 @@
 **Status:** Phases 1 to 3 are built: the mechanism in core as contract 3.2, and all five plugins
 translated in release 2.6.0. Phase 4, the template, is next; phase 5 is optional.
 
-**Scope:** the plugin half of AP-26. Core has built the mechanism and moved all of its own text
+**Scope:** the plugin half of the internationalization work. Core has built the mechanism and moved all of its own text
 into catalogs (core `Specs/Internationalization.md`, phases 1 to 5), and it deferred the plugins
 on purpose (core section 7). This spec does the same work for them: give plugins a way to
 translate, move the five first-party plugins' text into catalogs, put codes on their server

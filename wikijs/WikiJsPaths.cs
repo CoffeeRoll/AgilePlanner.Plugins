@@ -13,7 +13,7 @@ namespace AgilePlanner.Plugins.WikiJs;
 /// letters (which it reads as a language code), or a word it routes itself, such as <c>img</c>.
 /// A page created at such a path through GraphQL, as this plugin creates them, exists and can be
 /// viewed, but its edit URL answers "Cannot create this page because it starts with a system
-/// reserved path". A two-letter project key such as AP did exactly that (AP-28).
+/// reserved path". A two-letter project key such as AP does exactly that.
 /// </para>
 /// <para>
 /// Such a key gets a <c>project-</c> prefix. Every other key keeps the path it always had, so

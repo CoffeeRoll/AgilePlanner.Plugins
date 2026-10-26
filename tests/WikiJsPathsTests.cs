@@ -9,14 +9,14 @@ namespace AgilePlanner.Plugins.Tests;
 /// <remarks>
 /// Wiki.js 2 shows a page at a reserved path but will not edit it, so a wrong first segment is
 /// invisible until somebody clicks the button: the page is created, linked and viewable, and its
-/// editor answers with an error. That is how AP-28 looked.
+/// editor answers with an error.
 /// </remarks>
 public class WikiJsPathsTests
 {
     [Fact]
     public void A_two_letter_project_key_gets_a_prefix_so_the_page_can_be_edited()
     {
-        // AP-28: "ap/requirements/req-1" was created and viewable, and its editor refused it.
+        // "ap/requirements/req-1" would be created and viewable, and its editor would refuse it.
         Assert.Equal("project-ap/requirements/req-1", WikiJsPaths.RequirementPage(1, "AP", "REQ-1"));
     }
 
