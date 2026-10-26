@@ -15,7 +15,7 @@ import { useTranslation, type PluginTranslate } from "@agileplanner/plugin-sdk";
  *
  * The behaviour that matters is what does NOT happen: the graph does not reflow as stages
  * complete. Every node exists from the first render, so progress reads as state changing in place
- * rather than tiles appearing one by one, which is the entire reason this replaced the strip.
+ * rather than tiles appearing one by one, which is the entire reason for a graph over a strip.
  *
  * Purely presentational - what to draw is decided by `buildRunGraph`, which is where the
  * interesting cases live and where they are tested.
@@ -97,8 +97,8 @@ const STATUS: Record<RunStatus, { glyph: string; labelKey: string; tone: Tone; d
   AwaitingInput: { glyph: "?", labelKey: "status.waiting",    tone: "warning", done: false },
   Aborted:       { glyph: "■", labelKey: "status.aborted",    tone: "neutral", done: true },
   // The two that look alike and are not: Skipped will never run (something before it failed, or a
-  // `when` excluded it), Pending has not run YET. Saying "Skipped" for both was the old behaviour
-  // and it is the difference between a pipeline that is progressing and one that gave up.
+  // `when` excluded it), Pending has not run YET. Saying "Skipped" for both would hide the
+  // difference between a pipeline that is progressing and one that gave up.
   Skipped:       { glyph: "–", labelKey: "status.notRun",     tone: "neutral", done: true },
   Pending:       { glyph: "○", labelKey: "status.notStarted", tone: "neutral", done: false },
   Unknown:       { glyph: "?", labelKey: "status.unknown",    tone: "neutral", done: false },
@@ -223,7 +223,7 @@ function StageNode({
       variant="outlined"
       onClick={() => clickable && onOpen(node)}
       // A clickable node is a real control: reachable by keyboard, announced as a button, and
-      // stating whether it is the current one. It was a div with an onClick, so opening a log was
+      // stating whether it is the current one. A div with an onClick would make opening a log
       // mouse-only - the same gap the editor's button-based reordering exists to avoid.
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -253,9 +253,8 @@ function StageNode({
           minWidth: 168,
           flexShrink: 0,
           cursor: clickable ? "pointer" : "default",
-          // The status stripe: the one element that reads from across a room, and the reason this
-          // no longer looks monochrome. A thin glyph and an outlined chip were too quiet for the
-          // single thing this page exists to communicate.
+          // The status stripe: the one element that reads from across a room. A thin glyph and an
+          // outlined chip alone are too quiet for the single thing this page exists to communicate.
           borderLeft: `6px solid ${color}`,
           borderColor: alpha(color, 0.5),
           // A tint rather than a fill, so a long pipeline does not become a wall of colour and the

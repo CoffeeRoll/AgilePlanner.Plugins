@@ -16,7 +16,6 @@ namespace AgilePlanner.Plugins.PlanningPoker;
 /// <remarks>
 /// The plugin <b>Name</b> is the per-project enable/disable key: turning "Planning poker"
 /// off for a project (Project settings -> Plugins) hides its nav item and refuses its endpoints.
-/// It replaced the old core <c>Project.EnablePoker</c> column.
 /// </remarks>
 public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPluginCapabilityDeclaration
 {

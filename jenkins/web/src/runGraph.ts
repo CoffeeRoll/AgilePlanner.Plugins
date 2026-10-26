@@ -4,7 +4,7 @@
  *
  * Two lists answer different questions. The DEFINITION knows every stage and their order and
  * nothing about what happened; the RUN knows what happened and nothing about what has not started
- * yet. Jenkins' wfapi only ever describes the second, which is why a stage used to appear only once
+ * yet. Jenkins' wfapi only ever describes the second, so on its own a stage would appear only once
  * it had been reached. Laying the run over the definition is what puts the whole pipeline on screen
  * from the first second.
  *

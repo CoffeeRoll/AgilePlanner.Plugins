@@ -12,7 +12,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
 /// <summary>
 /// The pipeline CRUD + run API - served FROM the Pipelines plugin assembly (discovered via MVC
-/// application parts) at the same routes core used to own, so the frontend is unchanged.
+/// application parts) at ordinary API routes, so the frontend calls it as it would core.
 /// Authorization goes through the SDK's <see cref="IProjectAccess"/> membership gates.
 /// </summary>
 [ApiController]

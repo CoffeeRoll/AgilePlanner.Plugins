@@ -23,8 +23,8 @@ import { apiMessageText, formatDate, useTranslation } from "@agileplanner/plugin
  * Two behaviours here are load bearing and easy to lose in a later edit:
  *
  * - Polling SLOWS when nothing is live; it does not stop. The server derives `isLive`, so this
- *   never has to know which statuses still move. It used to stop outright, which meant a build
- *   started anywhere else never appeared here at all.
+ *   never has to know which statuses still move. Stopping outright would mean a build started
+ *   anywhere else never appears here at all.
  * - Every "no data" case is a stated message, never a spinner that does not resolve. CI being
  *   unreachable must not make the page look broken.
  */
@@ -43,10 +43,10 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
     // whether anything can still change. `isLive` is derived server-side precisely so this does
     // not have to know which statuses still move.
     //
-    // The idle rate is 15s rather than 0. Stopping outright was the previous behaviour and it was
-    // wrong in the ordinary case: once the newest run finished, nothing here ever asked again, so
-    // starting a build - from the pipelines page, from Jenkins, from anywhere - left this page
-    // showing the previous run until somebody pressed Refresh. A page that is silently stale looks
+    // The idle rate is 15s rather than 0. Stopping outright is wrong in the ordinary case: once
+    // the newest run finished, nothing here would ever ask again, so starting a build - from the
+    // pipelines page, from Jenkins, from anywhere - would leave this page showing the previous
+    // run until somebody pressed Refresh. A page that is silently stale looks
     // exactly like a page that is up to date, which is the worst of the options.
     //
     // Triggering a run also invalidates this query (see `providesTags` in endpoints.ts), so the
@@ -114,7 +114,7 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
   }
 
   // Nothing has run, but the pipeline still has a shape - which is exactly when showing it is most
-  // of the value. Before, this said "No runs yet" and drew nothing.
+  // of the value.
   if (!latest && graph.columns.length === 0) {
     return <Quiet>{t("runView.noRuns")}</Quiet>;
   }
@@ -154,7 +154,7 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
           {isFetching ? t("runView.refreshing") : t("runView.refresh")}
         </Link>
         {shown?.url && (
-          // Kept, but no longer the first thing anyone reaches for.
+          // Kept, but not the first thing anyone reaches for.
           <Link href={shown.url} target="_blank" rel="noopener" variant="caption">
             {t("runView.openJenkins")}
           </Link>

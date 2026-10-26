@@ -103,7 +103,7 @@ pipeline {
 }`);
 
   it("shows the whole pipeline before anything has run", () => {
-    // The case the old strip could not render at all: no run, so nothing was drawn.
+    // No run yet, so only the definition can say what the pipeline looks like.
     const graph = buildRunGraph({ outline, run: null });
 
     expect(shape(graph.columns)).toEqual(["Build:Pending", "Test:Pending", "Deploy:Pending"]);

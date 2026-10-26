@@ -5,7 +5,7 @@ import type { FrontendPluginFactory } from "@agileplanner/plugin-sdk";
 /**
  * Must match the backend plugin's `IAgilePlannerPlugin.Name`
  * (`PlanningPokerPlugin.PluginName`) - it is the key the per-project plugin switch stores in
- * `Project.DisabledPlugins`, which replaced the old core `EnablePoker` feature flag.
+ * `Project.DisabledPlugins`.
  */
 // i18n-exempt: the backend plugin's name, which is stored data rather than a label
 export const PLANNING_POKER_PLUGIN = "Planning poker";

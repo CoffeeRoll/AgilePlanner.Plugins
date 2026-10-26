@@ -22,8 +22,8 @@ function offending(files: string[], pattern: RegExp): string[] {
 
 /**
  * An RTK Query rejection is `{ status, data }`, never an Error, and its `data` is ProblemDetails.
- * So `e instanceof Error ? e.message : ...` replaced the server's message with a generic one, and
- * reading `data` as a string showed nothing at all. `apiErrorMessage` from the SDK knows the shapes,
+ * So `e instanceof Error ? e.message : ...` replaces the server's message with a generic one, and
+ * reading `data` as a string shows nothing at all. `apiErrorMessage` from the SDK knows the shapes,
  * and the plugin's codes.
  */
 const READS_AROUND = /\binstanceof Error\s*\?|\bas \{\s*data\?:/;

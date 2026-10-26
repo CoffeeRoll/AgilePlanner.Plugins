@@ -11,10 +11,10 @@ import type { CreatePipelineDto, CreateStageTemplateDto, PipelineDto, PipelineRu
  * plugin with its own `createApi` would have its own cache and its own idea of who is signed in.
  *
  * The cache vocabulary is this plugin's too. RTK Query requires a tag to exist on the base slice
- * before an injected endpoint may use it, which used to mean "Pipelines" and "StageTemplates" were
- * listed in core's `tagTypes` - core carrying one plugin's nouns so that plugin could invalidate
- * its own caches. `enhanceEndpoints({ addTagTypes })` pushes into the live slice's tag list, so
- * the registration happens here instead (Specs/CodeQualityReview.md B2).
+ * before an injected endpoint may use it, and listing "Pipelines" and "StageTemplates" in core's
+ * `tagTypes` would be core carrying one plugin's nouns so that plugin could invalidate its own
+ * caches. `enhanceEndpoints({ addTagTypes })` pushes into the live slice's tag list, so the
+ * registration happens here (Specs/CodeQualityReview.md B2).
  */
 
 /** One stage of a run, as the pipeline page renders it. */

@@ -32,9 +32,9 @@ const hostProvided = /^(AgilePlanner\.PluginSdk.*|AgilePlanner\.Dtos)\.dll$/;
  * The plugin's one-line description, taken from the first paragraph of its README.
  *
  * This text is not packaging trivia: the plugin browser shows it to an administrator deciding
- * what to install. It used to be a fixed sentence about unpacking `plugin/` into the host's
- * directory, which describes the package to whoever opens the .nupkg and tells the person
- * actually reading it nothing about what the plugin does.
+ * what to install. A fixed sentence about unpacking `plugin/` into the host's directory would
+ * describe the package to whoever opens the .nupkg and tell the person actually reading it
+ * nothing about what the plugin does.
  *
  * Sourced from the README so there is one description per plugin rather than two that drift.
  */

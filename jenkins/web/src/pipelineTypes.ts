@@ -7,7 +7,7 @@
  * that produce them already live.
  *
  * They mirror the DTOs this plugin's controllers return. Keeping them beside the endpoints that
- * fetch them is the point: a change to the wire format is now a change in one project.
+ * fetch them is the point: a change to the wire format is a change in one project.
  */
 
 import type { MessageDto } from "@agileplanner/plugin-sdk";

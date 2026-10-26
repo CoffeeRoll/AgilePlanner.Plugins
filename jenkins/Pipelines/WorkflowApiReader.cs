@@ -120,8 +120,8 @@ public static class WorkflowApiReader
             //   {"name":"Test","status":"SUCCESS","durationMillis":-28,"pauseDurationMillis":-28}
             //
             // while the run itself was still IN_PROGRESS. Taken at face value, every branch of a
-            // parallel group turned green the moment the FIRST one finished and only corrected
-            // itself when the branch genuinely ended - which is exactly how it was reported.
+            // parallel group turns green the moment the FIRST one finishes, and only corrects
+            // itself when the branch genuinely ends.
             //
             // The negative duration is the reliable signal, not the status: a finished stage never
             // has one, so this cannot misfire on a stage that really did succeed. The status is
