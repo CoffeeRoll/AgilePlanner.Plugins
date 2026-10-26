@@ -14,7 +14,7 @@ namespace AgilePlanner.Plugins.Tests;
 ///
 /// The payload below is build #18 of a two-branch pipeline, taken while it was IN_PROGRESS. The
 /// quirk it records: an unfinished stage is reported with status SUCCESS and a NEGATIVE duration.
-/// Read literally, every branch of a group turned green the moment the first one finished.
+/// Read literally, every branch of a group turns green the moment the first one finishes.
 /// </remarks>
 public class InFlightStageTests
 {

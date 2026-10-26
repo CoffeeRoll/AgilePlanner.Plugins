@@ -9,10 +9,9 @@
 /**
  * One step in a pipeline stage.
  *
- * Defined here rather than imported from the SDK, which is where it used to live. Core's plugin
- * contract had no business knowing the Jenkinsfile grammar; it only carried this type because the
- * step-picker slot was declared in core (Specs/CodeQualityReview.md B2). The slot is now this
- * plugin's, so its payload is too.
+ * Defined here rather than in the SDK: core's plugin contract has no business knowing the
+ * Jenkinsfile grammar (Specs/CodeQualityReview.md B2). The step-picker slot is this plugin's, so
+ * its payload is too.
  *
  * `slots.ts` publishes the part of this shape contributors may rely on: `{ type, text }`.
  */

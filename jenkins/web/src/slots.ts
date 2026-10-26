@@ -4,10 +4,9 @@ import type { PipelineStep } from "./jenkinsfile";
 /**
  * The extension points this plugin owns, for other plugins to contribute to.
  *
- * These used to be declared in core's plugin contract as `PipelineAction` and
- * `PipelineStepPicker`, which meant the application's own SDK knew what a pipeline was so that
- * one plugin could extend another (Specs/CodeQualityReview.md B2). A slot is now just a string
- * its owner picks, so this file is the entire declaration.
+ * Declared here, not in core's plugin contract: a slot is just a string its owner picks, so the
+ * application's own SDK need not know what a pipeline is for one plugin to extend another
+ * (Specs/CodeQualityReview.md B2). This file is the entire declaration.
  *
  * Names are prefixed with this plugin's key. The string IS the agreement between two plugins that
  * do not otherwise know each other, so a bare "action" would be a collision waiting to happen.

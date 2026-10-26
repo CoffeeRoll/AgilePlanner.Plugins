@@ -10,7 +10,7 @@ namespace AgilePlanner.Plugins.PlanningPoker.Controllers;
 
 /// <summary>
 /// Planning-poker rooms - served FROM the plugin assembly (discovered via MVC application parts)
-/// at the same routes core used to own, so the frontend is unchanged. Any project editor can start
+/// at ordinary API routes, as core's own endpoints are. Any project editor can start
 /// a session or vote in one; only the session's FACILITATOR (the initiator) can select the task,
 /// reveal votes, apply points, and end the session. Reading a room needs project access only.
 /// Endpoints answer 503 while the plugin's schema is still migrating (a brief startup window) or

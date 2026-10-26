@@ -85,16 +85,13 @@ public static class Program
 
             // Plugin-level metadata comes from the NEWEST package, not the first one read.
             //
-            // The summary, name and source describe the plugin as it is now; every one of them can
-            // change between releases, and the description in particular did - it used to be a
-            // fixed sentence about unpacking `plugin/` into the host's directory before it started
-            // being taken from each plugin's README.
+            // The summary, name and source describe the plugin as it is now, and every one of them
+            // can change between releases.
             //
             // Files are enumerated in filename order, so the first package read is the OLDEST one
             // (and lexicographic order is not version order anyway: "2.10.0" sorts before "2.9.0").
-            // Taking metadata from it meant the plugin browser showed administrators a description
-            // that had been replaced several releases earlier, with no way to tell from the catalog
-            // that it was stale.
+            // Taking metadata from it would show administrators a description replaced several
+            // releases earlier, with no way to tell from the catalog that it is stale.
             var parsedVersion = System.Version.TryParse(
                 version["version"]!.GetValue<string>(), out var pv) ? pv : new System.Version(0, 0);
             if (parsedVersion > newestById[id])

@@ -40,7 +40,7 @@ public sealed class CreateBranchDto
     /// <summary>
     /// When set (a work-item ref like "AGP-42"), the new branch is attached to that
     /// card as a reference - resolved through the graph, so this plugin never touches core
-    /// card data. (Replaces the CardId the core-owned route used to take.)
+    /// card data.
     /// </summary>
     public string? CardRef { get; set; }
 }

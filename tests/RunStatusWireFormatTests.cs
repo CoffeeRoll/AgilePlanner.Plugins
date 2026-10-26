@@ -13,10 +13,11 @@ namespace AgilePlanner.Plugins.Tests;
 /// words: the glyph, the chip colour, the failed border, the running spinner.
 ///
 /// System.Text.Json serializes an enum as its NUMBER unless told otherwise, and nothing in the host
-/// registers a JsonStringEnumConverter (there is no AddJsonOptions call in the API at all). So the
-/// contract was declared in TypeScript and never actually held: statuses arrived as 0-8, matched
-/// none of the comparisons, and every stage rendered as an anonymous grey circle no matter what it
-/// had done. TypeScript could not catch it - it was describing a payload it never validates.
+/// registers a JsonStringEnumConverter (there is no AddJsonOptions call in the API at all). So
+/// unless the enum itself says to serialize as a string, the TypeScript contract does not hold:
+/// statuses arrive as 0-8, match none of the comparisons, and every stage renders as an
+/// anonymous grey circle no matter what it has done. TypeScript cannot catch it - it describes a
+/// payload it never validates.
 ///
 /// These use JsonSerializerDefaults.Web, which is what ASP.NET Core MVC uses, so this is the real
 /// serializer and not an approximation of it.

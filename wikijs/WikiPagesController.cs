@@ -11,7 +11,7 @@ namespace AgilePlanner.Plugins.WikiJs;
 
 /// <summary>
 /// A wiki page's canonical + edit URLs, as returned by page provisioning.
-/// (Plugin-internal - this used to be the SDK's IWikiPageProvisioner vocabulary.)
+/// (Plugin-internal; not part of the SDK.)
 /// </summary>
 public sealed record WikiPageLink(string Url, string EditUrl);
 

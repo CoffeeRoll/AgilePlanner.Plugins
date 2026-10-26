@@ -9,7 +9,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines.Controllers;
 
 /// <summary>
 /// The project's stage library: reusable pipeline stages. Served from the Pipelines
-/// plugin at the same routes core used to own.
+/// plugin.
 /// </summary>
 [ApiController]
 [Authorize]
