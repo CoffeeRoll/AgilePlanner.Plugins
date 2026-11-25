@@ -257,6 +257,10 @@
     },
     "password": {
       "label": "Service account password"
+    },
+    "callbackUrl": {
+      "label": "Callback URL",
+      "help": "Where Jenkins reaches this API to report builds, so pipelines pages need not poll. Empty: they poll."
     }
   },
   "errors": {

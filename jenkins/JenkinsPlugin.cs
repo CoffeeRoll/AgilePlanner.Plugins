@@ -61,6 +61,9 @@ public sealed class JenkinsPlugin
                 ConfigurationKey: "ResourceProviders:Jenkins:Username"),
             new("password", "Service account password", PluginSettingKind.Secret, PluginSettingScope.System,
                 ConfigurationKey: "ResourceProviders:Jenkins:Password"),
+            new("callbackUrl", "Callback URL", PluginSettingKind.Url, PluginSettingScope.System,
+                Help: "Where Jenkins reaches this API to report builds, so pipelines pages need not poll. Empty: they poll.",
+                ConfigurationKey: "ResourceProviders:Jenkins:CallbackUrl"),
         ],
     };
 
@@ -74,6 +77,11 @@ public sealed class JenkinsPlugin
         services.AddScoped<IResourceProvider, JenkinsResourceProvider>();
         services.AddPluginData<JenkinsPlugin>(context.Identity);
         services.AddPluginSettings<JenkinsPlugin>(context.Identity);
+        // Tells the pipelines pages when a build starts or Jenkins reports one (contract 3.6,
+        // AgilePlanner Specs/SSE.md), so they reload instead of polling as often.
+        services.AddLiveNotices<JenkinsPlugin>(context.Identity);
+        // Signs and checks the addresses Jenkins reports builds to (Pipelines/BuildNotices.cs).
+        services.AddSingleton<Pipelines.BuildNotices>();
         // CI capability: triggering builds of linked Jenkins jobs. The trigger client is
         // COOKIE-LESS on purpose (Jenkins session cookies are carried per attempt by the
         // runner itself - crumbs are session-bound - and a shared cookie container would

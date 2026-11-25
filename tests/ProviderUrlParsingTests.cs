@@ -22,6 +22,8 @@ public class ProviderUrlParsingTests
     private static JenkinsPipelineRunner Runner(string baseUrl = "http://localhost:8090") =>
         new(Options.Create(new JenkinsOptions { BaseUrl = baseUrl }),
             new NoHttp(),
+            null!, // settings and build notices: parsing a job address reaches neither
+            null!,
             NullLogger<JenkinsPipelineRunner>.Instance);
 
     [Theory]

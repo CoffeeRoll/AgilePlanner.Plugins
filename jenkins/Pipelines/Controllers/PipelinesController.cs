@@ -37,6 +37,13 @@ public class PipelinesController(
         return Ok(await svc.GetByProjectAsync(projectId, User, ct));
     }
 
+    /// <summary>
+    /// Whether Jenkins reports builds back, so the pages know they may poll less.
+    /// </summary>
+    [HttpGet("build-notices")]
+    public async Task<IActionResult> BuildNoticesStatus([FromServices] IPluginSettings<JenkinsPlugin> settings, CancellationToken ct) =>
+        Ok(new BuildNoticesStatusDto { Enabled = !string.IsNullOrWhiteSpace(await settings.GetAsync("callbackUrl", ct: ct)) });
+
     [HttpGet("{id:long}")]
     public async Task<IActionResult> Get(long id)
     {
@@ -103,6 +110,7 @@ public class PipelinesController(
         long id,
         [FromServices] IPipelineRunner runner,
         [FromServices] IPluginGate gate,
+        [FromServices] ILiveNotices<JenkinsPlugin> notices,
         CancellationToken ct)
     {
         if (Unready is { } unready)
@@ -152,6 +160,13 @@ public class PipelinesController(
             var link = await svc.AttachReferenceAsync(
                 id, new AttachResourceDto { Input = result.Url }, User, ct);
             await svc.SetJobUrlAsync(id, link?.Resource.Url ?? result.Url);
+        }
+
+        // Everyone else with the pipelines open sees it building at once, rather than at their
+        // next poll.
+        if (result.Started)
+        {
+            notices.Changed(pipeline.ProjectId, PipelineLiveTopics.Run, id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         return Ok(new PipelineRunResultDto

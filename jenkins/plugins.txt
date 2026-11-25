@@ -6,3 +6,4 @@ gitea
 credentials-binding
 reverse-proxy-auth-plugin
 job-dsl
+notification

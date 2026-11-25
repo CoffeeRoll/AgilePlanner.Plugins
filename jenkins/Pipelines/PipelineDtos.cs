@@ -65,6 +65,15 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines
     }
 
     /// <summary>
+    /// Whether Jenkins reports builds back to this deployment (see BuildNotices). The pipelines
+    /// pages poll Jenkins less often when it does and the project's live stream is open.
+    /// </summary>
+    public class BuildNoticesStatusDto
+    {
+        public bool Enabled { get; set; }
+    }
+
+    /// <summary>
     /// Outcome of triggering a pipeline run.
     /// </summary>
     public class PipelineRunResultDto

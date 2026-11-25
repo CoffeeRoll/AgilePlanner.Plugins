@@ -31,6 +31,8 @@ namespace AgilePlanner.Plugins.Jenkins;
 public class JenkinsPipelineRunner(
     IOptions<JenkinsOptions> _options,
     IHttpClientFactory _httpFactory,
+    IPluginSettings<JenkinsPlugin> _settings,
+    Pipelines.BuildNotices _buildNotices,
     ILogger<JenkinsPipelineRunner> _logger) : IPipelineRunner
 {
     /// <summary>
@@ -180,6 +182,7 @@ public class JenkinsPipelineRunner(
         try
         {
             var client = _httpFactory.CreateClient(HttpClientName);
+            var callback = await CallbackBaseAsync(ct);
             // The crumb issuer lives at the Jenkins root of the same origin as the job.
             var origin = new Uri(baseUrl).GetLeftPart(UriPartial.Authority);
 
@@ -194,7 +197,7 @@ public class JenkinsPipelineRunner(
                 var notSyncable = false;
                 if (!string.IsNullOrWhiteSpace(context.Definition))
                 {
-                    var sync = await EnsureDefinitionAsync(client, baseUrl, attempt, crumb, context.Definition, ct);
+                    var sync = await EnsureDefinitionAsync(client, baseUrl, attempt, crumb, context.Definition, context.ProjectId, callback, ct);
                     if (sync.Outcome == SyncOutcome.AuthRejected)
                     {
                         _logger.LogInformation("Jenkins config sync via {Label} answered {Status}", attempt.Label, sync.Status);
@@ -283,6 +286,7 @@ public class JenkinsPipelineRunner(
         try
         {
             var client = _httpFactory.CreateClient(HttpClientName);
+            var callback = await CallbackBaseAsync(ct);
             HttpStatusCode? last = null;
 
             foreach (var attempt in BuildAttempts(context))
@@ -298,7 +302,7 @@ public class JenkinsPipelineRunner(
                 }
 
                 // 2) The pipeline's own job (created carrying the current definition).
-                var job = await EnsureItemAsync(client, folderUrl, jobName, jobUrl, BuildJobConfigXml(definition), attempt, crumb, ct);
+                var job = await EnsureItemAsync(client, folderUrl, jobName, jobUrl, BuildJobConfigXml(definition, callback is null ? null : _buildNotices.CallbackUrl(callback, context.ProjectId)), attempt, crumb, ct);
                 if (job.Outcome == ProvisionOutcome.AuthRejected) { last = job.Status; continue; }
                 if (job.Outcome == ProvisionOutcome.Failed)
                 {
@@ -306,9 +310,9 @@ public class JenkinsPipelineRunner(
                 }
 
                 // 3) Keep an existing job's inline script current (a freshly created one already matches).
-                if (job.Outcome == ProvisionOutcome.Exists && !string.IsNullOrWhiteSpace(definition))
+                if (job.Outcome == ProvisionOutcome.Exists && (!string.IsNullOrWhiteSpace(definition) || callback is not null))
                 {
-                    var sync = await EnsureDefinitionAsync(client, jobUrl, attempt, crumb, definition, ct);
+                    var sync = await EnsureDefinitionAsync(client, jobUrl, attempt, crumb, definition, context.ProjectId, callback, ct);
                     if (sync.Outcome == SyncOutcome.AuthRejected) { last = sync.Status; continue; }
                     if (sync.Outcome == SyncOutcome.Failed)
                     {
@@ -441,13 +445,13 @@ public class JenkinsPipelineRunner(
     /// config.xml for a pipeline job whose inline script is the AgilePlanner definition.
     /// Shaped so <see cref="EnsureDefinitionAsync"/> recognises it (flow-definition + CpsFlowDefinition).
     /// </summary>
-    private static string BuildJobConfigXml(string definition)
+    private static string BuildJobConfigXml(string definition, string? notifyUrl)
     {
         var flow = new XElement("flow-definition",
             new XAttribute("plugin", "workflow-job"),
             new XElement("description", ""),
             new XElement("keepDependencies", false),
-            new XElement("properties"),
+            new XElement("properties", notifyUrl is null ? null : Pipelines.BuildNotices.Property(notifyUrl)),
             new XElement("definition",
                 new XAttribute("class", "org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition"),
                 new XAttribute("plugin", "workflow-cps"),
@@ -490,7 +494,8 @@ public class JenkinsPipelineRunner(
     /// whose definition comes from SCM (or non-pipeline jobs) are left alone.
     /// </summary>
     private async Task<SyncResult> EnsureDefinitionAsync(
-        HttpClient client, string baseUrl, AuthAttempt attempt, Crumb? crumb, string definition, CancellationToken ct)
+        HttpClient client, string baseUrl, AuthAttempt attempt, Crumb? crumb, string definition,
+        long projectId, string? callback, CancellationToken ct)
     {
         using var get = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/config.xml");
         attempt.Apply(get);
@@ -542,13 +547,23 @@ public class JenkinsPipelineRunner(
             flowDefinition.AddFirst(script);
         }
         // Normalize line endings: Jenkins stores \n, and a spurious \r-only diff would
-        // rewrite the config on every run.
+        // rewrite the config on every run. An empty definition leaves the script as it is.
         var desired = definition.Replace("\r\n", "\n");
-        if (script.Value.Replace("\r\n", "\n") == desired)
+        var changed = false;
+        if (desired.Length > 0 && script.Value.Replace("\r\n", "\n") != desired)
+        {
+            script.Value = desired;
+            changed = true;
+        }
+        // Jenkins reports this job's builds back, when an address for it is configured.
+        if (callback is not null && _buildNotices.Apply(doc, callback, projectId))
+        {
+            changed = true;
+        }
+        if (!changed)
         {
             return new SyncResult(SyncOutcome.AlreadyCurrent);
         }
-        script.Value = desired;
 
         using var post = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/config.xml");
         attempt.Apply(post);
@@ -567,6 +582,16 @@ public class JenkinsPipelineRunner(
             : IsAuthProblem(postResponse.StatusCode)
                 ? new SyncResult(SyncOutcome.AuthRejected, postResponse.StatusCode)
                 : new SyncResult(SyncOutcome.Failed, postResponse.StatusCode);
+    }
+
+    /// <summary>
+    /// Where Jenkins reaches this API to report builds, or null when nobody has set one and the
+    /// pipelines pages keep polling instead.
+    /// </summary>
+    private async Task<string?> CallbackBaseAsync(CancellationToken ct)
+    {
+        var configured = await _settings.GetAsync("callbackUrl", ct: ct);
+        return string.IsNullOrWhiteSpace(configured) ? null : configured.Trim();
     }
 
     private static async Task<HttpStatusCode?> PostAsync(
