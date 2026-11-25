@@ -4,6 +4,7 @@ using AgilePlanner.PluginSdk;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading;
@@ -46,8 +47,15 @@ public class PlanningPokerService(
     IPokerVoteRepository _votes,
     IPluginData<PlanningPokerPlugin> _data,
     IUserDirectory _users,
+    ILiveNotices<PlanningPokerPlugin> _notices,
     ILogger<PlanningPokerService> _logger) : IPlanningPokerService
 {
+    /// <summary>
+    /// The topic of every notice this plugin sends: a room changed. Its id names the room. The
+    /// lobby hears all of them, since its list shows each room's task and voter count.
+    /// </summary>
+    public const string SessionTopic = "session";
+
     /// <summary>
     /// The deck. Server-validated so garbage never lands in a round.
     /// </summary>
@@ -105,6 +113,7 @@ public class PlanningPokerService(
         });
         _logger.LogInformation("Poker room {SessionId} started in project {ProjectId} by {Facilitator}",
             session.Id, projectId, facilitatorName);
+        Changed(session);
         return (await GetSessionAsync(session.Id, facilitatorId, user, ct))!;
     }
 
@@ -174,6 +183,7 @@ public class PlanningPokerService(
         session.Revealed = false;
         await _votes.ClearForSessionAsync(sessionId);
         await _sessions.UpdateAsync(session);
+        Changed(session);
         return true;
     }
 
@@ -185,6 +195,7 @@ public class PlanningPokerService(
             return false;
         }
         await _votes.UpsertAsync(sessionId, userId, value);
+        Changed(session);
         return true;
     }
 
@@ -197,6 +208,7 @@ public class PlanningPokerService(
         }
         session.Revealed = true;
         await _sessions.UpdateAsync(session);
+        Changed(session);
         return true;
     }
 
@@ -213,6 +225,7 @@ public class PlanningPokerService(
         await _votes.ClearForSessionAsync(sessionId);
         session.Revealed = false;
         await _sessions.UpdateAsync(session);
+        Changed(session);
         return true;
     }
 
@@ -234,6 +247,7 @@ public class PlanningPokerService(
         }
         _logger.LogInformation("Poker room {SessionId} applied {Points} points to card {CardId}",
             sessionId, points, cardId);
+        Changed(session);
         return true;
     }
 
@@ -251,8 +265,17 @@ public class PlanningPokerService(
         await _votes.ClearForSessionAsync(sessionId);
         await _sessions.DeleteAsync(session);
         _logger.LogInformation("Poker room {SessionId} ended and removed", sessionId);
+        Changed(session);
         return true;
     }
+
+    /// <summary>
+    /// Tells the pages open on the room's project that it changed, so each participant's page and
+    /// the lobby reload it. The reload goes through the session endpoint, which masks votes for
+    /// each viewer, so the notice itself names only the room.
+    /// </summary>
+    private void Changed(PokerSession session) =>
+        _notices.Changed(session.ProjectId, SessionTopic, session.Id.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>
     /// The room's selected task, or null when there isn't one - or when the task has since moved out

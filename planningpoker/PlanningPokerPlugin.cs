@@ -48,6 +48,10 @@ public sealed class PlanningPokerPlugin : IAgilePlannerPluginWithContext, IPlugi
         // grants above are keyed to, so it can't be borrowed or self-declared.
         context.Services.AddPluginData<PlanningPokerPlugin>(context.Identity);
 
+        // Tells the pages open on a room's project when the room changes, so they reload it rather
+        // than poll (contract 3.6, AgilePlanner Specs/SSE.md). Bound to the same identity.
+        context.Services.AddLiveNotices<PlanningPokerPlugin>(context.Identity);
+
         context.Services.AddScoped<IPokerSessionRepository, PokerSessionRepository>();
         context.Services.AddScoped<IPokerVoteRepository, PokerVoteRepository>();
         context.Services.AddScoped<IPlanningPokerService, PlanningPokerService>();
