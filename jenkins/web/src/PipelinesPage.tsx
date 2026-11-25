@@ -42,9 +42,12 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   apiErrorMessage,
   useGetProjectQuery,
+  useLiveNotice,
+  useLiveStatus,
   useTranslation,
 } from "@agileplanner/plugin-sdk";
-import { useCreatePipelineMutation, useDeletePipelineMutation, useGetPipelinesQuery, useRunPipelineMutation } from "./endpoints";
+import { useCreatePipelineMutation, useDeletePipelineMutation, useGetBuildNoticesQuery, useGetPipelinesQuery, useRunPipelineMutation } from "./endpoints";
+import { PLUGIN_NAME, RUN_TOPIC } from "./liveTopics";
 import type { PipelineDto, PipelineRunResultDto } from "./pipelineTypes";
 import {
   canEditProject,
@@ -111,6 +114,11 @@ export default function PipelinesPage() {
     isFetching,
     refetch,
   } = useGetPipelinesQuery(projectId, { skip: !projectId, pollingInterval: pollMs });
+  // Any build starting or finishing in the project, told by the live stream, reloads the list.
+  useLiveNotice(PLUGIN_NAME, RUN_TOPIC, () => void refetch());
+  const streamLive = useLiveStatus();
+  const { data: buildNotices } = useGetBuildNoticesQuery();
+  const told = streamLive && (buildNotices?.enabled ?? false);
 
   const [createPipeline, { isLoading: creating }] = useCreatePipelineMutation();
   const [deletePipeline] = useDeletePipelineMutation();
@@ -181,11 +189,13 @@ export default function PipelinesPage() {
     });
   }, [pipelines]);
 
-  // Poll (which also drives the server's re-resolve) while a build is running and we're on the list.
+  // Poll (which also drives the server's re-resolve) while a build is running and we're on the list:
+  // often when nothing else will say it finished, rarely when Jenkins reports builds back and the
+  // live stream is open to hear it.
   const anyBuilding = decorated.some((p) => isCiBuilding(p.lastRunStatus));
   useEffect(() => {
-    setPollMs(tab === 0 && anyBuilding ? 6000 : 0);
-  }, [tab, anyBuilding]);
+    setPollMs(tab === 0 && anyBuilding ? (told ? 30000 : 6000) : 0);
+  }, [tab, anyBuilding, told]);
 
   // Stage counts parse the Jenkinsfile, so compute them once per list rather than per sort/render.
   const stagesById = useMemo(

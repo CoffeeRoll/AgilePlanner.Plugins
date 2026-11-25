@@ -89,6 +89,11 @@ const jenkinsApi = api
         `pipelines/${pipelineId}/runs/${number}/stages/${stageId}/log`,
     }),
     // ---- Pipelines ----
+    // Whether Jenkins reports builds back, so the pages may poll it less while the project's
+    // live stream is open.
+    getBuildNotices: build.query<{ enabled: boolean }, void>({
+      query: () => `pipelines/build-notices`,
+    }),
     getPipelines: build.query<PipelineDto[], number>({
       query: (projectId) => `pipelines?projectId=${projectId}`,
       providesTags: ["Pipelines"],
@@ -139,6 +144,7 @@ export const {
   useCreateStageTemplateMutation,
   useDeletePipelineMutation,
   useDeleteStageTemplateMutation,
+  useGetBuildNoticesQuery,
   useGetPipelineRunQuery,
   useGetPipelineRunsQuery,
   useGetPipelineStageLogQuery,

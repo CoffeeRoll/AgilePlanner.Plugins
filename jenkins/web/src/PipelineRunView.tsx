@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Alert, Box, Chip, CircularProgress, Link, Paper, Stack, Typography } from "@mui/material";
 import type { PipelineDto } from "./pipelineTypes";
 import {
+  useGetBuildNoticesQuery,
   useGetPipelineRunQuery,
   useGetPipelineRunsQuery,
   useGetPipelineStageLogQuery,
@@ -10,7 +11,8 @@ import {
 import { buildRunGraph, parseStageOutline, type GraphNode } from "./runGraph";
 import { StageGraph, StatusChip, statusLabel } from "./StageGraph";
 import { formatDuration } from "./duration";
-import { apiMessageText, formatDate, useTranslation } from "@agileplanner/plugin-sdk";
+import { apiMessageText, formatDate, useLiveNotice, useLiveStatus, useTranslation } from "@agileplanner/plugin-sdk";
+import { PLUGIN_NAME, RUN_TOPIC } from "./liveTopics";
 
 /**
  * A pipeline's current run: the whole pipeline drawn as a graph, with state on each stage.
@@ -38,6 +40,11 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
   // Polling state has to be read before the query that produces it, so the first render polls and
   // subsequent ones only keep polling while something can still change.
   const [live, setLive] = useState(true);
+  // When Jenkins reports builds back and the project's live stream is open, a build starting or
+  // finishing reloads this page by itself, so between builds it only needs a slow safety net.
+  const streamLive = useLiveStatus();
+  const { data: buildNotices } = useGetBuildNoticesQuery();
+  const told = streamLive && (buildNotices?.enabled ?? false);
   const { data, isLoading, isError, isFetching, refetch } = useGetPipelineRunsQuery(pipeline.id, {
     // A build is a minutes-long thing, so polling beats a socket - but the rate should follow
     // whether anything can still change. `isLive` is derived server-side precisely so this does
@@ -52,8 +59,14 @@ export function PipelineRunView({ pipeline }: { pipeline: PipelineDto }) {
     // Triggering a run also invalidates this query (see `providesTags` in endpoints.ts), so the
     // common path is immediate and this interval is only the safety net for builds started
     // elsewhere.
-    pollingInterval: live ? 3000 : 15000,
+    //
+    // While a build runs the rate stays at 3s whatever else is true: Jenkins reports when a build
+    // starts and finishes, not each stage, so stage progress can only be asked for.
+    pollingInterval: live ? 3000 : told ? 60000 : 15000,
     skipPollingIfUnfocused: true,
+  });
+  useLiveNotice(PLUGIN_NAME, RUN_TOPIC, (notice) => {
+    if (notice === null || notice.id == null || notice.id === String(pipeline.id)) void refetch();
   });
 
   const runs = data?.runs ?? [];
