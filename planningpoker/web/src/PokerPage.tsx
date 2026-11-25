@@ -26,11 +26,14 @@ import {
   formatDate,
   UserAvatar,
   useGetProjectQuery,
+  useLiveNotice,
+  useLiveStatus,
   useTranslation,
 } from "@agileplanner/plugin-sdk";
 import type { PluginTranslate } from "@agileplanner/plugin-sdk";
 import { useApplyPokerPointsMutation, useCastPokerVoteMutation, useClearPokerVotesMutation, useCreatePokerSessionMutation, useEndPokerSessionMutation, useGetPokerSessionQuery, useGetPokerSessionsQuery, useRevealPokerVotesMutation, useSelectPokerCardMutation } from "./endpoints";
 import type { PokerSessionDto } from "./pokerTypes";
+import { PLUGIN_NAME, SESSION_TOPIC } from "./liveTopics";
 import {
   apiErrorMessage,
 } from "@agileplanner/plugin-sdk";
@@ -110,8 +113,11 @@ function PokerLobby({
   onJoin: (sessionId: number) => void;
 }) {
   const { t } = useTranslation();
-  // Rooms come and go; poll the lobby so new sessions appear.
-  const { data: sessions = [] } = useGetPokerSessionsQuery(projectId, { pollingInterval: 5000 });
+  // Rooms come and go, and each shows its task and voter count here. The project's live stream
+  // says when any room changes; without it, the lobby polls.
+  const live = useLiveStatus();
+  const { data: sessions = [], refetch } = useGetPokerSessionsQuery(projectId, { pollingInterval: live ? 0 : 5000 });
+  useLiveNotice(PLUGIN_NAME, SESSION_TOPIC, () => void refetch());
   const [createSession, { isLoading: creating }] = useCreatePokerSessionMutation();
   const [error, setError] = useState<string | null>(null);
 
@@ -215,8 +221,13 @@ function PokerRoom({
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
-  // Poll so every participant sees selections/votes/reveals arrive without refreshing.
-  const { data: session, isError } = useGetPokerSessionQuery(sessionId, { pollingInterval: 3000 });
+  // Every participant sees selections, votes and reveals arrive without refreshing: told by the
+  // project's live stream when this room changes, or by polling while the stream is not live.
+  const live = useLiveStatus();
+  const { data: session, isError, refetch } = useGetPokerSessionQuery(sessionId, { pollingInterval: live ? 0 : 3000 });
+  useLiveNotice(PLUGIN_NAME, SESSION_TOPIC, (notice) => {
+    if (notice === null || notice.id === String(sessionId)) void refetch();
+  });
   const [castVote] = useCastPokerVoteMutation();
   const [selectCard] = useSelectPokerCardMutation();
   const [endSession] = useEndPokerSessionMutation();
