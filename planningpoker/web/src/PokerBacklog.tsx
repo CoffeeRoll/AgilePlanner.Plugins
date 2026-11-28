@@ -21,7 +21,6 @@ import {
   useTranslation,
 } from "@agileplanner/plugin-sdk";
 import {
-  CardType,
   SprintStatus,
   type CardDto,
 } from "@agileplanner/plugin-sdk";
@@ -31,14 +30,11 @@ import {
 import {
   projectFeatures,
 } from "@agileplanner/plugin-sdk";
-
-/** Only work items get pointed - epics/program epics are containers and milestones are markers. */
-const isEstimable = (c: CardDto) =>
-  c.type !== CardType.Epic && c.type !== CardType.ProgramEpic && c.type !== CardType.Milestone;
+import { containersOf, inNoContainer, isEstimable, isUnder } from "./backlogFilter";
 
 /**
  * The poker room's backlog sidebar: the project's estimable, unfinished work, filterable by
- * sprint, epic, and text, so a session can focus on one slice of the backlog. Everyone sees
+ * sprint, container, and text, so a session can focus on one slice of the backlog. Everyone sees
  * it (it's the agenda); only the facilitator can select the task being pointed.
  */
 export default function PokerBacklog({
@@ -60,10 +56,11 @@ export default function PokerBacklog({
 
   const [search, setSearch] = useState("");
   const [sprintFilter, setSprintFilter] = useState("");
-  const [epicFilter, setEpicFilter] = useState("");
+  const [parentFilter, setParentFilter] = useState("");
   const [unestimatedOnly, setUnestimatedOnly] = useState(false);
 
-  const epics = useMemo(() => cards.filter((c) => c.type === CardType.Epic), [cards]);
+  const containers = useMemo(() => containersOf(cards), [cards]);
+  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   // Completed sprints are history - they'd only clutter the picker.
   const openSprints = useMemo(() => sprints.filter((s) => s.status !== SprintStatus.Completed), [sprints]);
 
@@ -76,7 +73,11 @@ export default function PokerBacklog({
         sprintFilter === "" ? true : sprintFilter === "none" ? c.sprintId == null : c.sprintId === Number(sprintFilter),
       )
       .filter((c) =>
-        epicFilter === "" ? true : epicFilter === "none" ? c.epicId == null : c.epicId === Number(epicFilter),
+        parentFilter === ""
+          ? true
+          : parentFilter === "none"
+            ? inNoContainer(c, byId)
+            : isUnder(c, Number(parentFilter), byId),
       )
       .filter(
         (c) =>
@@ -86,7 +87,7 @@ export default function PokerBacklog({
       )
       // Unestimated first - that's what the room is here for.
       .sort((a, b) => Number(a.storyPoints != null) - Number(b.storyPoints != null) || a.id - b.id);
-  }, [cards, search, sprintFilter, epicFilter, unestimatedOnly]);
+  }, [cards, byId, search, sprintFilter, parentFilter, unestimatedOnly]);
 
   return (
     <Paper variant="outlined" sx={{ p: 1.5, display: "flex", flexDirection: "column", maxHeight: { md: "calc(100vh - 220px)" } }}>
@@ -112,11 +113,11 @@ export default function PokerBacklog({
             ))}
           </TextField>
         )}
-        {features.epics && epics.length > 0 && (
-          <TextField select size="small" label={t("backlog.epic")} value={epicFilter} onChange={(e) => setEpicFilter(e.target.value)}>
-            <MenuItem value="">{t("backlog.anyEpic")}</MenuItem>
-            <MenuItem value="none">{t("backlog.noEpic")}</MenuItem>
-            {epics.map((e) => (
+        {features.epics && containers.length > 0 && (
+          <TextField select size="small" label={t("backlog.parent")} value={parentFilter} onChange={(e) => setParentFilter(e.target.value)}>
+            <MenuItem value="">{t("backlog.anyParent")}</MenuItem>
+            <MenuItem value="none">{t("backlog.noParent")}</MenuItem>
+            {containers.map((e) => (
               <MenuItem key={e.id} value={String(e.id)}>
                 {cardRef(e)} · {e.title}
               </MenuItem>
