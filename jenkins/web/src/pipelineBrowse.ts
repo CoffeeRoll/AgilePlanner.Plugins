@@ -14,6 +14,14 @@ export const isLinked = (p: PipelineDto) => p.lastRunStatus != null || p.lastRun
 /** Text columns default to ascending; numeric/date columns to descending. */
 export const defaultDescending = (key: PipelineSortKey) => key !== "name";
 
+export type PipelineView = "cards" | "table";
+
+/**
+ * The view the list shows: the one chosen, except on a phone, which shows the cards whatever was
+ * chosen and leaves the choice stored for a wider screen (core's FrontendPlugins.md, Phones).
+ */
+export const shownView = (isPhone: boolean, chosen: PipelineView): PipelineView => (isPhone ? "cards" : chosen);
+
 export interface PipelineBrowseOptions {
   search: string;
   lastRun: LastRunFilter;

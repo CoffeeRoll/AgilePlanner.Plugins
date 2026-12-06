@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PipelineDto } from "./pipelineTypes";
-import { defaultDescending, filterSortPipelines, isLinked, type PipelineBrowseOptions } from "./pipelineBrowse";
+import { defaultDescending, filterSortPipelines, isLinked, shownView, type PipelineBrowseOptions } from "./pipelineBrowse";
 
 function pipeline(p: Partial<PipelineDto> & { id: number; number: number }): PipelineDto {
   return {
@@ -73,5 +73,17 @@ describe("isLinked / defaultDescending", () => {
     expect(defaultDescending("ref")).toBe(true);
     expect(defaultDescending("stages")).toBe(true);
     expect(defaultDescending("updated")).toBe(true);
+  });
+});
+
+describe("shownView", () => {
+  it("shows the view chosen on a wider screen", () => {
+    expect(shownView(false, "table")).toBe("table");
+    expect(shownView(false, "cards")).toBe("cards");
+  });
+
+  it("shows the cards on a phone, even where the table was chosen", () => {
+    expect(shownView(true, "table")).toBe("cards");
+    expect(shownView(true, "cards")).toBe("cards");
   });
 });
