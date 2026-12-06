@@ -42,6 +42,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   apiErrorMessage,
   useGetProjectQuery,
+  useIsPhone,
   useTranslation,
 } from "@agileplanner/plugin-sdk";
 import { useCreatePipelineMutation, useDeletePipelineMutation, useGetPipelinesQuery, useRunPipelineMutation } from "./endpoints";
@@ -59,8 +60,10 @@ import {
   defaultDescending,
   filterSortPipelines,
   isLinked,
+  shownView,
   type LastRunFilter,
   type PipelineSortKey,
+  type PipelineView,
 } from "./pipelineBrowse";
 import StageLibrary from "./StageLibrary";
 import { RunOutcome } from "./RunOutcome";
@@ -69,7 +72,7 @@ import {
 } from "@agileplanner/plugin-sdk";
 
 type SortKey = PipelineSortKey;
-type ViewMode = "cards" | "table";
+type ViewMode = PipelineView;
 
 /**
  * How many stages a pipeline actually RUNS.
@@ -132,6 +135,9 @@ export default function PipelinesPage() {
     setView(v);
     localStorage.setItem("pipelines.view", v);
   };
+  // A phone shows the cards and no toggle; the stored choice is left for a wider screen.
+  const isPhone = useIsPhone();
+  const listView = shownView(isPhone, view);
   const chooseSort = (key: SortKey) => {
     setSort(key);
     setDescending(defaultDescending(key));
@@ -363,18 +369,20 @@ export default function PipelinesPage() {
               <MenuItem value="stages">{t("list.sorts.stages")}</MenuItem>
             </TextField>
             <Box sx={{ flexGrow: 1 }} />
-            <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setViewMode(v)} aria-label={t("list.viewMode")}>
-              <ToggleButton value="table" aria-label={t("list.tableView")}>
-                <Tooltip title={t("list.tableView")}>
-                  <ViewListIcon fontSize="small" />
-                </Tooltip>
-              </ToggleButton>
-              <ToggleButton value="cards" aria-label={t("list.cardView")}>
-                <Tooltip title={t("list.cardView")}>
-                  <ViewModuleIcon fontSize="small" />
-                </Tooltip>
-              </ToggleButton>
-            </ToggleButtonGroup>
+            {!isPhone && (
+              <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setViewMode(v)} aria-label={t("list.viewMode")}>
+                <ToggleButton value="table" aria-label={t("list.tableView")}>
+                  <Tooltip title={t("list.tableView")}>
+                    <ViewListIcon fontSize="small" />
+                  </Tooltip>
+                </ToggleButton>
+                <ToggleButton value="cards" aria-label={t("list.cardView")}>
+                  <Tooltip title={t("list.cardView")}>
+                    <ViewModuleIcon fontSize="small" />
+                  </Tooltip>
+                </ToggleButton>
+              </ToggleButtonGroup>
+            )}
           </Stack>
 
           {/* Health strip - clickable quick-filters. */}
@@ -427,7 +435,7 @@ export default function PipelinesPage() {
                 {t("list.clearFilters")}
               </Button>
             </Paper>
-          ) : view === "cards" ? (
+          ) : listView === "cards" ? (
             <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 2, alignItems: "stretch" }}>
               {shown.map((pipeline) => (
                 <PipelineCard
