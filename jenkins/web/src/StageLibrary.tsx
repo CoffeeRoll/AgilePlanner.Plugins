@@ -27,7 +27,7 @@ import { useCreateStageTemplateMutation, useDeleteStageTemplateMutation, useGetS
 import type { StageTemplateDto } from "./pipelineTypes";
 import { parseStepsJson, type PipelineStep } from "./jenkinsfile";
 import PipelineStepsEditor from "./PipelineStepsEditor";
-import { apiErrorMessage, formatDate, useTranslation, type PluginTranslate } from "@agileplanner/plugin-sdk";
+import { apiErrorMessage, formatDate, ResponsiveDialog, useTranslation, type PluginTranslate } from "@agileplanner/plugin-sdk";
 
 const usedBy = (t: PluginTranslate, n: number) => (n > 0 ? t("library.usedBy", { count: n }) : t("library.unused"));
 
@@ -290,7 +290,7 @@ function StageEditorDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <ResponsiveDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{stage ? t("library.editTitle", { ref: stage.refCode }) : t("library.new")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{
@@ -327,6 +327,6 @@ function StageEditorDialog({
           </Button>
         )}
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }
