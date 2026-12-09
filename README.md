@@ -57,6 +57,12 @@ npm install && npm run build                                       # every front
 `npm run build -- --out <dir>` also stages each frontend as `<dir>/<AssemblyName>/web/`, which is
 the layout the API expects under `plugins/`.
 
+## Browser tests
+
+`browser-tests/` drives planning poker, Wiki.js and Jenkins in a browser against core's local
+stack, with several people signed in at once where a feature needs them, and the real Wiki.js and
+Jenkins behind the integrations. See [browser-tests/README.md](browser-tests/README.md).
+
 ## Installing into a deployment
 
 A plugin is one install unit: its assembly, its `.deps.json`, and its `web/` bundle in one

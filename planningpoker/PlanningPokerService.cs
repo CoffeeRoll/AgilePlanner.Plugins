@@ -64,15 +64,17 @@ public class PlanningPokerService(
         long projectId, ClaimsPrincipal user, CancellationToken ct)
     {
         var work = _data.AsUser(user).WorkItems;
+        var sessions = await _sessions.GetByProjectAsync(projectId);
+        var facilitators = await _users.GetAsync(sessions.Select(s => s.FacilitatorUserId).Distinct().ToList(), ct);
         var summaries = new List<PokerSessionSummaryDto>();
-        foreach (var session in await _sessions.GetByProjectAsync(projectId))
+        foreach (var session in sessions)
         {
             var card = await ReadSelectedCardAsync(work, session, ct);
             summaries.Add(new PokerSessionSummaryDto
             {
                 Id = session.Id,
                 ProjectId = session.ProjectId,
-                FacilitatorName = session.CreatedByName,
+                FacilitatorName = FacilitatorName(session, facilitators),
                 CreatedAt = session.CreatedAt,
                 CurrentCardRef = card is null ? null : $"{card.ProjectKey}-{card.Number}",
                 CurrentCardTitle = card?.Title,
@@ -122,12 +124,14 @@ public class PlanningPokerService(
         }
 
         var votes = await _votes.GetForSessionAsync(sessionId);
+        var users = await _users.GetAsync(
+            votes.Select(v => v.UserId).Append(session.FacilitatorUserId).Distinct().ToList(), ct);
         var dto = new PokerSessionDto
         {
             Id = session.Id,
             ProjectId = session.ProjectId,
             FacilitatorUserId = session.FacilitatorUserId,
-            FacilitatorName = session.CreatedByName,
+            FacilitatorName = FacilitatorName(session, users),
             CreatedAt = session.CreatedAt,
             Revealed = session.Revealed,
             IsFacilitator = viewerId == session.FacilitatorUserId,
@@ -135,7 +139,6 @@ public class PlanningPokerService(
             CurrentCard = await ReadSelectedCardAsync(_data.AsUser(user).WorkItems, session, ct),
         };
 
-        var users = await _users.GetAsync(votes.Select(v => v.UserId).Distinct().ToList(), ct);
         foreach (var vote in votes)
         {
             users.TryGetValue(vote.UserId, out var voter);
@@ -149,6 +152,16 @@ public class PlanningPokerService(
         }
         return dto;
     }
+
+    /// <summary>
+    /// The facilitator as everyone else in the room is named: by their display name, the one their
+    /// vote shows. The name stored with the room is the one they signed in with, "admin" rather than
+    /// "Default Admin", and stands in only for someone the directory no longer knows.
+    /// </summary>
+    private static string FacilitatorName(PokerSession session, IReadOnlyDictionary<Guid, UserSummary> users) =>
+        users.TryGetValue(session.FacilitatorUserId, out var facilitator) && !string.IsNullOrWhiteSpace(facilitator.DisplayName)
+            ? facilitator.DisplayName
+            : session.CreatedByName;
 
     /// <summary>
     /// Facilitator picks the task: resets the round (votes cleared, face-down).
