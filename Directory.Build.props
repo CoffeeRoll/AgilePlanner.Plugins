@@ -41,6 +41,17 @@
          compiles cleanly and fails later. -->
     <EfCoreVersion>10.0.13</EfCoreVersion>
     <NpgsqlEfVersion>10.0.3</NpgsqlEfVersion>
+
+    <!-- The core checkout a build serves: plugins are copied into its host (CopyToHostPlugins
+         below), and the browser tests run its stack. A sibling checkout named AgilePlanner unless
+         set, with -p:AgilePlannerCoreDir=<path> or an environment variable of the same name, which
+         is how a worktree of this repository builds for a worktree of core rather than for the
+         main checkout beside it. -->
+    <AgilePlannerCoreDir Condition="'$(AgilePlannerCoreDir)' == ''">..\AgilePlanner</AgilePlannerCoreDir>
+    <!-- Resolved against this repository's root, so a relative path means the same from every
+         project in it. Its own property because a value given on the command line cannot be
+         rewritten. -->
+    <AgilePlannerCorePath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '$(AgilePlannerCoreDir)'))</AgilePlannerCorePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -71,7 +82,7 @@
   -->
   <Target Name="CopyToHostPlugins" AfterTargets="Build" Condition="'$(EnableDynamicLoading)' == 'true'">
     <PropertyGroup>
-      <_HostPluginDir>$(MSBuildThisFileDirectory)..\AgilePlanner\AgilePlanner.ApiService\plugins\$(MSBuildProjectName)</_HostPluginDir>
+      <_HostPluginDir>$(AgilePlannerCorePath)AgilePlanner.ApiService\plugins\$(MSBuildProjectName)</_HostPluginDir>
     </PropertyGroup>
     <ItemGroup>
       <!-- Exclude any nested plugins folder: `dotnet build -o` propagates the output dir to
