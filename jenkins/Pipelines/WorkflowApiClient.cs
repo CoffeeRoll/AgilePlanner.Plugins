@@ -57,11 +57,19 @@ public sealed class WorkflowApiClient(IHttpClientFactory _factory, ILogger<Workf
         GetAsync($"{jobUrl.TrimEnd('/')}/{number}/wfapi/describe", bearerToken, ct);
 
     /// <summary>
-    /// One stage's log. The id is run-scoped, so it is only meaningful with its run.
+    /// One stage with its steps. The id is run-scoped, so it is only meaningful with its run.
     /// </summary>
-    public Task<Fetch> GetStageLogAsync(
+    public Task<Fetch> GetStageAsync(
         string jobUrl, int number, string stageId, string? bearerToken, CancellationToken ct) =>
-        GetAsync($"{jobUrl.TrimEnd('/')}/{number}/execution/node/{stageId}/wfapi/log",
+        GetAsync($"{jobUrl.TrimEnd('/')}/{number}/execution/node/{stageId}/wfapi/describe",
+            bearerToken, ct);
+
+    /// <summary>
+    /// One step's log. A stage has none of its own; see <see cref="WorkflowApiReader.ReadStepIds"/>.
+    /// </summary>
+    public Task<Fetch> GetStepLogAsync(
+        string jobUrl, int number, string stepId, string? bearerToken, CancellationToken ct) =>
+        GetAsync($"{jobUrl.TrimEnd('/')}/{number}/execution/node/{stepId}/wfapi/log",
             bearerToken, ct);
 
     private async Task<Fetch> GetAsync(string url, string? bearerToken, CancellationToken ct)

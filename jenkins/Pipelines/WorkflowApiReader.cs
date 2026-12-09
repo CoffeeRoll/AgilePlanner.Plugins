@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 
@@ -18,7 +20,7 @@ namespace AgilePlanner.Plugins.Jenkins.Pipelines;
 /// down a page whose main job is to keep working when CI does not. Missing fields degrade; they do
 /// not throw.
 /// </remarks>
-public static class WorkflowApiReader
+public static partial class WorkflowApiReader
 {
     /// <summary>
     /// Parses a <c>wfapi/runs</c> payload: an array of runs, newest first, without
@@ -47,6 +49,53 @@ public static class WorkflowApiReader
     /// </summary>
     public static PipelineRunDto? ReadRun(string json, string? jobUrl = null) =>
         TryParse(json, out var root) ? ReadRun(root, jobUrl) : null;
+
+    /// <summary>
+    /// The ids of a stage's steps, in order, from a <c>execution/node/{stageId}/wfapi/describe</c>
+    /// payload.
+    /// </summary>
+    /// <remarks>
+    /// What a stage printed is in its steps' logs: the stage node's own log is always empty. Only
+    /// numeric ids are returned, as Jenkins gives them, since each goes into a URL.
+    /// </remarks>
+    public static IReadOnlyList<string> ReadStepIds(string json)
+    {
+        if (!TryParse(json, out var root)
+            || root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("stageFlowNodes", out var nodes)
+            || nodes.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return nodes.EnumerateArray()
+            .Where(node => node.ValueKind == JsonValueKind.Object)
+            .Select(node => ReadString(node, "id"))
+            .OfType<string>()
+            .Where(id => id.Length > 0 && id.All(char.IsAsciiDigit))
+            .ToList();
+    }
+
+    /// <summary>
+    /// One step's log as plain text, from an <c>execution/node/{id}/wfapi/log</c> payload.
+    /// </summary>
+    /// <remarks>
+    /// Jenkins sends the text as HTML: escaped, with console annotations as markup, such as a link
+    /// around a URL. Shown as it came, "a &amp;lt; b" reached the page in place of "a &lt; b".
+    /// </remarks>
+    public static string ReadLogText(string json)
+    {
+        if (!TryParse(json, out var root)
+            || root.ValueKind != JsonValueKind.Object
+            || ReadString(root, "text") is not { } html)
+        {
+            return string.Empty;
+        }
+        return WebUtility.HtmlDecode(Markup().Replace(html, string.Empty));
+    }
+
+    [GeneratedRegex("<[^>]*>")]
+    private static partial Regex Markup();
 
     private static PipelineRunDto? ReadRun(JsonElement element, string? jobUrl)
     {

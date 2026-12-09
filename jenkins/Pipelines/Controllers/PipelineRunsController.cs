@@ -96,8 +96,12 @@ public sealed class PipelineRunsController(
     }
 
     /// <summary>
-    /// One stage's log, as plain text.
+    /// One stage's log, as plain text: its steps' logs, in order.
     /// </summary>
+    /// <remarks>
+    /// Read from the steps because the stage node's own log is empty. It used to be read from the
+    /// stage, and the page showed Jenkins's reply about the empty log in place of any output.
+    /// </remarks>
     [HttpGet("{number:int}/stages/{stageId}/log")]
     public async Task<IActionResult> StageLog(long id, int number, string stageId, CancellationToken ct)
     {
@@ -111,21 +115,33 @@ public sealed class PipelineRunsController(
             return NotFound();
         }
 
-        var fetch = await _ci.GetStageLogAsync(jobUrl, number, stageId, CallerToken, ct);
-        if (fetch.Body is null)
+        var stage = await _ci.GetStageAsync(jobUrl, number, stageId, CallerToken, ct);
+        if (stage.Body is null)
         {
-            // A missing log is an ordinary outcome mid-run, so it reads as empty rather than as
-            // an error the user has to interpret.
-            return Ok(new
-            {
-                text = "",
-                unavailable = fetch.Unavailable?.Detail,
-                unavailableCoded = fetch.Unavailable is { } reason ? JenkinsRunMessages.ToDto(reason) : null,
-            });
+            return NoLog(stage);
         }
 
-        return Ok(new { text = fetch.Body, unavailable = (string?)null, unavailableCoded = (AgilePlanner.Dtos.MessageDto?)null });
+        var steps = await Task.WhenAll(WorkflowApiReader.ReadStepIds(stage.Body)
+            .Select(stepId => _ci.GetStepLogAsync(jobUrl, number, stepId, CallerToken, ct)));
+        if (steps.FirstOrDefault(step => step.Body is null) is { } failed)
+        {
+            return NoLog(failed);
+        }
+
+        var text = string.Concat(steps.Select(step => WorkflowApiReader.ReadLogText(step.Body!)));
+        return Ok(new { text, unavailable = (string?)null, unavailableCoded = (AgilePlanner.Dtos.MessageDto?)null });
     }
+
+    /// <summary>
+    /// A log that could not be read. An ordinary outcome mid-run, so it reads as empty rather
+    /// than as an error the user has to interpret.
+    /// </summary>
+    private OkObjectResult NoLog(WorkflowApiClient.Fetch fetch) => Ok(new
+    {
+        text = "",
+        unavailable = fetch.Unavailable?.Detail,
+        unavailableCoded = fetch.Unavailable is { } reason ? JenkinsRunMessages.ToDto(reason) : null,
+    });
 
     /// <summary>
     /// The pipeline's job URL, once the caller is known to be allowed to see it.

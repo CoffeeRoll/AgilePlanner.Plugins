@@ -158,4 +158,63 @@ public class WorkflowApiReaderTests
         // Unknown is settled, so an unreadable status cannot leave the page polling forever.
         Assert.False(run.IsLive);
     }
+
+    /// <summary>
+    /// A stage's describe payload, as Jenkins returned it for a stage of one echo step. The
+    /// output is in the step's log; the stage's own log is empty.
+    /// </summary>
+    [Fact]
+    public void AStagesOutputIsReadFromItsSteps()
+    {
+        var steps = WorkflowApiReader.ReadStepIds("""
+        {
+          "id": "6", "name": "Build", "status": "SUCCESS",
+          "stageFlowNodes": [
+            { "id": "7", "name": "Print Message", "status": "SUCCESS",
+              "parameterDescription": "built", "parentNodes": ["6"] },
+            { "id": "9", "name": "Shell Script", "status": "SUCCESS", "parentNodes": ["6"] }
+          ]
+        }
+        """);
+
+        Assert.Equal(["7", "9"], steps);
+    }
+
+    [Fact]
+    public void OnlyNumericStepIdsReachAUrl()
+    {
+        var steps = WorkflowApiReader.ReadStepIds("""
+        { "stageFlowNodes": [ { "id": "7" }, { "id": "../../script" }, { "id": "" }, { "name": "no id" }, 8 ] }
+        """);
+
+        Assert.Equal(["7"], steps);
+        Assert.Empty(WorkflowApiReader.ReadStepIds("{ \"id\": \"6\" }"));
+        Assert.Empty(WorkflowApiReader.ReadStepIds("not json"));
+    }
+
+    /// <summary>
+    /// A step's log payload, as Jenkins returned it for <c>echo 'built &lt;b&gt; &amp; c'</c>: the
+    /// text is HTML.
+    /// </summary>
+    [Fact]
+    public void AStepsLogIsPlainTextAsPrinted()
+    {
+        var text = WorkflowApiReader.ReadLogText("""
+        { "nodeId": "7", "nodeStatus": "SUCCESS", "length": 23, "hasMore": false,
+          "text": "built &lt;b&gt; &amp; c\nsee <a href='https://ci.example/x'>https://ci.example/x</a>\n",
+          "consoleUrl": "/job/x/1/execution/node/7/log" }
+        """);
+
+        Assert.Equal("built <b> & c\nsee https://ci.example/x\n", text);
+    }
+
+    [Fact]
+    public void AnEmptyOrUnreadableLogIsEmpty()
+    {
+        // What the stage node itself answers.
+        Assert.Equal("", WorkflowApiReader.ReadLogText("""
+        { "nodeId": "6", "nodeStatus": "SUCCESS", "length": 0, "hasMore": false, "consoleUrl": null }
+        """));
+        Assert.Equal("", WorkflowApiReader.ReadLogText("<html>Found</html>"));
+    }
 }
