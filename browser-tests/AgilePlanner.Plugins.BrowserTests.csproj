@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Browser tests for the plugins, run against core's local stack with these plugins loaded into it.
+
+    The harness is core's own (AgilePlanner.IntegrationTests): its fixture starts the AppHost, signs
+    in the seeded accounts and seeds data through the API. Its files are compiled in here from the
+    core checkout that AgilePlannerCoreDir names (Directory.Build.props), rather than copied, so the
+    two suites cannot drift apart. That checkout's AppHost is the stack these tests start, and the
+    plugins referenced below are built into that same checkout's host before they run.
+
+    Separate from tests/ for the reason core keeps its browser tests apart from its unit tests:
+    these need a container runtime and minutes, not milliseconds.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- Not a plugin: none of the plugin packaging conventions apply. -->
+    <EnableDynamicLoading>false</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The DTOs come from core's own project below, which the SDK package also carries: with both,
+         every DTO would be defined twice. -->
+    <PackageReference Remove="AgilePlanner.PluginSdk" />
+
+    <PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.0-pre.128" />
+    <PackageReference Include="xunit.v3.runner.inproc.console" Version="4.0.0-pre.128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(AgilePlannerCorePath)AgilePlanner.AppHost\AgilePlanner.AppHost.csproj" />
+    <ProjectReference Include="$(AgilePlannerCorePath)AgilePlanner.Dtos\AgilePlanner.Dtos.csproj" />
+
+    <!-- The plugins under test, built (and so copied into the core checkout's host) before the
+         tests run, without referencing their assemblies: they are tested only through the app. -->
+    <ProjectReference Include="..\planningpoker\AgilePlanner.Plugins.PlanningPoker.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\wikijs\AgilePlanner.Plugins.WikiJs.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\jenkins\AgilePlanner.Plugins.Jenkins.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Core's harness. -->
+    <Compile Include="$(AgilePlannerCorePath)AgilePlanner.IntegrationTests\AuthenticatedApi.cs" Link="Harness\AuthenticatedApi.cs" />
+    <Compile Include="$(AgilePlannerCorePath)AgilePlanner.IntegrationTests\WebBrowser.cs" Link="Harness\WebBrowser.cs" />
+    <Compile Include="$(AgilePlannerCorePath)AgilePlanner.IntegrationTests\Seed.cs" Link="Harness\Seed.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Aspire.Hosting.Testing" />
+  </ItemGroup>
+
+</Project>
